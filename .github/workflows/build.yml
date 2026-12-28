@@ -1,0 +1,199 @@
+name: Build PureGram IPA
+
+# Started by hand only (Actions ▸ Build PureGram IPA ▸ Run workflow). Needs two repository secrets,
+# TELEGRAM_API_ID and TELEGRAM_API_HASH, from https://my.telegram.org.
+#
+# The app is built twice on one machine. The long pass uses placeholder keys, and only that pass writes
+# the Bazel cache which GitHub keeps between runs: other workflows can read a cache, so the real keys
+# must never get into it. The cache is sent to GitHub before the second pass, which has the real keys and
+# little left to do: the module with the keys, linking and packaging. That pass reads the same folder (without
+# it Bazel compiles everything again: it does not keep on disk what it took from a cache), and what it adds
+# there goes away with the machine. Never save the cache after it.
+#
+# The result is a DRAFT release: only people who can write to the repository see and download it.
+# The keys can be read out of any IPA, so do not publish the draft.
+
+on:
+  workflow_dispatch:
+    inputs:
+      make_release:
+        description: Build the IPA with the real keys and put it into a draft release
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
+
+env:
+  BAZEL_USER_ROOT: /private/var/tmp/_bazel_puregram
+  BAZEL_CACHE: /Users/runner/puregram-bazel-cache
+  CONFIG: build-system/puregram-configuration.json
+
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 358
+
+    steps:
+      - name: Check the secrets
+        if: ${{ inputs.make_release }}
+        env:
+          API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+        run: |
+          if ! [[ "$API_ID" =~ ^[0-9]+$ ]]; then
+            echo "::error::The secret TELEGRAM_API_ID is missing or is not a number."
+            exit 1
+          fi
+          if ! [[ "$API_HASH" =~ ^[0-9a-f]{32}$ ]]; then
+            echo "::error::The secret TELEGRAM_API_HASH is missing or is not 32 characters 0-9, a-f."
+            exit 1
+          fi
+
+      - name: Check out the sources
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Select Xcode
+        run: |
+          version="$(/usr/bin/python3 -c 'import json; print(json.load(open("versions.json"))["xcode"])')"
+          sudo xcode-select -s "/Applications/Xcode_${version}.app/Contents/Developer"
+          xcodebuild -version
+          sysctl -n hw.ncpu hw.memsize
+
+      - name: Free disk space
+        run: |
+          df -h /System/Volumes/Data
+          keep="$(cd "$(xcode-select -p)/../.." && pwd -P)"
+          for app in /Applications/Xcode*.app; do
+            [ -L "$app" ] && continue
+            [ "$(cd "$app" && pwd -P)" = "$keep" ] && continue
+            sudo rm -rf "$app"
+          done
+          sudo rm -rf /Library/Android "$HOME/Library/Android" "$HOME/.dotnet" /usr/local/share/dotnet || true
+          df -h /System/Volumes/Data
+
+      - name: Restore the Bazel cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.BAZEL_CACHE }}
+          key: bazel-release-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: bazel-release-
+
+      - name: Prepare
+        run: |
+          cat > "$RUNNER_TEMP/write-config.py" <<'PY'
+          import json, os, sys
+          json.dump({
+              "bundle_id": "ph.telegra.Telegraph",
+              "api_id": os.environ["API_ID"],
+              "api_hash": os.environ["API_HASH"],
+              "team_id": "C67CF9S4VU",
+              "is_internal_build": "false",
+              "is_appstore_build": "false",
+              "appstore_id": "0",
+              "app_specific_url_scheme": "tg",
+              "premium_iap_product_id": "",
+              "enable_siri": False,
+              "enable_icloud": False,
+          }, open(sys.argv[1], "w"))
+          PY
+          cat > "$RUNNER_TEMP/build.sh" <<'SH'
+          #!/bin/bash
+          # build.sh <log> [Make.py options before «build»...]
+          set -uo pipefail
+          log="$1"; shift
+          /usr/bin/python3 -u build-system/Make/Make.py --overrideXcodeVersion \
+            --bazelUserRoot="$BAZEL_USER_ROOT" "$@" \
+            build \
+            --configurationPath="$CONFIG" \
+            --codesigningInformationPath=build-system/fake-codesigning \
+            --configuration=release_arm64 \
+            --buildNumber="$BUILD_NUMBER" \
+            --continueOnError 2>&1 | tee "$log"
+          status=${PIPESTATUS[0]}
+          if [ "$status" != 0 ]; then
+            {
+              echo "### Build failed"
+              echo '```'
+              grep -E "error: |^ERROR: " "$log" | cut -c1-400 | awk '!seen[$0]++' | head -60 || true
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$status"
+          SH
+          echo "BUILD_NUMBER=$(( $(cat build_number_offset) + GITHUB_RUN_NUMBER ))" >> "$GITHUB_ENV"
+          echo "APP_VERSION=$(/usr/bin/python3 -c 'import json; print(json.load(open("versions.json"))["app"])')" >> "$GITHUB_ENV"
+
+          API_ID=1 API_HASH=00000000000000000000000000000000 /usr/bin/python3 "$RUNNER_TEMP/write-config.py" "$CONFIG"
+          # Pins Bazel to the selected Xcode and applies the patches inside the submodules.
+          PG_PATCHES_ONLY=1 build-system/PGBuild.sh
+          echo "build --curses=no --show_progress_rate_limit=20" >> build-system/PGXcode.bazelrc
+          # The self-signed certificate and profiles from the Telegram sources; the IPA is signed again on install.
+          # An expired profile stops the build only at its very end, so look at the dates now.
+          for profile in build-system/fake-codesigning/profiles/*.mobileprovision; do
+            security cms -D -i "$profile" -o "$RUNNER_TEMP/profile.plist"
+            /usr/bin/python3 -c 'import datetime, plistlib, sys; date = plistlib.load(open(sys.argv[1], "rb"))["ExpirationDate"]; sys.exit("%s expired on %s" % (sys.argv[2], date) if date < datetime.datetime.now() else 0)' "$RUNNER_TEMP/profile.plist" "$profile"
+          done
+          /usr/bin/python3 build-system/Make/ImportCertificates.py --path build-system/fake-codesigning/certs
+
+      - name: Compile (placeholder keys)
+        id: compile
+        timeout-minutes: 295
+        run: bash "$RUNNER_TEMP/build.sh" "$RUNNER_TEMP/compile.log" --cacheDir "$BAZEL_CACHE"
+
+      # Also after a failed or timed out pass: the next run goes on from what is ready.
+      - name: Save the Bazel cache
+        if: ${{ always() && steps.compile.outcome != 'skipped' }}
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.BAZEL_CACHE }}
+          key: bazel-release-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Build with the real keys
+        if: ${{ inputs.make_release }}
+        env:
+          API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+        run: |
+          /usr/bin/python3 "$RUNNER_TEMP/write-config.py" "$CONFIG"
+          bash "$RUNNER_TEMP/build.sh" "$RUNNER_TEMP/release.log" --cacheDir "$BAZEL_CACHE"
+          rm -f "$CONFIG"
+
+          mkdir -p "$RUNNER_TEMP/out" "$RUNNER_TEMP/check"
+          ipa="$RUNNER_TEMP/out/PureGram-$APP_VERSION-$BUILD_NUMBER.ipa"
+          cp bazel-bin/Telegram/Telegram.ipa "$ipa"
+          unzip -q "$ipa" -d "$RUNNER_TEMP/check"
+          app="$(find "$RUNNER_TEMP/check/Payload" -maxdepth 1 -type d -name '*.app' | head -n 1)"
+          [ -n "$app" ] || { echo "::error::No app inside the IPA."; exit 1; }
+          echo "$(basename "$app")"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' -c 'Print :CFBundleShortVersionString' -c 'Print :CFBundleVersion' "$app/Info.plist"
+          ls "$app/PlugIns"
+          if ! grep -rqaF "$API_HASH" "$app"; then
+            echo "::error::The IPA does not contain the api_hash from the secrets."
+            exit 1
+          fi
+          shasum -a 256 "$ipa"
+
+          # Names of functions for the reports of «Замер плавности»: they hold no keys, but stay in the draft too.
+          /usr/bin/python3 PureGram/Features/Smoothness/Tools/make-symbols.py bazel-bin/Telegram/ "$app" "${ipa%.ipa}-symbols.zip" \
+            || { echo "::warning::No function names for this build."; rm -f "${ipa%.ipa}-symbols.zip"; }
+          ls -l "$RUNNER_TEMP/out"
+
+      - name: Create the draft release
+        if: ${{ inputs.make_release }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "build-$BUILD_NUMBER" "$RUNNER_TEMP"/out/* \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft \
+            --title "PureGram $APP_VERSION ($BUILD_NUMBER)" \
+            --notes "Test build for sideloading (Sideloadly, AltStore). Keep this release a draft: the IPA contains the api_id and api_hash of its owner."
+          echo "Draft release **PureGram $APP_VERSION ($BUILD_NUMBER)** is ready: see Releases." >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,10 @@
+{
+  "nickBadge.bulletin.channel": "{name} is an official PureGram channel",
+  "nickBadge.bulletin.friendChannel": "{name} is a channel of PureGram’s friends",
+  "nickBadge.bulletin.someone": "This person",
+  "nickBadge.bulletin.team": "{name} is on the PureGram team",
+  "nickBadge.bulletin.user": "{name} uses PureGram",
+  "nickBadge.menu.keywords": "badge PureGram nickname name mark",
+  "nickBadge.menu.show": "PureGram Badge by the Name",
+  "nickBadge.menu.showInfo": "Shown by your name on this device, by the official channel and by the people on PureGram’s list. The list is loaded from GitHub; nothing about you is sent"
+}

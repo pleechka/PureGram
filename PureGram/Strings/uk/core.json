@@ -1,0 +1,8 @@
+{
+  "core.import.invalidFormat": "Це не файл налаштувань PureGram, або файл пошкоджено.",
+  "core.import.unsupportedVersion": "Файл створено новішою версією PureGram (формат {version}). Оновіть застосунок, щоб імпортувати його.",
+  "core.language.followTelegram": "Як у Telegram",
+  "core.languageNativeName": "Українська",
+  "core.requiresRestart": "Потрібен перезапуск",
+  "core.requiresRestartFooter": "Зміна застосується після перезапуску PureGram."
+}

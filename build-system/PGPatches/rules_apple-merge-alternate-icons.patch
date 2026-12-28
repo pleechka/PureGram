@@ -1,0 +1,18 @@
+diff --git a/tools/alticonstool/alticonstool.py b/tools/alticonstool/alticonstool.py
+--- a/tools/alticonstool/alticonstool.py
++++ b/tools/alticonstool/alticonstool.py
+@@ -47,10 +47,12 @@ def insert_alticons(plist_data, alticons, device_families):
+     alticons_data[alticon_id] = {
+       "CFBundleIconFiles": sorted(set(map(iconname_from_filename, os.listdir(alticon)))),
+     }
++  # PURE: keep the alternate icons actool listed (the asset catalog's), upstream replaces them with
++  # the .alticon ones.
+   if "iphone" in device_families:
+-    plist_data["CFBundleIcons"]["CFBundleAlternateIcons"] = alticons_data
++    plist_data["CFBundleIcons"].setdefault("CFBundleAlternateIcons", {}).update(alticons_data)
+   if "ipad" in device_families:
+-    plist_data["CFBundleIcons~ipad"]["CFBundleAlternateIcons"] = alticons_data
++    plist_data["CFBundleIcons~ipad"].setdefault("CFBundleAlternateIcons", {}).update(alticons_data)
+ 
+ 
+ def main(argv):

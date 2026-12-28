@@ -1,0 +1,10 @@
+{
+  "nickBadge.bulletin.channel": "{name} — официальный канал PureGram",
+  "nickBadge.bulletin.friendChannel": "{name} — канал друзей PureGram",
+  "nickBadge.bulletin.someone": "Этот человек",
+  "nickBadge.bulletin.team": "{name} — команда PureGram",
+  "nickBadge.bulletin.user": "{name} пользуется PureGram",
+  "nickBadge.menu.keywords": "значок бейдж PureGram ник никнейм имя галочка",
+  "nickBadge.menu.show": "Значок PureGram у никнейма",
+  "nickBadge.menu.showInfo": "Стоит рядом с вашим именем на этом устройстве, у официального канала и у людей из списка PureGram. Список загружается с GitHub, о вас ничего не отправляется"
+}

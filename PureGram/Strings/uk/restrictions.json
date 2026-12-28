@@ -1,0 +1,20 @@
+{
+  "restrictions.copy.failed#few": "{count} повідомлення не надіслано копією: медіа не вдалося завантажити.",
+  "restrictions.copy.failed#many": "{count} повідомлень не надіслано копією: медіа не вдалося завантажити.",
+  "restrictions.copy.failed#one": "{count} повідомлення не надіслано копією: медіа не вдалося завантажити.",
+  "restrictions.copy.failed#other": "{count} повідомлення не надіслано копією: медіа не вдалося завантажити.",
+  "restrictions.copy.sent": "Надіслано копією",
+  "restrictions.copy.unsupported#few": "{count} повідомлення не можна надіслати копією (опитування, ігри тощо).",
+  "restrictions.copy.unsupported#many": "{count} повідомлень не можна надіслати копією (опитування, ігри тощо).",
+  "restrictions.copy.unsupported#one": "{count} повідомлення не можна надіслати копією (опитування, ігри тощо).",
+  "restrictions.copy.unsupported#other": "{count} повідомлення не можна надіслати копією (опитування, ігри тощо).",
+  "restrictions.copy.unsupportedTitle": "Не все вдалося скопіювати",
+  "restrictions.keptMedia.failed": "Не вдалося позначити медіа відкритим",
+  "restrictions.keptMedia.markOpened": "Позначити відкритим",
+  "restrictions.keptMedia.markedOpened": "Відправник побачить, що медіа відкрито",
+  "restrictions.menu.removeAds": "Прибрати рекламу",
+  "restrictions.menu.removeAdsInfo": "Ніде немає спонсорських дописів: у каналах, ботах, відео, пошуку та стрічці. Не видно й каналу спонсора проксі, і пропозицій купити Premium над списком чатів",
+  "restrictions.menu.removeAdsKeywords": "реклама спонсор блокування реклами adblock оголошення",
+  "restrictions.menu.revealSpoilers": "Анти-спойлер",
+  "restrictions.menu.revealSpoilersInfo": "Текст і медіа під спойлером видно одразу"
+}
