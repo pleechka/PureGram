@@ -54,7 +54,7 @@ public final class PGInlineReuploadAttribute: MessageAttribute {
 func pgDeclareMessagesEncodables() {
     declareEncodable(PGOutgoingVerbatimAttribute.self, f: { PGOutgoingVerbatimAttribute(decoder: $0) })
     declareEncodable(PGInlineReuploadAttribute.self, f: { PGInlineReuploadAttribute(decoder: $0) })
-    // The same two as builds up to 3740 stored them (messages still waiting to be sent).
+    // The same two as builds up to 3749 stored them (messages still waiting to be sent).
     let earlier = PGEarlierData.classPrefix
     declareEncodable(typeHash: persistentHash32(earlier + "OutgoingVerbatimAttribute"), { PGOutgoingVerbatimAttribute(decoder: $0) })
     declareEncodable(typeHash: persistentHash32(earlier + "InlineReuploadAttribute"), { PGInlineReuploadAttribute(decoder: $0) })

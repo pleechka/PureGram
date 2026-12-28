@@ -118,7 +118,7 @@ enum PGPinnedTailStore {
         }
     }
 
-    /// nil — no record yet (first run). The record of a build up to 3740 is read until the next write.
+    /// nil — no record yet (first run). The record of a build up to 3749 is read until the next write.
     static func read(_ list: PGPinnedList, transaction: Transaction) -> [PinnedItemId]? {
         let stored = transaction.getPreferencesEntry(key: PGPinnedTailStore.key(list)) ?? transaction.getPreferencesEntry(key: PGPinnedTailStore.key(list, prefix: PGEarlierData.earlierFolderName))
         guard let entry = stored, let record = entry.get(PGPinnedTailRecord.self) else {

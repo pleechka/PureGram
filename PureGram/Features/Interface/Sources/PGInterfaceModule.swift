@@ -9,7 +9,7 @@ public enum PGInterfaceModule {
     public static func register() {
         assert(Thread.isMainThread)
         InterfaceSettings.declare()
-        // What the user arranged in builds up to 3740 holds ids of the earlier spelling.
+        // What the user arranged in builds up to 3749 holds ids of the earlier spelling.
         PGMigrations.registerGlobal(id: "interface.ids.v2") {
             if let order = PGEarlierData.renamedIds(PGMessagesSettings.menuOrder.value) {
                 PGMessagesSettings.menuOrder.set(order)

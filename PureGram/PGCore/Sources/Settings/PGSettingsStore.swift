@@ -372,7 +372,7 @@ public final class PGSettingsStore {
     // MARK: - Internal: registry
 
     static let exportFormat = "puregram" + PGSettingsStore.exportFormatSuffix
-    /// What tells a settings file; builds up to 3740 wrote another name before it.
+    /// What tells a settings file; builds up to 3749 wrote another name before it.
     static let exportFormatSuffix = ".settings"
     static let exportVersion = 1
 

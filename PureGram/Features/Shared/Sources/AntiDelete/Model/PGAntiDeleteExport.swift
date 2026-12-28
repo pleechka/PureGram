@@ -8,7 +8,7 @@ import PGCore
 
 public struct PGAntiDeleteExportFile: Codable, Equatable {
     public static let formatName = "puregram" + PGAntiDeleteExportFile.formatSuffix
-    /// What tells such a file; builds up to 3740 wrote another name before it.
+    /// What tells such a file; builds up to 3749 wrote another name before it.
     private static let formatSuffix = ".antiDelete"
     public static let currentVersion = 1
 

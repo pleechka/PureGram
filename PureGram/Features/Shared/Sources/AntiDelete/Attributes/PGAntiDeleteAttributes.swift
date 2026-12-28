@@ -267,7 +267,7 @@ func pgDeclareAntiDeleteAttributes() {
     // «Убранные и заменённые реакции» were removed (owner, 2026-10-27). Their attribute is no longer
     // declared: Postbox skips an attribute of an undeclared type, so messages that carry one read
     // as if they had none.
-    // Postbox finds a stored attribute by its class name. The same four as builds up to 3740 stored
+    // Postbox finds a stored attribute by its class name. The same four as builds up to 3749 stored
     // them: such messages stay kept, and are written in the present form on their next change.
     let earlier = PGEarlierData.classPrefix
     declareEncodable(typeHash: persistentHash32(earlier + "DeletedMessageAttribute"), { PGDeletedMessageAttribute(decoder: $0) })

@@ -1,6 +1,6 @@
 import Foundation
 
-/// Builds up to 3740 used another code name, and it reached the phone in a few places: the name of
+/// Builds up to 3749 used another code name, and it reached the phone in a few places: the name of
 /// the folders with the settings and saved files, the class names of message attributes in the
 /// database, and the prefix of a few stored ids. Everything that still has to recognize that data
 /// takes the old spelling from here, so what a user saved survives the update.

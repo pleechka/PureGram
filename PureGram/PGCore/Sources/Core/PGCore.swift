@@ -65,7 +65,7 @@ public enum PGCore {
             return
         }
         PGLog.bootstrap(process: environment.process)
-        // Before the first file is read: the folders of builds up to 3740 had another name.
+        // Before the first file is read: the folders of builds up to 3749 had another name.
         PGEarlierData.moveFolder(in: environment.appGroupPath)
         if environment.process.isApp {
             for directory in [FileManager.SearchPathDirectory.applicationSupportDirectory, .cachesDirectory] {

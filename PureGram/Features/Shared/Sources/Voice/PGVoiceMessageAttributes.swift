@@ -10,7 +10,7 @@ public enum PGVoiceDerivedDataKeys {
     /// The caption the auto-transcription wrote (`PGVoiceAutoCaptionMark`).
     public static let autoCaption = "pg.autoTranscribed"
 
-    /// The entry stored under one of the keys above, also as builds up to 3740 wrote it.
+    /// The entry stored under one of the keys above, also as builds up to 3749 wrote it.
     public static func entry(_ key: String, in data: [String: CodableEntry]) -> CodableEntry? {
         return data[key] ?? data[PGVoiceDerivedDataKeys.earlier(key)]
     }
