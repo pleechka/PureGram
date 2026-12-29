@@ -861,6 +861,16 @@ public class FileLoadOperation {
             int byteBudget = (premium ? 16 : 2) * 1024 * 1024;
             currentMaxDownloadRequests = byteBudget / currentDownloadChunkSize;
         }
+        if (pureTunable()) { // PURE
+            currentMaxDownloadRequests = org.puregram.media.Transfers.downloadRequests(totalBytesCount, currentMaxDownloadRequests);
+            downloadConnectionsCount = org.puregram.media.Transfers.downloadConnections(totalBytesCount, downloadConnectionsCount);
+        }
+    }
+
+    private int pureNormalChunk;
+
+    private boolean pureTunable() { // PURE
+        return totalBytesCount > 0 && key == null && !encryptFile && !isPreloadVideoOperation && preloadPrefixSize == 0 && webLocation == null;
     }
 
     // Same branch of start() that picks the regular chunk size.
@@ -888,6 +898,10 @@ public class FileLoadOperation {
                 boolean bigChunk = totalBytesCount >= bigFileSizeFrom;
                 currentDownloadChunkSize = bigChunk ? downloadChunkSizeBig : downloadChunkSize;
                 currentMaxDownloadRequests = bigChunk ? maxDownloadRequestsBig : maxDownloadRequests;
+                if (stream == null && pureTunable()) { // PURE
+                    pureNormalChunk = currentDownloadChunkSize;
+                    currentDownloadChunkSize = org.puregram.media.Transfers.downloadPart(totalBytesCount, currentDownloadChunkSize);
+                }
                 updateDownloadByteBudget();
             }
         }
@@ -1063,6 +1077,10 @@ public class FileLoadOperation {
 
         if (!finalFileExist) {
             cacheFileTemp = new File(tempPath, fileNameTemp);
+            if (pureNormalChunk != 0 && pureNormalChunk < currentDownloadChunkSize && (cacheFileTemp.exists() || fileNamePreload != null && new File(tempPath, fileNamePreload).exists())) { // PURE
+                currentDownloadChunkSize = pureNormalChunk;
+                updateDownloadByteBudget();
+            }
             if (ungzip) {
                 cacheFileGzipTemp = new File(tempPath, fileNameTemp + ".gz");
             }

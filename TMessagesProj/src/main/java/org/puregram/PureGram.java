@@ -3,6 +3,8 @@ package org.puregram;
 import org.puregram.calls.CallSettings;
 import org.puregram.calls.Calls;
 import org.puregram.core.PureStrings;
+import org.puregram.media.DownloadStatus;
+import org.puregram.media.MediaSettings;
 import org.puregram.ghost.GhostPeek;
 import org.puregram.ghost.GhostSettings;
 import org.puregram.look.Look;
@@ -79,6 +81,7 @@ public final class PureGram {
         ShellSettings.compactList.get();
         VoiceSettings.morph.get();
         CallSettings.record.get();
+        MediaSettings.weakNetwork.get();
         PureStrings.language.get();
     }
 
@@ -93,10 +96,12 @@ public final class PureGram {
             Shell.start();
             Voice.start();
             Calls.start();
+            DownloadStatus.start();
         }
         GhostPeek.recover(account);
         SpyClean.start(account);
         Security.onAccountStarted(account);
         AutoTranscription.onAccountStarted(account);
+        DownloadStatus.onAccountStarted(account);
     }
 }

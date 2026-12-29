@@ -4,6 +4,7 @@ import static org.puregram.core.PureStrings.get;
 
 import org.puregram.calls.CallScreens;
 import org.puregram.ghost.GhostScreens;
+import org.puregram.media.MediaScreens;
 import org.puregram.look.LookScreens;
 import org.puregram.messages.MessagesScreens;
 import org.puregram.security.SecurityScreens;
@@ -70,6 +71,7 @@ public final class Screens {
         list.add(new Entry(voice + " › " + get("voice.custom.title"), VoiceScreens.Custom::new));
         list.add(new Entry(voice + " › " + get("voice.eq.bandsTitle"), VoiceScreens.Bands::new));
         list.add(new Entry(media + " › " + get("menu.tab.media.calls"), CallScreens.Main::new));
+        list.add(new Entry(media + " › " + get("menu.tab.media.downloads"), MediaScreens.Downloads::new));
         final String security = get("menu.category.security");
         list.add(new Entry(security, SecurityScreens.Main::new));
         list.add(new Entry(security + " › " + get("menu.tab.security.chatProtection"), SecurityScreens.Chats::new));
@@ -122,6 +124,7 @@ public final class Screens {
         public void build(Rows rows) {
             rows.link(get("menu.tab.media.voice"), get("menu.tab.media.voiceInfo"), VoiceScreens.Main::new).icon(R.drawable.msg_voicechat);
             rows.link(get("menu.tab.media.calls"), get("menu.tab.media.callsInfo"), CallScreens.Main::new).icon(R.drawable.msg_calls);
+            rows.link(get("menu.tab.media.downloads"), get("menu.tab.media.downloadsInfo"), MediaScreens.Downloads::new).icon(R.drawable.msg_download);
         }
     }
 

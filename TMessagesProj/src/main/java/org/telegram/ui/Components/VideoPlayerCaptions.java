@@ -60,7 +60,7 @@ public class VideoPlayerCaptions {
         return MessagesController.getGlobalMainSettings().getBoolean(PREF, false);
     }
 
-    private static void setWanted(boolean wanted) {
+    public static void setWanted(boolean wanted) { // PURE
         MessagesController.getGlobalMainSettings().edit().putBoolean(PREF, wanted).apply();
     }
 
@@ -259,11 +259,12 @@ public class VideoPlayerCaptions {
         }
         final boolean show = now != null && !TextUtils.isEmpty(now.text);
         if (show) {
-            if (now != current || !TextUtils.equals(now.text, textView.getText())) {
+            final CharSequence pureText = org.puregram.media.Subtitles.text(segments, now); // PURE
+            if (now != current || !TextUtils.equals(pureText, textView.getText())) {
                 current = now;
-                textView.setText(now.text);
+                textView.setText(pureText);
             }
-            textView.setSpokenWords(now.words);
+            textView.setSpokenWords(TextUtils.equals(pureText, now.text) ? now.words : null);
             textView.setSpokenTime(ms);
         }
         if (show != shown) {

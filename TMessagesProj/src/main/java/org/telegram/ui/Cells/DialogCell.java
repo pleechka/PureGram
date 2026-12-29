@@ -974,6 +974,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
         attachedToWindow = false;
         reorderIconProgress = getIsPinned() && drawReorder ? 1.0f : 0.0f;
         avatarImage.onDetachedFromWindow();
+        org.puregram.media.DownloadStatus.detach(this); // PURE
         for (int i = 0; i < thumbImage.length; ++i) {
             thumbImage[i].onDetachedFromWindow();
         }
@@ -1005,6 +1006,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
         avatarImage.onAttachedToWindow();
+        org.puregram.media.DownloadStatus.attach(this); // PURE
         for (int i = 0; i < thumbImage.length; ++i) {
             thumbImage[i].onAttachedToWindow();
         }
@@ -1078,6 +1080,25 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             height = getCollapsedHeight();
         }
         return height;
+    }
+
+    private org.puregram.media.DownloadStatus.Item pureDownload; // PURE
+
+    private org.puregram.media.DownloadStatus.Item pureFindDownload() {
+        return isDialogCell && currentDialogFolderId == 0 && !isForumCell() ? org.puregram.media.DownloadStatus.forRow(currentAccount, currentDialogId, isTopic ? getTopicId() : 0) : null;
+    }
+
+    public void pureDownloadChanged() {
+        final org.puregram.media.DownloadStatus.Item item = pureFindDownload();
+        if (item == null && pureDownload == null || getMeasuredWidth() == 0) {
+            return;
+        }
+        final boolean rebuild = item == null || pureDownload == null || !TextUtils.equals(item.rowText(), pureDownload.rowText());
+        pureDownload = item;
+        if (rebuild) {
+            buildLayout();
+        }
+        invalidate();
     }
 
     private boolean pureScaled() { // PURE
@@ -1628,6 +1649,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             }
 
             final CharSequence pureLocked = isDialogCell && !isTopic && currentDialogFolderId == 0 ? org.puregram.shell.ChatList.covered(currentAccount, currentDialogId) : null; // PURE
+            pureDownload = pureLocked == null && printingString == null ? pureFindDownload() : null; // PURE
             if (pureLocked != null) { // PURE
                 draftMessage = null;
                 draftVoice = false;
@@ -1658,6 +1680,13 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                     spannableStringBuilder.setSpan(new ForegroundColorSpanThemable(Theme.key_chats_name, resourcesProvider), 0, Math.min(spannableStringBuilder.length(), messageNameString.length() + 1), 0);
                     buttonString = spannableStringBuilder;
                 }
+                currentMessagePaint = Theme.dialogs_messagePaint[paintIndex];
+            } else if (pureDownload != null) { // PURE
+                draftMessage = null;
+                draftVoice = false;
+                thumbsCount = 0;
+                hasVideoThumb = false;
+                messageString = pureDownload.rowText();
                 currentMessagePaint = Theme.dialogs_messagePaint[paintIndex];
             } else if (draftMessage == null && printingString == null && org.puregram.messages.ChatHooks.preview(message) != null) { // PURE
                 messageString = org.puregram.messages.ChatHooks.preview(message);
@@ -4347,6 +4376,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                     top -= dp(isForumCell() ? 10 : 11);
                 }
                 if (updateHelper.typingProgres != 1f) {
+                    if (pureDownload != null && messageLayout.getLineCount() > 0) { // PURE
+                        org.puregram.media.DownloadStatus.drawRow(canvas, pureDownload, messageLeft, top + messageLayout.getLineBottom(0) + dp(6), messageLayout.getWidth(), resourcesProvider);
+                    }
                     canvas.save();
                     canvas.translate(messageLeft, top);
                     int oldAlpha = messageLayout.getPaint().getAlpha();
