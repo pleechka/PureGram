@@ -1264,6 +1264,16 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
     private Runnable recordStartRunnable;
     private DispatchQueue2 recordQueue;
     private DispatchQueue2 fileEncodingQueue;
+    private org.puregram.voice.VoiceChain pureVoice; // PURE
+
+    private AudioRecord pureRecorder(int account, AudioRecord record) { // PURE
+        if (pureVoice != null) {
+            pureVoice.release();
+        }
+        pureVoice = org.puregram.voice.VoiceChain.create(org.puregram.voice.VoicePresets.VOICE_MESSAGES, account, sampleRate);
+        return org.puregram.voice.VoiceChain.microphone(record);
+    }
+
     private Runnable recordRunnable = new Runnable() {
         @Override
         public void run() {
@@ -1281,6 +1291,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                 if (len > 0) {
                     buffer.limit(len);
                     VoiceLiveTap.feed(buffer, len, sampleRate, VoiceLiveTap.SOURCE_LEGACY); // [VOICE-LIVE] live transcript tap (no-op without a sink)
+                    if (pureVoice != null) { // PURE
+                        pureVoice.process(buffer, 0, len, sampleRate);
+                    }
                     double sum = 0;
                     try {
                         long newSamplesCount = samplesCount + len / 2;
@@ -3180,6 +3193,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
     }
 
     public void setVoiceMessagesPlaylist(ArrayList<MessageObject> playlist, boolean unread) {
+        if (org.puregram.voice.VoiceSettings.noAutoplay.get()) { // PURE
+            playlist = null;
+        }
         voiceMessagesPlaylist = playlist != null ? new ArrayList<>(playlist) : null;
         if (voiceMessagesPlaylist != null) {
             voiceMessagesPlaylistUnread = unread;
@@ -3608,6 +3624,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                             emojiSoundPlayer.releasePlayer(true);
                         }
                         emojiSoundPlayer = new VideoPlayer(false, false);
+                        emojiSoundPlayer.pureKind = org.puregram.voice.Equalizer.NONE; // PURE
                         emojiSoundPlayer.setDelegate(new VideoPlayer.VideoPlayerDelegate() {
                             @Override
                             public void onStateChanged(boolean playWhenReady, int playbackState) {
@@ -3681,6 +3698,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
     }
 
     private void setBluetoothScoOn(boolean scoOn) {
+        if (scoOn && org.puregram.voice.VoiceSettings.builtInMicrophone.get()) { // PURE
+            return;
+        }
         AudioManager am = (AudioManager) ApplicationLoader.applicationContext.getSystemService(Context.AUDIO_SERVICE);
         if (SharedConfig.recordViaSco && !PermissionRequest.hasPermission(Manifest.permission.BLUETOOTH_CONNECT)) {
             SharedConfig.recordViaSco = false;
@@ -3800,6 +3820,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                 clearPlaylist();
             }
             videoPlayer = new VideoPlayer();
+            videoPlayer.pureKind = org.puregram.voice.Voice.kindOf(messageObject); // PURE
             videoPlayer.setLooping(silent);
             int tag = ++playerNum;
             videoPlayer.setDelegate(new VideoPlayer.VideoPlayerDelegate() {
@@ -3907,6 +3928,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
             closeRoundPip();
             try {
                 audioPlayer = new VideoPlayer();
+                audioPlayer.pureKind = org.puregram.voice.Equalizer.AUDIO; // PURE
                 int tag = ++playerNum;
                 audioPlayer.setDelegate(new VideoPlayer.VideoPlayerDelegate() {
                     @Override
@@ -5192,7 +5214,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                         requestRecordAudioFocus(true);
 //                        MediaDataController.getInstance(recordingCurrentAccount).pushDraftVoiceMessage(recordDialogId, recordTopicId, null);
 //
-                        audioRecorder = new AudioRecord(MediaRecorder.AudioSource.DEFAULT, sampleRate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, recordBufferSize);
+                        audioRecorder = pureRecorder(recordingCurrentAccount, new AudioRecord(MediaRecorder.AudioSource.DEFAULT, sampleRate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, recordBufferSize)); // PURE
                         recordStartTime = System.currentTimeMillis();
                         writtenFrame = 0;
                         samplesCount = 0;
@@ -5295,7 +5317,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                 }
 
                 audioRecorderPaused = false;
-                audioRecorder = new AudioRecord(MediaRecorder.AudioSource.DEFAULT, sampleRate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, recordBufferSize);
+                audioRecorder = pureRecorder(currentAccount, new AudioRecord(MediaRecorder.AudioSource.DEFAULT, sampleRate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, recordBufferSize)); // PURE
                 recordStartTime = System.currentTimeMillis();
                 recordTimeCount = 0;
                 writtenFrame = 0;

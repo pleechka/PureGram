@@ -63,7 +63,7 @@ public final class Translation {
         return !UserConfig.getInstance(account).isPremium();
     }
 
-    static String name(String language) {
+    public static String name(String language) {
         final Locale locale = new Locale(language);
         final String result = locale.getDisplayLanguage(LocaleController.getInstance().getCurrentLocale());
         return result.isEmpty() ? language : result.substring(0, 1).toUpperCase(locale) + result.substring(1);
@@ -99,7 +99,7 @@ public final class Translation {
         MessagesSettings.chatLanguages.put(account, map);
     }
 
-    static void translate(int account, TLRPC.TL_textWithEntities source, String language, Utilities.Callback<TLRPC.TL_textWithEntities> done) {
+    public static void translate(int account, TLRPC.TL_textWithEntities source, String language, Utilities.Callback<TLRPC.TL_textWithEntities> done) {
         if (usesGoogle()) {
             TranslateAlert2.alternativeTranslate(source.text, null, language, (text, limited) -> {
                 if (text == null || text.isEmpty()) {

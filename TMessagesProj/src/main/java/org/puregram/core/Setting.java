@@ -232,6 +232,40 @@ public abstract class Setting<T> {
         }
     }
 
+    public static final class Num extends Setting<Double> {
+        public Num(String key, double def) {
+            super(key, def, false);
+        }
+
+        public float value() {
+            return get().floatValue();
+        }
+
+        @Override
+        protected Double read(SharedPreferences prefs, String fullKey) {
+            try {
+                return Double.parseDouble(prefs.getString(fullKey, ""));
+            } catch (NumberFormatException e) {
+                return def;
+            }
+        }
+
+        @Override
+        protected void write(SharedPreferences.Editor editor, String fullKey, Double value) {
+            editor.putString(fullKey, String.valueOf(value));
+        }
+
+        @Override
+        public Object toJson(Double value) {
+            return value;
+        }
+
+        @Override
+        public Double fromJson(Object value) {
+            return value instanceof Number ? ((Number) value).doubleValue() : null;
+        }
+    }
+
     public static final class Str extends Setting<String> {
         public Str(String key, String def) {
             this(key, def, false);

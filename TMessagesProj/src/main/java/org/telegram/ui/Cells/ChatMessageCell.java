@@ -4464,6 +4464,13 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         if (!result) {
             result = checkSponsoredCloseMotionEvent(event);
         }
+        if (!result && captionLayout != null && pureBubbles != null && pureWords() != null) { // PURE
+            result = pureBubbles.touch(event, lastTouchX - captionX, lastTouchY - captionY, currentMessageObject, () -> {
+                if (delegate != null) {
+                    delegate.needPlayMessage(this, currentMessageObject, false);
+                }
+            });
+        }
         if (!result) {
             result = checkCaptionMotionEvent(event);
         }
@@ -21252,6 +21259,12 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     private final RectF spokenMoveFrom = new RectF(), spokenMoveRect = new RectF();
     private static final long SPOKEN_WORD_ANIMATION = 220, SPOKEN_WORD_MOVE = 160;
 
+    private org.puregram.voice.WordBubbles pureBubbles; // PURE
+
+    private int[] pureWords() { // PURE
+        return org.puregram.voice.WordBubbles.enabled() && currentMessageObject != null && currentMessageObject.isVoiceTranscriptionOpen() && !currentMessageObject.translated ? currentMessageObject.messageOwner.voiceTranscriptionWords : null;
+    }
+
     private void drawSpokenWord(Canvas canvas, MessageObject.TextLayoutBlocks layout) {
         final MessageObject mo = currentMessageObject;
         final int[] words = mo != null && mo.messageOwner != null && mo.isVoiceTranscriptionOpen() && !mo.translated ? mo.messageOwner.voiceTranscriptionWords : null;
@@ -21474,6 +21487,13 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         }
         canvas.save();
         canvas.translate(captionX, captionY);
+        final int[] pureWords = pureWords(); // PURE
+        if (pureWords != null) {
+            if (pureBubbles == null) {
+                pureBubbles = new org.puregram.voice.WordBubbles();
+            }
+            pureBubbles.draw(canvas, captionLayout, pureWords, getThemedColor(isCompactMode() ? Theme.key_chat_compact_spokenWord : currentMessageObject.isOutOwner() ? Theme.key_chat_outSpokenWord : Theme.key_chat_messageLinkIn));
+        }
         drawSpokenWord(canvas, captionLayout);
 
 //        if (links.draw(canvas)) {

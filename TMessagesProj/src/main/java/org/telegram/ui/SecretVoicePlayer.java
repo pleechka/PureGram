@@ -573,6 +573,7 @@ public class SecretVoicePlayer extends Dialog {
                 return;
             }
             player = new VideoPlayer();
+            player.pureKind = org.puregram.voice.Voice.kindOf(cell.getMessageObject()); // PURE
             player.setDelegate(new VideoPlayer.VideoPlayerDelegate() {
                 @Override
                 public void onStateChanged(boolean playWhenReady, int playbackState) {

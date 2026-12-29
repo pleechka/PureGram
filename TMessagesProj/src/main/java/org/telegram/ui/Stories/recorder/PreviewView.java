@@ -219,6 +219,7 @@ public class PreviewView extends FrameLayout {
         }
         if (entry.audioPath != null) {
             audioPlayer = new VideoPlayer();
+            audioPlayer.pureKind = org.puregram.voice.Equalizer.NONE; // PURE
             audioPlayer.allowMultipleInstances = true;
             audioPlayer.setDelegate(new VideoPlayer.VideoPlayerDelegate() {
                 @Override
@@ -818,6 +819,7 @@ public class PreviewView extends FrameLayout {
             final Runnable[] whenReadyFinal = new Runnable[] { whenReady };
 
             videoPlayer = new VideoPlayer();
+            videoPlayer.pureKind = org.puregram.voice.Equalizer.NONE; // PURE
             videoPlayer.allowMultipleInstances = true;
             videoPlayer.setDelegate(new VideoPlayer.VideoPlayerDelegate() {
                 @Override
@@ -1045,6 +1047,7 @@ public class PreviewView extends FrameLayout {
             }
 
             roundPlayer = new VideoPlayer();
+            roundPlayer.pureKind = org.puregram.voice.Equalizer.NONE; // PURE
             roundPlayer.allowMultipleInstances = true;
             roundPlayer.setDelegate(new VideoPlayer.VideoPlayerDelegate() {
                 @Override

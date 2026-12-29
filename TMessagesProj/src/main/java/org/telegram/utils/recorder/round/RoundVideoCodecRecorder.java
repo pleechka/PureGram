@@ -340,6 +340,7 @@ final class RoundVideoCodecRecorder implements RoundVideoGlProcessor.FrameTiming
         audioRecord = new AudioRecord(MediaRecorder.AudioSource.CAMCORDER, AUDIO_SAMPLE_RATE,
                 AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, audioBufferSize);
         if (audioRecord.getState() != AudioRecord.STATE_INITIALIZED) throw new IllegalStateException("Unable to initialize AudioRecord");
+        org.puregram.voice.VoiceChain.microphone(audioRecord); // PURE
     }
 
     private void drainVideo() {
@@ -381,6 +382,7 @@ final class RoundVideoCodecRecorder implements RoundVideoGlProcessor.FrameTiming
         long audioBasePtsUs = Long.MIN_VALUE;
         boolean inputEnded = false;
         boolean outputEnded = false;
+        final org.puregram.voice.VoiceChain pureVoice = org.puregram.voice.VoiceChain.create(org.puregram.voice.VoicePresets.ROUND_VIDEOS, org.telegram.messenger.UserConfig.selectedAccount, AUDIO_SAMPLE_RATE); // PURE
         try {
             while (!outputEnded && !workersAbandoned) {
                 outputEnded = drainAudioOutput(info, inputEnded ? CODEC_TIMEOUT_US : 0);
@@ -419,6 +421,9 @@ final class RoundVideoCodecRecorder implements RoundVideoGlProcessor.FrameTiming
                     continue;
                 }
                 int framesRead = bytesRead / AUDIO_BYTES_PER_FRAME;
+                if (pureVoice != null) { // PURE
+                    pureVoice.process(buffer, 0, framesRead * AUDIO_BYTES_PER_FRAME, AUDIO_SAMPLE_RATE);
+                }
                 if (audioBasePtsUs == Long.MIN_VALUE) {
                     audioBasePtsUs = resolveAudioBasePtsUs(framesRead);
                     diagnostics.log("first audio input: basePtsUs=" + audioBasePtsUs
@@ -436,6 +441,9 @@ final class RoundVideoCodecRecorder implements RoundVideoGlProcessor.FrameTiming
             if (!stopping) reportError(e);
             else diagnostics.error("audio capture failed while stopping", e);
         } finally {
+            if (pureVoice != null) { // PURE
+                pureVoice.release();
+            }
             onWorkerExited();
         }
     }

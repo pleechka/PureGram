@@ -206,6 +206,7 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
     Handler audioUpdateHandler = new Handler(Looper.getMainLooper());
 
     boolean audioDisabled;
+    public int pureKind = org.puregram.voice.Equalizer.VIDEO; // PURE
 
     public VideoPlayer() {
         this(true, false);
@@ -264,7 +265,7 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
             if (audioVisualizerDelegate != null) {
                 factory = new AudioVisualizerRenderersFactory(ApplicationLoader.applicationContext);
             } else {
-                factory = new DefaultRenderersFactory(ApplicationLoader.applicationContext);
+                factory = org.puregram.voice.Equalizer.renderers(ApplicationLoader.applicationContext, audioDisabled ? org.puregram.voice.Equalizer.NONE : pureKind); // PURE
             }
             factory.setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON);
             // factory.setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER);
@@ -1837,6 +1838,7 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
                     .setEnableFloatOutput(enableFloatOutput)
                     .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
                     .setAudioProcessors(new AudioProcessor[]{
+                            org.puregram.voice.Equalizer.processor(pureKind), // PURE
                             new TeeAudioProcessor(new VisualizerBufferSink())
                     })
                     .build();

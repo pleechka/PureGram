@@ -102,6 +102,18 @@ public final class Rows {
         return add(row);
     }
 
+    public Row slider(Setting.Num setting, CharSequence title, double min, double max, double step, Utilities.CallbackReturn<Double, CharSequence> format) {
+        final Row row = new Row(Row.SLIDER, title, null);
+        row.setting = setting;
+        row.min = (int) Math.round(min / step);
+        row.max = (int) Math.round(max / step);
+        row.step = 1;
+        row.number = (int) Math.round(setting.get(account) / step);
+        row.format = value -> format.run(value * step);
+        row.onSelect = value -> setting.set(account, value * step);
+        return add(row);
+    }
+
     public Row peer(long dialogId, CharSequence info, Runnable action) {
         final Row row = new Row(Row.PEER, null, info);
         row.dialogId = dialogId;

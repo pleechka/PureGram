@@ -803,6 +803,7 @@ public class TranscribeButton {
     }
 
     public static boolean finishTranscription(MessageObject messageObject, long transcription_id, String text) {
+        org.puregram.voice.AutoTranscription.onServerText(transcription_id, text); // PURE
         try {
             MessageObject messageObjectByTranscriptionId = null;
             if (transcribeOperationsById != null && transcribeOperationsById.containsKey(transcription_id)) {

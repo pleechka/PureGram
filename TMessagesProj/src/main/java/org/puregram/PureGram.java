@@ -19,6 +19,9 @@ import org.puregram.ui.PureCell;
 import org.puregram.ui.RootScreen;
 import org.puregram.ui.Row;
 import org.puregram.ui.Rows;
+import org.puregram.voice.AutoTranscription;
+import org.puregram.voice.Voice;
+import org.puregram.voice.VoiceSettings;
 import org.telegram.messenger.R;
 import org.telegram.messenger.Utilities;
 import org.telegram.ui.ActionBar.BaseFragment;
@@ -72,6 +75,7 @@ public final class PureGram {
         SecuritySettings.chatLock.get();
         LookSettings.bubbles.get();
         ShellSettings.compactList.get();
+        VoiceSettings.morph.get();
         PureStrings.language.get();
     }
 
@@ -84,9 +88,11 @@ public final class PureGram {
             Security.start();
             Look.start();
             Shell.start();
+            Voice.start();
         }
         GhostPeek.recover(account);
         SpyClean.start(account);
         Security.onAccountStarted(account);
+        AutoTranscription.onAccountStarted(account);
     }
 }

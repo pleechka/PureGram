@@ -8,6 +8,7 @@ import org.puregram.messages.MessagesScreens;
 import org.puregram.security.SecurityScreens;
 import org.puregram.shell.ShellScreens;
 import org.puregram.spy.SpyScreens;
+import org.puregram.voice.VoiceScreens;
 import org.telegram.messenger.R;
 
 import java.util.ArrayList;
@@ -61,6 +62,12 @@ public final class Screens {
         list.add(new Entry(appearance + " › " + get("menu.tab.appearance.icons"), ShellScreens.Icons::new));
         list.add(new Entry(appearance + " › " + get("menu.tab.appearance.themeBackground"), LookScreens.Background::new));
         list.add(new Entry(appearance + " › " + get("menu.tab.appearance.profileSettings"), LookScreens.Profile::new));
+        final String media = get("menu.category.media");
+        list.add(new Entry(media, Media::new));
+        final String voice = media + " › " + get("menu.tab.media.voice");
+        list.add(new Entry(voice, VoiceScreens.Main::new));
+        list.add(new Entry(voice + " › " + get("voice.custom.title"), VoiceScreens.Custom::new));
+        list.add(new Entry(voice + " › " + get("voice.eq.bandsTitle"), VoiceScreens.Bands::new));
         final String security = get("menu.category.security");
         list.add(new Entry(security, SecurityScreens.Main::new));
         list.add(new Entry(security + " › " + get("menu.tab.security.chatProtection"), SecurityScreens.Chats::new));
@@ -100,6 +107,18 @@ public final class Screens {
             rows.gap();
             MessagesScreens.buildChats(this, rows);
             SpyScreens.buildBookmarks(this, rows);
+        }
+    }
+
+    public static class Media extends PureScreen {
+        @Override
+        public CharSequence getTitle() {
+            return get("menu.category.media");
+        }
+
+        @Override
+        public void build(Rows rows) {
+            rows.link(get("menu.tab.media.voice"), get("menu.tab.media.voiceInfo"), VoiceScreens.Main::new).icon(R.drawable.msg_voicechat);
         }
     }
 

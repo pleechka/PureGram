@@ -7,6 +7,10 @@
 #include "api/make_ref_counted.h"
 #include "api/environment/environment.h"
 #include "api/environment/environment_factory.h"
+#include "puregram/PureCallAudio.h" // PURE
+
+#include <atomic>
+#include <vector>
 
 // The modules come through public WebRTC sdk APIs only (audio_device_android.h, JavaAudioDeviceModule.getNative), so
 // nothing here patches the WebRTC tree.
@@ -14,6 +18,50 @@
 namespace tgvoip {
 
 namespace {
+
+// PURE
+class PureAudioTransport : public webrtc::AudioTransport {
+public:
+    void SetTarget(webrtc::AudioTransport *target) { _target = target; }
+
+    int32_t RecordedDataIsAvailable(const void *audioSamples, size_t nSamples, size_t nBytesPerSample, size_t nChannels, uint32_t samplesPerSec, uint32_t totalDelayMS, int32_t clockDrift, uint32_t currentMicLevel, bool keyPressed, uint32_t &newMicLevel, std::optional<int64_t> estimatedCaptureTimeNS) override {
+        webrtc::AudioTransport *target = _target;
+        if (!target) {
+            return 0;
+        }
+        if (audioSamples && puregram::callCaptureWanted() && nBytesPerSample == nChannels * sizeof(int16_t)) {
+            const auto *samples = static_cast<const int16_t *>(audioSamples);
+            _buffer.assign(samples, samples + nSamples * nChannels);
+            puregram::callCapture(_buffer.data(), nSamples, nChannels, samplesPerSec);
+            audioSamples = _buffer.data();
+        }
+        return target->RecordedDataIsAvailable(audioSamples, nSamples, nBytesPerSample, nChannels, samplesPerSec, totalDelayMS, clockDrift, currentMicLevel, keyPressed, newMicLevel, estimatedCaptureTimeNS);
+    }
+
+    int32_t NeedMorePlayData(size_t nSamples, size_t nBytesPerSample, size_t nChannels, uint32_t samplesPerSec, void *audioSamples, size_t &nSamplesOut, int64_t *elapsed_time_ms, int64_t *ntp_time_ms) override {
+        webrtc::AudioTransport *target = _target;
+        if (!target) {
+            nSamplesOut = 0;
+            return 0;
+        }
+        const int32_t result = target->NeedMorePlayData(nSamples, nBytesPerSample, nChannels, samplesPerSec, audioSamples, nSamplesOut, elapsed_time_ms, ntp_time_ms);
+        if (result == 0 && nSamplesOut > 0 && puregram::callPlayoutWanted()) {
+            puregram::callPlayout(static_cast<const int16_t *>(audioSamples), nSamples, nChannels, samplesPerSec);
+        }
+        return result;
+    }
+
+    void PullRenderData(int bits_per_sample, int sample_rate, size_t number_of_channels, size_t number_of_frames, void *audio_data, int64_t *elapsed_time_ms, int64_t *ntp_time_ms) override {
+        webrtc::AudioTransport *target = _target;
+        if (target) {
+            target->PullRenderData(bits_per_sample, sample_rate, number_of_channels, number_of_frames, audio_data, elapsed_time_ms, ntp_time_ms);
+        }
+    }
+
+private:
+    std::atomic<webrtc::AudioTransport *> _target{nullptr};
+    std::vector<int16_t> _buffer;
+};
 
 // Forwards to an sdk ADM, but answers the calls the sdk ADM treats as unreachable (RTC_CHECK_NOTREACHED, a crash)
 // the way the old Android ADM did: tgcalls makes some of them, e.g. SetRecordingDevice(kDefaultCommunicationDevice)
@@ -24,7 +72,20 @@ public:
     }
 
     int32_t ActiveAudioLayer(AudioLayer *audioLayer) const override { return _impl->ActiveAudioLayer(audioLayer); }
-    int32_t RegisterAudioCallback(webrtc::AudioTransport *audioCallback) override { return _impl->RegisterAudioCallback(audioCallback); }
+    int32_t RegisterAudioCallback(webrtc::AudioTransport *audioCallback) override { // PURE
+        if (!audioCallback) {
+            const int32_t result = _impl->RegisterAudioCallback(nullptr);
+            if (result == 0) {
+                _transport.SetTarget(nullptr);
+            }
+            return result;
+        }
+        if (_impl->Playing() || _impl->Recording()) {
+            return _impl->RegisterAudioCallback(&_transport);
+        }
+        _transport.SetTarget(audioCallback);
+        return _impl->RegisterAudioCallback(&_transport);
+    }
     int32_t Init() override { return _impl->Init(); }
     int32_t Terminate() override { return _impl->Terminate(); }
     bool Initialized() const override { return _impl->Initialized(); }
@@ -116,6 +177,7 @@ private:
         return 0;
     }
 
+    PureAudioTransport _transport; // PURE
     const webrtc::scoped_refptr<webrtc::AudioDeviceModule> _impl;
 };
 

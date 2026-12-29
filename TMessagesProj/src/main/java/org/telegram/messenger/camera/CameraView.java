@@ -99,6 +99,8 @@ import javax.microedition.khronos.egl.EGLSurface;
 @SuppressLint("NewApi")
 public class CameraView extends FrameLayout implements TextureView.SurfaceTextureListener, CameraController.ICameraView, CameraController.ErrorCallback  {
 
+    public boolean pureRoundVideo; // PURE
+
     public boolean WRITE_TO_FILE_IN_BACKGROUND = false;
 
     public boolean isStory;
@@ -2427,6 +2429,7 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
 
             @Override
             public void run() {
+                final org.puregram.voice.VoiceChain pureVoice = pureRoundVideo ? org.puregram.voice.VoiceChain.create(org.puregram.voice.VoicePresets.ROUND_VIDEOS, org.telegram.messenger.UserConfig.selectedAccount, audioSampleRate) : null; // PURE
                 long audioPresentationTimeUs = -1;
                 int readResult;
                 boolean done = false;
@@ -2457,6 +2460,9 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
                         ByteBuffer byteBuffer = buffer.buffer[a];
                         byteBuffer.rewind();
                         readResult = audioRecorder.read(byteBuffer, 2048);
+                        if (readResult > 0 && pureVoice != null) { // PURE
+                            pureVoice.process(byteBuffer, 0, readResult, audioSampleRate);
+                        }
                         if (readResult > 0 && a % 2 == 0) {
                             byteBuffer.limit(readResult);
                             double s = 0;
@@ -2501,6 +2507,9 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
                     audioRecorder.release();
                 } catch (Exception e) {
                     FileLog.e(e);
+                }
+                if (pureVoice != null) { // PURE
+                    pureVoice.release();
                 }
                 handler.sendMessage(handler.obtainMessage(MSG_STOP_RECORDING, sendWhenDone, 0));
             }
@@ -2967,6 +2976,7 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
                     buffers.add(new AudioBufferInfo());
                 }
                 audioRecorder = new AudioRecord(MediaRecorder.AudioSource.DEFAULT, audioSampleRate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, bufferSize);
+                org.puregram.voice.VoiceChain.microphone(audioRecorder); // PURE
                 audioRecorder.startRecording();
                 if (BuildVars.LOGS_ENABLED) {
                     FileLog.d("CameraView " + "initied audio record with channels " + audioRecorder.getChannelCount() + " sample rate = " + audioRecorder.getSampleRate() + " bufferSize = " + bufferSize);

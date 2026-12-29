@@ -76,6 +76,7 @@ public class RecordedAudioPlayerView extends View {
         playPauseDrawable.setPause(false, false);
         if (player == null) {
             player = new VideoPlayer();
+            player.pureKind = org.puregram.voice.Equalizer.AUDIO; // PURE
             player.setDelegate(new VideoPlayer.VideoPlayerDelegate() {
                 @Override
                 public void onStateChanged(boolean playWhenReady, int playbackState) {

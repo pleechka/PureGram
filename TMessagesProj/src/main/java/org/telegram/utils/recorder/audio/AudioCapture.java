@@ -75,6 +75,7 @@ final class AudioCapture {
             .order(ByteOrder.nativeOrder());
     private AudioRecorderNative encoder;
     private AudioNoiseSuppressor noiseSuppressor;
+    private org.puregram.voice.VoiceChain pureVoice; // PURE
     private Exception encoderFailure;
     private boolean encodingFinished;
     private long lastFlushMs;
@@ -149,6 +150,7 @@ final class AudioCapture {
             if (audioRecord.getState() != AudioRecord.STATE_INITIALIZED) {
                 throw new IllegalStateException("Unable to initialize AudioRecord");
             }
+            org.puregram.voice.VoiceChain.microphone(audioRecord); // PURE
             audioRecord.startRecording();
             if (audioRecord.getRecordingState() != AudioRecord.RECORDSTATE_RECORDING) {
                 throw new IllegalStateException("Unable to start AudioRecord");
@@ -230,6 +232,7 @@ final class AudioCapture {
 
     private void startEncoder() {
         try {
+            pureVoice = org.puregram.voice.VoiceChain.create(org.puregram.voice.VoicePresets.VOICE_MESSAGES, org.telegram.messenger.UserConfig.selectedAccount, SAMPLE_RATE); // PURE
             long startedAtMs = SystemClock.elapsedRealtime();
             encoder = AudioRecorderNative.create(
                     outputFile,
@@ -331,6 +334,9 @@ final class AudioCapture {
             frameBuffer.position(0);
             frameBuffer.limit(byteCount);
         }
+        if (pureVoice != null) { // PURE
+            pureVoice.process(frameBuffer, 0, byteCount, SAMPLE_RATE);
+        }
         if (encoder == null || encoder.writeFrame(frameBuffer, byteCount) == 0) {
             throw new IllegalStateException("Native Opus encoding failed");
         }
@@ -348,6 +354,10 @@ final class AudioCapture {
         } catch (Throwable error) {
             failure = asException(error);
         } finally {
+            if (pureVoice != null) { // PURE
+                pureVoice.release();
+                pureVoice = null;
+            }
             if (noiseSuppressor != null) {
                 noiseSuppressor.recycle();
                 noiseSuppressor = null;

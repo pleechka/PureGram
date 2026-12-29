@@ -72,6 +72,7 @@ public class RoundVideoRecorder extends FrameLayout {
                 RoundVideoRecorder.this.receivedAmplitude(amplitude);
             }
         };
+        cameraView.pureRoundVideo = true; // PURE
         cameraView.setScaleX(0f);
         cameraView.setScaleY(0f);
         addView(cameraView);
