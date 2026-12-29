@@ -123,6 +123,7 @@ public final class LookScreens {
             rows.toggle(LookSettings.authorOnline, get("appearance.messages.authorOnline"), get("appearance.messages.authorOnlineInfo"));
             rows.toggle(LookSettings.exactLastSeen, get("appearance.messages.exactLastSeen"), get("appearance.messages.exactLastSeenInfo"));
             rows.toggle(LookSettings.colorSwatches, get("appearance.messages.colorSwatches"), get("appearance.messages.colorSwatchesInfo"));
+            rows.toggle(LookSettings.noSelectionBlur, get("appearance.messages.noSelectionBlur"), null);
             final String nowhere = get("appearance.messages.hiddenNowhere");
             final String everywhere = get("appearance.messages.hiddenEverywhere");
             rows.choice(LookSettings.hideFormatting, get("appearance.messages.hideFormatting"), get("appearance.messages.hideFormattingInfo"), new String[]{"off", "incoming", "outgoing", "all"}, new String[]{nowhere, get("appearance.messages.hideFormattingIncoming"), get("appearance.messages.hideFormattingOutgoing"), everywhere});

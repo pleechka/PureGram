@@ -11557,9 +11557,13 @@ public class ChatActivity extends BaseFragment implements
 
             if (blur) {
                 ScrimOptions.makeGlobalBlurBitmaps((bitmapBg, bitmapOptions) -> {
-                    scrimBlurBitmap = bitmapBg;
-                    scrimBlurBitmapPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-                    scrimBlurBitmapPaint.setShader(scrimBlurBitmapShader = new BitmapShader(scrimBlurBitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
+                    if (org.puregram.look.LookSettings.noSelectionBlur.get()) { // PURE
+                        bitmapBg.recycle();
+                    } else {
+                        scrimBlurBitmap = bitmapBg;
+                        scrimBlurBitmapPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                        scrimBlurBitmapPaint.setShader(scrimBlurBitmapShader = new BitmapShader(scrimBlurBitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
+                    }
                     scrimBlurMatrix = new Matrix();
                     scrimBlur3SourceBitmap.setBitmap(bitmapOptions);
                     Blur3Utils.checkBitmapSourceMatrixScale(scrimBlur3SourceBitmap, fragmentView);
