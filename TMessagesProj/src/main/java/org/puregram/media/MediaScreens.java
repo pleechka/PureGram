@@ -2,6 +2,7 @@ package org.puregram.media;
 
 import static org.puregram.core.PureStrings.get;
 
+import org.puregram.extras.Extras;
 import org.puregram.ui.PureScreen;
 import org.puregram.ui.Rows;
 import org.puregram.voice.VoiceScreens;
@@ -71,6 +72,13 @@ public final class MediaScreens {
                 VoiceScreens.languages(rows, MediaSettings.subtitlesLanguage, get("subtitles.menu.language"), get("subtitles.menu.languageAuto"), VoiceScreens.LANGUAGES);
             }
             rows.footer(get("subtitles.menu.footer"));
+
+            rows.header(get("extras.menu.videoHeader"));
+            rows.toggle(Extras.youTubePictureInPicture, get("extras.menu.youTubePictureInPicture"), get("extras.menu.youTubePictureInPictureInfo"));
+            rows.gap();
+            rows.header(get("extras.menu.cacheHeader"));
+            rows.toggle(Extras.extraCacheOptions, get("extras.menu.extraCacheOptions"), get("extras.menu.extraCacheOptionsInfo"));
+            rows.footer(get("extras.menu.cacheFooter"));
         }
 
         private void warn(Runnable enable) {

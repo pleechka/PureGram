@@ -14,6 +14,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
 
+import org.puregram.extras.Extras;
 import org.puregram.core.Peers;
 import org.puregram.security.SecretFolder;
 import org.puregram.ui.PeerPicker;
@@ -134,6 +135,9 @@ public final class ShellScreens {
             rows.toggle(ShellSettings.compactFolders, get("interface.menu.compactFolderTabs"), null);
             rows.slider(ShellSettings.folderBarHeight, get("interface.menu.folderBarHeight"), 0, 24, 2, value -> value == 0 ? get("interface.menu.offLabel") : "+" + points(value));
             rows.footer(get("android.interface.foldersRestart"));
+            rows.header(get("extras.menu.chatListMenuHeader"));
+            rows.toggle(Extras.hidePremiumOffers, get("extras.menu.hidePremiumOffers"), get("extras.menu.hidePremiumOffersInfo"));
+            rows.gap();
         }
     }
 

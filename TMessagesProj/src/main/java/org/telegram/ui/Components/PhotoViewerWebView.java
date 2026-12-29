@@ -626,7 +626,7 @@ public class PhotoViewerWebView extends FrameLayout {
     }
 
     public boolean isInAppOnly() {
-        return isYouTube && "inapp".equals(MessagesController.getInstance(currentAccount).config.youtubePipType.get());
+        return isYouTube && "inapp".equals(org.puregram.extras.Extras.youTubePip(MessagesController.getInstance(currentAccount).config.youtubePipType.get()));
     }
 
     public boolean openInPip() {
@@ -770,7 +770,7 @@ public class PhotoViewerWebView extends FrameLayout {
         }
         webView.setVisibility(View.VISIBLE);
         webView.setKeepScreenOn(true);
-        if (currentYoutubeId != null && "disabled".equals(MessagesController.getInstance(currentAccount).config.youtubePipType.get())) {
+        if (currentYoutubeId != null && "disabled".equals(org.puregram.extras.Extras.youTubePip(MessagesController.getInstance(currentAccount).config.youtubePipType.get()))) {
             pipItem.setVisibility(View.GONE);
         }
     }

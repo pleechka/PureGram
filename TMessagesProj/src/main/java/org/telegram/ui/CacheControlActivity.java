@@ -2540,9 +2540,7 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe
 
                     float totalSizeInGb = (int) (totalDeviceSize / 1024L / 1024L) / 1000.0f;
                     ArrayList<Integer> options = new ArrayList<>();
-//                    if (BuildVars.DEBUG_PRIVATE_VERSION) {
-//                        options.add(1);
-//                    }
+                    if (org.puregram.extras.Extras.extraCacheOptions.get() || SharedConfig.getPreferences().getInt("cache_limit", Integer.MAX_VALUE) == 1) options.add(1); // PURE
                     if (totalSizeInGb <= 17) {
                         options.add(2);
                     }
@@ -2558,9 +2556,7 @@ public class CacheControlActivity extends BaseFragment implements NotificationCe
                     options.add(Integer.MAX_VALUE);
                     String[] values = new String[options.size()];
                     for (int i = 0; i < options.size(); i++) {
-                        if (options.get(i) == 1) {
-                            values[i] = String.format("300 MB");
-                        } else if (options.get(i) == Integer.MAX_VALUE) {
+                        if (options.get(i) == Integer.MAX_VALUE) {
                             values[i] = LocaleController.getString(R.string.NoLimit);
                         } else {
                             values[i] = String.format("%d GB", options.get(i));

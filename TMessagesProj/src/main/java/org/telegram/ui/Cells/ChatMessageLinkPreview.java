@@ -926,7 +926,11 @@ class ChatMessageLinkPreview {
                 }
             } else if (event.getAction() == MotionEvent.ACTION_UP) {
                 if (cell.instantPressed) {
-                    if (cell.documentAttachType == cell.DOCUMENT_ATTACH_TYPE_ROUND) {
+                    if (org.puregram.extras.Extras.linkPreviewOpensMedia.get() && cell.delegate != null && cell.drawPhotoImage && cell.documentAttachType == 0 && cell.currentMessageObject != null && !cell.currentMessageObject.preview && !cell.currentMessageObject.isSponsored()
+                            && MessageObject.getMedia(cell.currentMessageObject.messageOwner) instanceof TLRPC.TL_messageMediaWebPage && MessageObject.getMedia(cell.currentMessageObject.messageOwner).webpage.photo != null && TextUtils.isEmpty(MessageObject.getMedia(cell.currentMessageObject.messageOwner).webpage.embed_url)
+                            && cell.getPhotoImage().isInsideImage(event.getX(), event.getY())) { // PURE
+                        cell.delegate.didPressImage(cell, cell.lastTouchX, cell.lastTouchY, false);
+                    } else if (cell.documentAttachType == cell.DOCUMENT_ATTACH_TYPE_ROUND) {
                         if (!MediaController.getInstance().isPlayingMessage(cell.currentMessageObject) || MediaController.getInstance().isMessagePaused()) {
                             cell.delegate.needPlayMessage(cell, cell.currentMessageObject, false);
                         } else {

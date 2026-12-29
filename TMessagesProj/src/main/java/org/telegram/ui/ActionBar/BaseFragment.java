@@ -981,6 +981,9 @@ public abstract class BaseFragment {
     }
 
     public Dialog showDialog(Dialog dialog, boolean allowInTransition, final Dialog.OnDismissListener onDismissListener) {
+        if (dialog instanceof org.telegram.ui.Components.ShareAlert && ((org.telegram.ui.Components.ShareAlert) dialog).pureShare()) { // PURE
+            return null;
+        }
         if (dialog == null || parentLayout == null || parentLayout.isTransitionAnimationInProgress() || parentLayout.isSwipeInProgress() || !allowInTransition && parentLayout.checkTransitionAnimation()) {
             return null;
         }

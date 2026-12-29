@@ -473,6 +473,7 @@ public class LanguageSelectActivity extends BaseFragment implements Notification
                 unofficialLanguages.add(info);
             }
         }
+        org.puregram.extras.Extras.addLanguages(unofficialLanguages); // PURE
         Collections.sort(sortedLanguages, comparator);
         Collections.sort(unofficialLanguages, comparator);
     }

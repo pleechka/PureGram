@@ -3882,6 +3882,23 @@ public class ChatActivity extends BaseFragment implements
                     createDeleteMessagesAlert(null, null);
                 } else if (id == forward) {
                     openForward(true);
+                } else if (id == org.puregram.extras.Selection.WITHOUT_AUTHOR) { // PURE
+                    openForward(true);
+                    org.puregram.messages.ForwardOptions.hideNamesOnce();
+                } else if (id == org.puregram.extras.Selection.SAVE) { // PURE
+                    final ArrayList<MessageObject> pureSelected = org.puregram.extras.Selection.list(selectedMessagesIds);
+                    clearSelectionMode();
+                    org.puregram.extras.Selection.save(ChatActivity.this, pureSelected);
+                } else if (id == org.puregram.extras.Selection.BETWEEN) { // PURE
+                    org.puregram.extras.Selection.between(ChatActivity.this, dialog_id, !isThreadChat() && !isTopic && chatMode == 0, messages, selectedMessagesIds[0], found -> {
+                        for (int a = 0; a < found.size(); a++) {
+                            if (selectedMessagesIds[0].indexOfKey(found.get(a).getId()) < 0) {
+                                addToSelectedMessages(found.get(a), false, a == found.size() - 1);
+                            }
+                        }
+                        updateActionModeTitle();
+                        updateVisibleRows();
+                    });
                 } else if (id == share) {
                     share();
                 } else if (id == open_direct) {
@@ -7671,6 +7688,13 @@ public class ChatActivity extends BaseFragment implements
             }
         });
         mentionContainer.getListView().setOnItemLongClickListener((view, position) -> {
+            if (position > 0 && org.puregram.extras.Extras.mentionChain.get() && chatActivityEnterView != null && mentionContainer.getAdapter().getItem(position - 1) instanceof TLRPC.User) { // PURE
+                final String username = UserObject.getPublicUsername((TLRPC.User) mentionContainer.getAdapter().getItem(position - 1));
+                if (username != null && !mentionContainer.getAdapter().isBannedInline()) {
+                    chatActivityEnterView.replaceWithText(mentionContainer.getAdapter().getResultStartPosition(), mentionContainer.getAdapter().getResultLength(), "@" + username + " @", false);
+                    return true;
+                }
+            }
             if (getParentActivity() == null || !mentionContainer.getAdapter().isLongClickEnabled()) {
                 return false;
             }
@@ -11029,6 +11053,7 @@ public class ChatActivity extends BaseFragment implements
             }
             actionModeViews.add(actionMode.addItemWithWidth(share, R.drawable.msg_shareout, dp(48), LocaleController.getString(R.string.ShareFile)));
             actionModeViews.add(actionMode.addItemWithWidth(delete, R.drawable.msg_delete, dp(48), LocaleController.getString(R.string.Delete)));
+            org.puregram.extras.Selection.addMenu(actionMode, actionModeViews); // PURE
         } else {
             actionModeViews.add(actionMode.addItemWithWidth(edit, R.drawable.msg_edit, dp(48), LocaleController.getString(R.string.Edit)));
             actionModeViews.add(actionMode.addItemWithWidth(star, R.drawable.msg_fave, dp(48), LocaleController.getString(R.string.AddToFavorites)));
@@ -13766,6 +13791,7 @@ public class ChatActivity extends BaseFragment implements
     }
 
     private void showVoiceHint(boolean hide, boolean video) {
+        if (!hide && org.puregram.extras.Extras.noRecordTooltip.get()) return; // PURE
         if (getParentActivity() == null || fragmentView == null || hide && voiceHintTextView == null || chatMode != 0 || chatActivityEnterView == null  || chatActivityEnterView.getAudioVideoButtonContainer() == null || chatActivityEnterView.getAudioVideoButtonContainer().getVisibility() != View.VISIBLE || isInPreviewMode()) {
             return;
         }
@@ -20476,6 +20502,7 @@ public class ChatActivity extends BaseFragment implements
                 ActionBarMenuItem shareItem = actionBar.createActionMode().getItem(share);
 
                 boolean noforwards = isPeerNoForwards() || hasSelectedNoforwardsMessage();
+                org.puregram.extras.Selection.update(actionBar.createActionMode(), cantForwardMessagesCount == 0 && !noforwards, selectedMessagesIds[0].size()); // PURE
                 if (prevCantForwardCount == 0 && cantForwardMessagesCount != 0 || prevCantForwardCount != 0 && cantForwardMessagesCount == 0) {
                     forwardButtonAnimation = new AnimatorSet();
                     ArrayList<Animator> animators = new ArrayList<>();
@@ -24767,6 +24794,7 @@ public class ChatActivity extends BaseFragment implements
             });
         } else if (id == NotificationCenter.notificationsSettingsUpdated) {
             updateTitleIcons();
+            if (pinnedMessageView != null || !pinnedMessageIds.isEmpty()) updatePinnedMessageView(true); // PURE
             if (ChatObject.isChannel(currentChat) || UserObject.isReplyUser(currentUser) || currentUser != null && currentUser.id == UserObject.VERIFY) {
                 updateBottomOverlay();
             }
@@ -46112,6 +46140,7 @@ public class ChatActivity extends BaseFragment implements
             });
         }
 
+        org.puregram.extras.Extras.addLinkItems(ChatActivity.this, options, str); // PURE
         options.add(R.drawable.msg_copy, getString(isHashtag ? R.string.CopyHashtag : isMail ? R.string.CopyMail : R.string.CopyLink), () -> {
             if (str.startsWith("video?") && messageObject != null && !messageObject.scheduled) {
                 MessageObject messageObject1 = messageObject;

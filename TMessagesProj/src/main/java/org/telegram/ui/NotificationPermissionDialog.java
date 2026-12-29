@@ -131,7 +131,7 @@ public class NotificationPermissionDialog extends BottomSheet implements Notific
 
     public void updateCounter() {
         int counter = 0;
-        for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; ++a) {
+        for (int a = 0; a < UserConfig.getUsedAccountCount(); ++a) {
             MessagesStorage messagesStorage = MessagesStorage.getInstance(a);
             if (messagesStorage != null) {
                 counter += messagesStorage.getMainUnreadCount();

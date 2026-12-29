@@ -285,7 +285,7 @@ public class EmbedBottomSheet extends BottomSheet {
 
         @Override
         public boolean isOverlayAllowed() {
-            return pipView != webView || !(isYouTube && "inapp".equals(MessagesController.getInstance(currentAccount).config.youtubePipType.get()));
+            return pipView != webView || !(isYouTube && "inapp".equals(org.puregram.extras.Extras.youTubePip(MessagesController.getInstance(currentAccount).config.youtubePipType.get())));
         }
 
         @Override
@@ -1134,7 +1134,7 @@ public class EmbedBottomSheet extends BottomSheet {
             if (videoView.getTextureImageView() != null) {
                 videoView.getTextureImageView().setVisibility(View.INVISIBLE);
             }
-            if (currentYoutubeId != null && "disabled".equals(MessagesController.getInstance(currentAccount).config.youtubePipType.get())) {
+            if (currentYoutubeId != null && "disabled".equals(org.puregram.extras.Extras.youTubePip(MessagesController.getInstance(currentAccount).config.youtubePipType.get()))) {
                 pipButton.setVisibility(View.GONE);
             }
         }

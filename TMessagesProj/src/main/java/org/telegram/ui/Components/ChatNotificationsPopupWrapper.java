@@ -99,6 +99,13 @@ public class ChatNotificationsPopupWrapper {
             callback.muteFor(muteForLastSelected2Time);
         });
 
+        for (int seconds : org.puregram.extras.Extras.mutes()) { // PURE
+            ActionBarMenuItem.addItem(windowLayout, R.drawable.msg_mute_1h, org.puregram.extras.Extras.muteTitle(seconds), false, resourcesProvider).setOnClickListener(view -> {
+                dismiss();
+                callback.muteFor(seconds);
+            });
+        }
+
         ActionBarMenuSubItem item = ActionBarMenuItem.addItem(windowLayout, R.drawable.msg_mute_period, LocaleController.getString(R.string.MuteForPopup), false, resourcesProvider);
         item.setOnClickListener(view -> {
             dismiss();
@@ -366,6 +373,12 @@ public class ChatNotificationsPopupWrapper {
         });
         final ActionBarMenuSubItem soundToggle = options.getLast();
 
+        for (int seconds : org.puregram.extras.Extras.mutes()) { // PURE
+            options.add(R.drawable.msg_mute_1h, org.puregram.extras.Extras.muteTitle(seconds), () -> {
+                o.dismiss();
+                muteFor.run(seconds);
+            });
+        }
         options.add(R.drawable.msg_mute_period, LocaleController.getString(R.string.MuteForPopup), () -> {
             AlertsCreator.createMuteForPickerDialog(o.getContext(), resourcesProvider, (notify, inSecond, scheduleRepeatPeriod) -> {
                 AndroidUtilities.runOnUIThread(() -> {

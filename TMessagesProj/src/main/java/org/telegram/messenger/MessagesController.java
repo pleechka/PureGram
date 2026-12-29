@@ -20998,7 +20998,7 @@ public class MessagesController extends BaseController implements NotificationCe
                 ("android".equals(reason.platform) || "android-ios".equals(reason.platform) || "ios-android".equals(reason.platform)) && (!ApplicationLoader.isStandaloneBuild() && !BuildVars.isBetaApp() || BuildVars.DEBUG_PRIVATE_VERSION) ||
                 "android-all".equals(reason.platform)
             ) {
-                return reason.text;
+                return org.puregram.extras.Extras.restriction(reason); // PURE
             }
         }
         return null;

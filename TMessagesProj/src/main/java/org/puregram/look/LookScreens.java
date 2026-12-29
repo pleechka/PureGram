@@ -12,6 +12,7 @@ import android.provider.OpenableColumns;
 import android.text.SpannableString;
 import android.text.Spanned;
 
+import org.puregram.extras.Extras;
 import org.puregram.core.Setting;
 import org.puregram.shell.ShellScreens;
 import org.puregram.ui.ColorPrompt;
@@ -426,6 +427,11 @@ public final class LookScreens {
             rows.gap();
             ShellScreens.buildSettingsTab(rows);
             background(rows, true);
+            rows.toggle(Extras.localPremium.get(), get("extras.menu.localPremium"), get("extras.menu.localPremiumInfo"), Extras::setLocalPremium);
+            rows.footer(get("extras.menu.localPremiumFooter"));
+            rows.header(get("extras.menu.languageHeader"));
+            rows.toggle(Extras.extraLanguages, get("extras.menu.extraLanguages"), get("extras.menu.extraLanguagesInfo"));
+            rows.footer(get("extras.menu.languageFooter"));
         }
     }
 }

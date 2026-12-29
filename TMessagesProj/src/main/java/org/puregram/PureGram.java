@@ -1,5 +1,6 @@
 package org.puregram;
 
+import org.puregram.extras.Extras;
 import org.puregram.calls.CallSettings;
 import org.puregram.calls.Calls;
 import org.puregram.core.PureStrings;
@@ -92,6 +93,7 @@ public final class PureGram {
         Spoof.phoneEnabled.get();
         RegDate.show.get();
         PeopleSettings.records.get();
+        Extras.linkMenuShare.get();
         PureStrings.language.get();
     }
 

@@ -18,6 +18,7 @@ public class CacheByChatsController {
     public static int KEEP_MEDIA_ONE_WEEK = 0;
     public static int KEEP_MEDIA_ONE_MONTH = 1;
     public static int KEEP_MEDIA_TWO_DAY = 6;
+    public static final int KEEP_MEDIA_ONE_HOUR = 7; // PURE
     //TEST VALUE
     public static int KEEP_MEDIA_ONE_MINUTE = 5;
 
@@ -51,6 +52,8 @@ public class CacheByChatsController {
     public static String getKeepMediaString(int keepMedia) {
         if (keepMedia == KEEP_MEDIA_ONE_MINUTE) {
             return LocaleController.formatPluralString("Minutes", 1);
+        } else if (keepMedia == KEEP_MEDIA_ONE_HOUR) { // PURE
+            return LocaleController.formatPluralString("Hours", 1);
         } else if (keepMedia == KEEP_MEDIA_ONE_DAY) {
             return LocaleController.formatPluralString("Days", 1);
         } else if (keepMedia == KEEP_MEDIA_TWO_DAY) {
@@ -71,6 +74,8 @@ public class CacheByChatsController {
             seconds = 60L * 60L * 24L * 30L;
         } else if (keepMedia == CacheByChatsController.KEEP_MEDIA_ONE_DAY) {
             seconds = 60L * 60L * 24L;
+        } else if (keepMedia == KEEP_MEDIA_ONE_HOUR) { // PURE
+            seconds = 60L * 60L;
         } else if (keepMedia == CacheByChatsController.KEEP_MEDIA_TWO_DAY) {
             seconds = 60L * 60L * 24L * 2;
         }else if (keepMedia == CacheByChatsController.KEEP_MEDIA_ONE_MINUTE && BuildVars.DEBUG_PRIVATE_VERSION) { //one min

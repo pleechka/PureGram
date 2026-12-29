@@ -426,7 +426,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
         }
 
         this.resourcesProvider = theme;
-        this.includeStory = includeStory;
+        this.includeStory = includeStory && !org.puregram.extras.Extras.hideRepostToStory.get(); // PURE
 
         parentActivity = AndroidUtilities.findActivity(context);
 
@@ -2594,6 +2594,24 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
 
     public void setDelegate(ShareAlertDelegate shareAlertDelegate) {
         delegate = shareAlertDelegate;
+    }
+
+    public boolean pureInside; // PURE
+
+    public boolean pureShare() { // PURE
+        final String text = linkToCopy[0] != null ? linkToCopy[0] : sendingText[0];
+        if (pureInside || !org.puregram.extras.Extras.systemShareSheet.get() || !org.puregram.extras.Extras.isLink(text) || !org.puregram.extras.Extras.shareText(getContext(), text)) {
+            return false;
+        }
+        NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.dialogsNeedReload);
+        return true;
+    }
+
+    @Override
+    public void show() { // PURE
+        if (!pureShare()) {
+            super.show();
+        }
     }
 
     @Override

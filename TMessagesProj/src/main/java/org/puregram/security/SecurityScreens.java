@@ -5,6 +5,7 @@ import static org.puregram.core.PureStrings.plural;
 
 import android.view.ViewGroup;
 
+import org.puregram.extras.Extras;
 import org.puregram.core.Setting;
 import org.puregram.ui.PeerPicker;
 import org.puregram.ui.PureScreen;
@@ -209,6 +210,11 @@ public final class SecurityScreens {
             rows.header(get("security.accountSettings.header"));
             rows.action(get("security.accountSettings.copy"), null, this::chooseSource).icon(R.drawable.msg_copy).keywords(get("security.accountSettings.keywords"));
             rows.footer(get("security.accountSettings.footer"));
+            rows.header(get("extras.menu.sessionsHeader"));
+            rows.toggle(Extras.sessionDetails, get("extras.menu.sessionDetails"), get("extras.menu.sessionDetailsInfo"));
+            rows.toggle(Extras.qrLoginAlways, get("extras.menu.qrLoginAlways"), get("extras.menu.qrLoginAlwaysInfo"));
+            rows.toggle(Extras.logoutReason, get("extras.menu.logoutReason"), get("extras.menu.logoutReasonInfo"));
+            rows.footer(get("extras.menu.sessionsFooter"));
         }
 
         private void chooseSource() {

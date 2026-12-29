@@ -734,6 +734,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private int subscribersRequestsRow;
     private int administratorsRow;
     private int settingsRow;
+    private int pureRecentRow; // PURE
     private int botStarsBalanceRow;
     private int botTonBalanceRow;
     private int channelBalanceRow;
@@ -3063,6 +3064,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     if (button != null) {
                         ThemeBind.textColor(button, Theme.key_text_RedBold, ProfileActivity.this.resourcesProvider);
                     }
+                } else if (org.puregram.extras.ProfileMenu.onClick(ProfileActivity.this, id, getDialogId(), getMessagesController().getChat(chatId), chatInfo)) { // PURE
                 } else if (id == leave_group) {
                     leaveChatPressed(false);
                 } else if (id == delete_group) {
@@ -4981,6 +4983,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 ChatUsersActivity fragment = new ChatUsersActivity(args);
                 fragment.setInfo(chatInfo);
                 presentFragment(fragment);
+            } else if (position == pureRecentRow) { // PURE
+                presentFragment(new ChannelAdminLogActivity(currentChat));
             } else if (position == settingsRow) {
                 editItem.performClick();
             } else if (position == botStarsBalanceRow) {
@@ -11626,6 +11630,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         sharedMediaRow = -1;
         notificationsSimpleRow = -1;
         settingsRow = -1;
+        pureRecentRow = -1; // PURE
         botStarsBalanceRow = -1;
         botTonBalanceRow = -1;
         channelBalanceRow = -1;
@@ -11989,7 +11994,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             }
 
             if (ChatObject.isChannel(currentChat) && !currentChat.megagroup) {
-                if (chatInfo != null && (currentChat.creator || chatInfo.can_view_participants)) {
+                if (chatInfo != null && (currentChat.creator || chatInfo.can_view_participants || org.puregram.extras.ProfileMenu.showsLists(currentChat))) { // PURE
                     if (actionsView == null) {
                         membersHeaderRow = rowCount++;
                     }
@@ -12013,6 +12018,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         channelBalanceRow = rowCount++;
                     }
                     settingsRow = rowCount++;
+                    if (org.puregram.extras.ProfileMenu.showsRecent(currentChat)) pureRecentRow = rowCount++; // PURE
                     channelBalanceSectionRow = rowCount++;
                 }
             } else {
@@ -13294,6 +13300,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             otherItem.addSubItem(gallery_menu_save, R.drawable.msg_gallery, LocaleController.getString(R.string.SaveToGallery));
         }
         if (!selfUser && !myProfile) { // PURE
+            if (!isTopic) org.puregram.extras.ProfileMenu.add(currentAccount, otherItem, getDialogId(), getMessagesController().getChat(chatId), chatInfo, userInfo);
             otherItem.addSubItem(org.puregram.PureGram.MENU_ID, R.drawable.msg_settings, "PureGram");
         }
         if (isPeerNoForwards()) {
@@ -14569,18 +14576,18 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     if (position == userInfoRow) {
                         TLRPC.User user = userInfo.user != null ? userInfo.user : getMessagesController().getUser(userInfo.id);
                         boolean addlinks = isBot || (user != null && user.premium && userInfo.about != null);
-                        aboutLinkCell.setTextAndValue(userInfo.about, LocaleController.getString(R.string.UserBio), addlinks);
+                        aboutLinkCell.setTextAndValue(userInfo.about, LocaleController.getString(R.string.UserBio), addlinks || org.puregram.extras.Extras.bioLinks.get()); // PURE
                     } else if (position == channelInfoRow) {
                         String text = chatInfo.about;
                         while (text.contains("\n\n\n")) {
                             text = text.replace("\n\n\n", "\n\n");
                         }
-                        aboutLinkCell.setTextAndValue(text, LocaleController.getString(R.string.DescriptionPlaceholder), ChatObject.isChannel(currentChat) && !currentChat.megagroup);
+                        aboutLinkCell.setTextAndValue(text, LocaleController.getString(R.string.DescriptionPlaceholder), ChatObject.isChannel(currentChat) && !currentChat.megagroup || org.puregram.extras.Extras.bioLinks.get()); // PURE
                     } else if (position == bioRow) {
                         String value;
                         if (userInfo == null || !TextUtils.isEmpty(userInfo.about)) {
                             value = userInfo == null ? LocaleController.getString(R.string.Loading) : userInfo.about;
-                            aboutLinkCell.setTextAndValue(value, LocaleController.getString(R.string.UserBio), getUserConfig().isPremium());
+                            aboutLinkCell.setTextAndValue(value, LocaleController.getString(R.string.UserBio), getUserConfig().isPremium() || org.puregram.extras.Extras.bioLinks.get()); // PURE
                             currentBio = userInfo != null ? userInfo.about : null;
                         } else {
                             aboutLinkCell.setTextAndValue(LocaleController.getString(R.string.UserBio), LocaleController.getString(R.string.UserBioDetail), false);
@@ -14669,6 +14676,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         } else {
                             textCell.setTextAndIcon(LocaleController.getString(R.string.ChannelAdministrators), R.drawable.msg_admins, position != membersSectionRow - 1);
                         }
+                    } else if (position == pureRecentRow) { // PURE
+                        textCell.setTextAndIcon(org.puregram.core.PureStrings.get("extras.profile.recentActions"), R.drawable.msg_log, position != membersSectionRow - 1);
                     } else if (position == settingsRow) {
                         textCell.setTextAndIcon(LocaleController.getString(R.string.ChannelAdminSettings), R.drawable.msg_customize, position != membersSectionRow - 1);
                     } else if (position == channelBalanceRow) {
@@ -15271,7 +15280,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             } else if (position == userInfoRow || position == channelInfoRow || position == bioRow) {
                 return VIEW_TYPE_ABOUT_LINK;
             } else if (position == settingsTimerRow || position == settingsKeyRow || position == reportRow || position == reportReactionRow || position == deleteReactionRow ||
-                    position == subscribersRow || position == subscribersRequestsRow || position == administratorsRow || position == settingsRow || position == blockedUsersRow ||
+                    position == subscribersRow || position == subscribersRequestsRow || position == administratorsRow || position == settingsRow || position == pureRecentRow || position == blockedUsersRow ||
                     position == addMemberRow || position == joinRow || position == unblockRow ||
                     position == sendMessageRow || position == notificationRow || position == privacyRow ||
                     position == languageRow || position == dataRow || position == chatRow ||
@@ -16660,6 +16669,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             put(++pointer, subscribersRequestsRow, sparseIntArray);
             put(++pointer, administratorsRow, sparseIntArray);
             put(++pointer, settingsRow, sparseIntArray);
+            put(++pointer, pureRecentRow, sparseIntArray); // PURE
             put(++pointer, blockedUsersRow, sparseIntArray);
             put(++pointer, membersSectionRow, sparseIntArray);
             put(++pointer, channelBalanceSectionRow, sparseIntArray);

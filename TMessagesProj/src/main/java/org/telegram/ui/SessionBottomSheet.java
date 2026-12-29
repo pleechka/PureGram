@@ -185,6 +185,22 @@ public class SessionBottomSheet extends BottomSheet {
             prevItem = locationItemView;
         }
 
+        if (org.puregram.extras.Extras.sessionDetails.get() && session.api_id != 0) { // PURE
+            ItemView apiItemView = new ItemView(context, false);
+            apiItemView.valueText.setText(String.valueOf(session.api_id));
+            drawable = ContextCompat.getDrawable(context, R.drawable.msg_settings).mutate();
+            ThemeBind.drawableColorFilter(apiItemView.iconView, drawable, Theme.key_windowBackgroundWhiteGrayIcon, PorterDuff.Mode.SRC_IN);
+            apiItemView.iconView.setImageDrawable(drawable);
+            apiItemView.descriptionText.setText("api_id");
+            apiItemView.setOnClickListener(v -> copyText(String.valueOf(session.api_id)));
+            ThemeBind.selectorBackground(apiItemView, Theme.createSelectorDrawable(Theme.getColor(Theme.key_listSelector), 2), null, ThemeBind.of(Theme.key_listSelector));
+            linearLayout.addView(apiItemView);
+            if (prevItem != null) {
+                prevItem.needDivider = true;
+            }
+            prevItem = apiItemView;
+        }
+
         if (secretChatsEnabled(session)) {
             ItemView acceptSecretChats = new ItemView(context, true);
             acceptSecretChats.valueText.setText(LocaleController.getString(R.string.AcceptSecretChats));

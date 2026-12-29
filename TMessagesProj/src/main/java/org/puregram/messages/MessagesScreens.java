@@ -9,6 +9,7 @@ import android.view.View;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
+import org.puregram.extras.Extras;
 import org.puregram.core.Peers;
 import org.puregram.core.Setting;
 import org.puregram.ui.PeerPicker;
@@ -106,6 +107,8 @@ public final class MessagesScreens {
             rows.toggle(ChatHooks.sendByEnter(), get("sending.menu.sendOnReturn"), get("sending.menu.sendOnReturnInfo"), ChatHooks::setSendByEnter);
             rows.toggle(MessagesSettings.hideSendAs, get("sending.menu.hideSendAs"), null);
             rows.toggle(MessagesSettings.hideAi, get("sending.menu.hideAI"), get("sending.menu.hideAIInfo"));
+            rows.toggle(Extras.mentionChain, get("extras.menu.mentionChain"), get("extras.menu.mentionChainInfo"));
+            rows.toggle(Extras.noRecordTooltip, get("extras.menu.noRecordTooltip"), get("extras.menu.noRecordTooltipInfo"));
             rows.toggle(MessagesSettings.renameFiles, get("sending.menu.renameFiles"), get("sending.menu.renameFilesInfo"));
             rows.toggle(MessagesSettings.rememberForward, get("sending.menu.rememberForward"), get("sending.menu.rememberForwardInfo"));
             rows.choice(MessagesSettings.silent, get("sending.menu.silent"), null, new String[]{"never", "always", "ghostMode"}, new String[]{get("sending.menu.silentNever"), get("sending.menu.silentAlways"), get("sending.menu.silentGhostMode")});
@@ -250,6 +253,16 @@ public final class MessagesScreens {
             rows.gap();
             rows.header(get("gestures.menu.header"));
             rows.toggle(MessagesSettings.doubleTapToEdit, get("gestures.menu.doubleTapToEdit"), get("gestures.menu.doubleTapToEditInfo"));
+            rows.gap();
+            rows.header(get("extras.menu.linksHeader"));
+            rows.toggle(Extras.linkPreviewOpensMedia, get("extras.menu.linkPreviewOpensMedia"), get("extras.menu.linkPreviewOpensMediaInfo"));
+            rows.toggle(Extras.linkMenuShare, get("extras.menu.linkMenuShare"), get("extras.menu.linkMenuShareInfo"));
+            rows.toggle(Extras.bioLinks, get("extras.menu.bioLinks"), get("extras.menu.bioLinksInfo"));
+            rows.toggle(Extras.systemShareSheet, get("extras.menu.systemShareSheet"), get("extras.menu.systemShareSheetInfo"));
+            rows.toggle(Extras.hideRepostToStory, get("extras.menu.hideRepostToStory"), get("extras.menu.hideRepostToStoryInfo"));
+            rows.gap();
+            rows.header(get("extras.menu.messageToolsHeader"));
+            rows.toggle(Extras.selectionPanelButtons, get("extras.menu.selectionPanelButtons"), get("extras.menu.selectionPanelButtonsInfo"));
         }
     }
 
@@ -328,7 +341,16 @@ public final class MessagesScreens {
         rows.toggle(MessagesSettings.noNext, get("chats.menu.noNext"), get("chats.menu.noNextInfo"));
         rows.toggle(MessagesSettings.noDeleteEffect, get("chats.menu.noDeleteEffect"), get("chats.menu.noDeleteEffectInfo"));
         rows.toggle(MessagesSettings.hideRecordButton, get("chats.menu.hideRecordButton"), get("chats.menu.hideRecordButtonInfo"));
+        rows.toggle(Extras.searchPartialWords, get("extras.menu.searchPartialWords"), get("extras.menu.searchPartialWordsInfo"));
         rows.footer(get("chats.menu.unlimitedPinsInfo"));
+
+        rows.header(get("extras.menu.groupsHeader"));
+        rows.toggle(Extras.adminListsForAllAdmins, get("extras.menu.adminListsForAllAdmins"), get("extras.menu.adminListsForAllAdminsInfo"));
+        rows.toggle(Extras.recentActionsShortcut, get("extras.menu.recentActionsShortcut"), get("extras.menu.recentActionsShortcutInfo"));
+        rows.toggle(Extras.administratorsMenuItem, get("extras.menu.administratorsMenuItem"), get("extras.menu.administratorsMenuItemInfo"));
+        rows.toggle(Extras.hiddenPinnedMenuItem, get("extras.menu.hiddenPinnedMenuItem"), get("extras.menu.hiddenPinnedMenuItemInfo"));
+        rows.toggle(Extras.restrictionReasonCode, get("extras.menu.restrictionReasonCode"), get("extras.menu.restrictionReasonCodeInfo"));
+        rows.gap();
 
         rows.header(get("notifications.menu.header"));
         final String[] titles = {get("notifications.menu.modeStandard"), get("notifications.menu.modeSilent"), get("notifications.menu.modeDisabled")};
@@ -336,6 +358,9 @@ public final class MessagesScreens {
         rows.choice(MessagesSettings.mentionNotifications, get("notifications.menu.mentions"), null, Notifications.MODES, titles);
         rows.link(get("notifications.menu.exceptions"), null, NotificationExceptions::new).value(count("notifications.menu.exceptionsCount", exceptionPeers(account).size()));
         rows.footer(get("notifications.menu.footer"));
+        rows.toggle(Extras.extraMuteDurations, get("extras.menu.extraMuteDurations"), get("extras.menu.extraMuteDurationsInfo"));
+        rows.toggle(Extras.hideAccountInNotifications, get("extras.menu.hideAccountInNotifications"), get("extras.menu.hideAccountInNotificationsInfo"));
+        rows.gap();
     }
 
     public static class Keywords extends PureScreen {

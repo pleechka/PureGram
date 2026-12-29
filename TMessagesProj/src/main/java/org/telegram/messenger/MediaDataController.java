@@ -4097,7 +4097,22 @@ public class MediaDataController extends BaseController {
                             updateSearchResults();
                             messagesSearchEndReached[queryWithDialogFinal == dialogId ? 0 : 1] = res.messages.size() < req.limit;
                             messagesSearchCount[queryWithDialogFinal == dialogId ? 0 : 1] = res instanceof TLRPC.TL_messages_messagesSlice || res instanceof TLRPC.TL_messages_channelMessages ? res.count : res.messages.size();
-                            if (searchServerResultMessages.isEmpty()) {
+                            if (searchServerResultMessages.isEmpty() && req.offset_id == 0 && queryWithDialogFinal == dialogId && mergeDialogId == 0 && user == null && chat == null && reaction == null && replyMessageId == 0 && org.puregram.extras.PartialSearch.wants(finalQuery)) { // PURE
+                                org.puregram.extras.PartialSearch.search(currentAccount, dialogId, finalQuery, found -> {
+                                    if (currentReqId != lastReqId) {
+                                        return;
+                                    }
+                                    for (MessageObject messageObject : found) {
+                                        searchServerResultMessages.add(messageObject);
+                                        searchServerResultMessagesMap[0].put(messageObject.getId(), messageObject);
+                                    }
+                                    updateSearchResults();
+                                    lastReturnedNum = 0;
+                                    messagesSearchEndReached[0] = true;
+                                    messagesSearchCount[0] = found.size();
+                                    getNotificationCenter().postNotificationName(NotificationCenter.chatSearchResultsAvailable, guid, found.isEmpty() ? 0 : found.get(0).getId(), getMask(), found.isEmpty() ? 0L : dialogId, 0, getSearchCount(), jumpToMessage);
+                                });
+                            } else if (searchServerResultMessages.isEmpty()) {
                                 getNotificationCenter().postNotificationName(NotificationCenter.chatSearchResultsAvailable, guid, 0, getMask(), (long) 0, 0, 0, jumpToMessage);
                             } else {
                                 if (added) {

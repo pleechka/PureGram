@@ -61,6 +61,9 @@ public class KeepMediaPopupView extends ActionBarPopupWindow.ActionBarPopupWindo
 //            oneMinute = ActionBarMenuItem.addItem(this, R.drawable.msg_autodelete, LocaleController.formatPluralString("Minutes", 1), false, null);
 //            checkItems.add(new CheckItem(oneMinute, CacheByChatsController.KEEP_MEDIA_ONE_MINUTE));
 //        }
+        final ActionBarMenuSubItem oneHour = ActionBarMenuItem.addItem(this, R.drawable.msg_autodelete, LocaleController.formatPluralString("Hours", 1), false, null); // PURE
+        oneHour.setVisibility(org.puregram.extras.Extras.extraCacheOptions.get() ? View.VISIBLE : View.GONE);
+        checkItems.add(new CheckItem(oneHour, CacheByChatsController.KEEP_MEDIA_ONE_HOUR));
         oneDay = ActionBarMenuItem.addItem(this, R.drawable.msg_autodelete_1d, LocaleController.formatPluralString("Days", 1), false, null);
         twoDay = ActionBarMenuItem.addItem(this, R.drawable.msg_autodelete_2d, LocaleController.formatPluralString("Days", 2), false, null);
         oneWeek = ActionBarMenuItem.addItem(this, R.drawable.msg_autodelete_1w, LocaleController.formatPluralString("Weeks", 1), false, null);
@@ -143,6 +146,7 @@ public class KeepMediaPopupView extends ActionBarPopupWindow.ActionBarPopupWindo
             int keepMedia = checkItems.get(i).type;
             checkItems.get(i).item.setOnClickListener(v -> {
                 window.dismiss();
+                if (keepMedia == CacheByChatsController.KEEP_MEDIA_ONE_HOUR) org.puregram.extras.Extras.keepsHour.set(true); // PURE
                 if (currentType >= 0) {
                     cacheByChatsController.setKeepMedia(currentType, keepMedia);
                     if (callback != null) {

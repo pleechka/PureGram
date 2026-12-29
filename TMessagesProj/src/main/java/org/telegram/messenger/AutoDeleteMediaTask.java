@@ -18,7 +18,7 @@ public class AutoDeleteMediaTask {
 
     public static void run() {
         int time = (int) (System.currentTimeMillis() / 1000);
-        if (Math.abs(time - SharedConfig.lastKeepMediaCheckTime) < 24 * 60 * 60) {
+        if (Math.abs(time - SharedConfig.lastKeepMediaCheckTime) < org.puregram.extras.Extras.cacheInterval()) { // PURE
             return;
         }
         SharedConfig.lastKeepMediaCheckTime = time;
@@ -143,7 +143,7 @@ public class AutoDeleteMediaTask {
             if (maxCacheGb != Integer.MAX_VALUE) {
                 long maxCacheSize;
                 if (maxCacheGb == 1) {
-                    maxCacheSize = 1024L * 1024L * 300L;
+                    maxCacheSize = 1024L * 1024L * 1000L; // PURE
                 } else {
                     maxCacheSize = maxCacheGb * 1024L * 1024L * 1000L;
                 }
