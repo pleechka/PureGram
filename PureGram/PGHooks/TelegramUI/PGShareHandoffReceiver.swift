@@ -33,7 +33,7 @@ enum PGShareHandoffReceiver {
     }
 
     private final class Progress {
-        weak var controller: OverlayStatusController?
+        weak var controller: ViewController?
     }
 
     static func receive(link: PGShareHandoffLink, context: AccountContext) {
