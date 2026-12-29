@@ -130,8 +130,10 @@ public final class PureGram {
             Badges.start();
             FakeGifts.start();
             Usage.start();
+            org.puregram.ghost.BlockedAuthors.start();
         }
         GhostPeek.recover(account);
+        org.puregram.ghost.BlockedAuthors.onAccountStarted(account);
         SpyClean.start(account);
         People.onAccountStarted(account);
         Security.onAccountStarted(account);

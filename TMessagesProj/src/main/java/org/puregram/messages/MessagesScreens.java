@@ -332,6 +332,7 @@ public final class MessagesScreens {
         rows.header(get("menu.section.messages.chats"));
         rows.toggle(MessagesSettings.hideGreeting, get("chats.menu.hideGreeting"), get("chats.menu.hideGreetingInfo"));
         rows.toggle(MessagesSettings.hideJoined, get("chats.menu.hideJoined"), get("chats.menu.hideJoinedInfo"));
+        rows.toggle(org.puregram.ghost.GhostSettings.hideBlocked, get("ghostMode.blocked.toggle"), get("ghostMode.blocked.toggleInfo"));
         rows.toggle(MessagesSettings.keywordFilter, get("chats.menu.keywordFilter"), get("chats.menu.keywordFilterInfo"));
         if (MessagesSettings.keywordFilter.get()) {
             rows.link(get("chats.menu.keywords"), null, Keywords::new).value(count("chats.menu.keywordsCount", Filters.lines().size()));

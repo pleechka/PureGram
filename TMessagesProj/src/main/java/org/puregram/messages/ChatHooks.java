@@ -44,6 +44,9 @@ public final class ChatHooks {
     }
 
     public static CharSequence preview(MessageObject message) {
+        if (org.puregram.ghost.BlockedAuthors.hides(message)) {
+            return org.puregram.core.PureStrings.get("ghostMode.blocked.hiddenPreview");
+        }
         return Filters.hides(message) ? org.puregram.core.PureStrings.get("chats.keywords.hiddenPreview") : null;
     }
 

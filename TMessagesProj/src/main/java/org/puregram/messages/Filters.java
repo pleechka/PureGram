@@ -1,6 +1,7 @@
 package org.puregram.messages;
 
 import org.json.JSONArray;
+import org.puregram.ghost.BlockedAuthors;
 import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.MessageObject;
 
@@ -134,6 +135,10 @@ public final class Filters {
     }
 
     public static boolean hides(MessageObject message) {
+        return BlockedAuthors.hides(message) || hidesByFilter(message);
+    }
+
+    private static boolean hidesByFilter(MessageObject message) {
         if (!applies(message) || !DialogObject.isChatDialog(message.getDialogId())) {
             return false;
         }
