@@ -10,7 +10,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public final class PureDb extends SQLiteOpenHelper {
 
-    private static final int VERSION = 1;
+    private static final int VERSION = 2;
     private static final ConcurrentHashMap<Long, PureDb> databases = new ConcurrentHashMap<>();
 
     public final long userId;
@@ -50,9 +50,20 @@ public final class PureDb extends SQLiteOpenHelper {
         db.execSQL("CREATE INDEX edits_by_message ON edits(dialog_id, mid)");
         db.execSQL("CREATE TABLE local_edits(dialog_id INTEGER, mid INTEGER, date INTEGER, text TEXT, PRIMARY KEY(dialog_id, mid))");
         db.execSQL("CREATE TABLE bookmarks(dialog_id INTEGER, mid INTEGER, topic_id INTEGER, date INTEGER, message_date INTEGER, title TEXT, PRIMARY KEY(dialog_id, mid))");
+        createPeople(db);
+    }
+
+    private static void createPeople(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE people(id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, kind INTEGER, date INTEGER, old TEXT, new TEXT, own INTEGER)");
+        db.execSQL("CREATE INDEX people_by_user ON people(user_id, kind)");
+        db.execSQL("CREATE TABLE notes(user_id INTEGER PRIMARY KEY, note TEXT)");
+        db.execSQL("CREATE TABLE registered(user_id INTEGER PRIMARY KEY, month TEXT, existed INTEGER, checked INTEGER)");
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+        if (oldVersion < 2) {
+            createPeople(db);
+        }
     }
 }

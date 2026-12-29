@@ -11739,6 +11739,8 @@ public class MessagesStorage extends BaseController {
                     }
                 }
                 cursor.dispose();
+            } else {
+                org.puregram.people.People.onStored(currentAccount, user); // PURE
             }
             state.requery();
             NativeByteBuffer data = new NativeByteBuffer(user.getObjectSize());

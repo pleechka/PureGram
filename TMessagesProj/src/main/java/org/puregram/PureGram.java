@@ -11,6 +11,10 @@ import org.puregram.look.Look;
 import org.puregram.look.LookSettings;
 import org.puregram.messages.ChatHooks;
 import org.puregram.messages.MessagesSettings;
+import org.puregram.people.Away;
+import org.puregram.people.People;
+import org.puregram.people.PeopleSettings;
+import org.puregram.profile.RegDate;
 import org.puregram.profile.Spoof;
 import org.puregram.proxy.ProxyOptions;
 import org.puregram.security.Security;
@@ -86,6 +90,8 @@ public final class PureGram {
         MediaSettings.weakNetwork.get();
         ProxyOptions.enabled.get();
         Spoof.phoneEnabled.get();
+        RegDate.show.get();
+        PeopleSettings.records.get();
         PureStrings.language.get();
     }
 
@@ -101,9 +107,11 @@ public final class PureGram {
             Voice.start();
             Calls.start();
             DownloadStatus.start();
+            Away.start();
         }
         GhostPeek.recover(account);
         SpyClean.start(account);
+        People.onAccountStarted(account);
         Security.onAccountStarted(account);
         AutoTranscription.onAccountStarted(account);
         DownloadStatus.onAccountStarted(account);

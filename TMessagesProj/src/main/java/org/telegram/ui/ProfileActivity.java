@@ -4944,8 +4944,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             } else if (position == addMemberRow) {
                 openAddMember();
             } else if (pureRow >= 0 && position >= pureRow && position < pureRow + pureItems.size()) { // PURE
-                AndroidUtilities.addToClipboard(pureItems.get(position - pureRow).value);
-                BulletinFactory.of(ProfileActivity.this).createCopyBulletin(org.puregram.core.PureStrings.get("appearance.profile.copied")).show();
+                org.puregram.look.ProfileRows.onClick(ProfileActivity.this, pureItems.get(position - pureRow), () -> updateListAnimated(false));
             } else if (position == usernameRow) {
                 processOnClickOrPress(position, view, x, y);
             } else if (position == linkedCommunityRow) {
@@ -11594,7 +11593,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         channelInfoRow = -1;
         usernameRow = -1;
         pureRow = -1; // PURE
-        pureItems = org.puregram.look.ProfileRows.build(userId != 0 ? getMessagesController().getUser(userId) : null, currentChat); // PURE
+        pureItems = org.puregram.look.ProfileRows.build(currentAccount, userId != 0 ? getMessagesController().getUser(userId) : null, currentChat, () -> updateListAnimated(false)); // PURE
         settingsTimerRow = -1;
         settingsKeyRow = -1;
         notificationsDividerRow = -1;
@@ -16637,7 +16636,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             put(++pointer, userInfoRow, sparseIntArray);
             put(++pointer, channelInfoRow, sparseIntArray);
             put(++pointer, usernameRow, sparseIntArray);
-            for (int i = 0; i < 6; i++) { // PURE
+            for (int i = 0; i < 8; i++) { // PURE
                 put(++pointer, pureRow >= 0 && i < pureItems.size() ? pureRow + i : -1, sparseIntArray);
             }
             put(++pointer, notificationsDividerRow, sparseIntArray);

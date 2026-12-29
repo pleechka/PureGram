@@ -267,7 +267,7 @@ public class FeedScreen extends BaseFragment implements Setting.Observer {
         return new long[]{from, from + 86399};
     }
 
-    private static boolean shows(int account, long dialogId) {
+    public static boolean shows(int account, long dialogId) {
         final long peer = Peers.base(account, dialogId);
         if (!SpySettings.feedOnly.get(account).isEmpty()) {
             return SpySettings.feedOnly.contains(account, dialogId) || SpySettings.feedOnly.contains(account, peer);

@@ -29,6 +29,7 @@ public final class Row {
     public CharSequence value;
     public String keywords;
     public int icon;
+    public android.graphics.drawable.Drawable picture;
     public int iconTop;
     public int iconBottom;
     public boolean red;
@@ -101,7 +102,7 @@ public final class Row {
     }
 
     boolean sameContent(Row other) {
-        return sameRow(other) && checked == other.checked && enabled == other.enabled && red == other.red && icon == other.icon
+        return sameRow(other) && checked == other.checked && enabled == other.enabled && red == other.red && icon == other.icon && picture == other.picture
             && selected == other.selected && TextUtils.equals(info, other.info) && TextUtils.equals(value, other.value);
     }
 }

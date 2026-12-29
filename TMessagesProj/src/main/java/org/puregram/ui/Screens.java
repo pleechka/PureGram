@@ -9,6 +9,7 @@ import org.puregram.ghost.GhostScreens;
 import org.puregram.media.MediaScreens;
 import org.puregram.look.LookScreens;
 import org.puregram.messages.MessagesScreens;
+import org.puregram.people.PeopleScreens;
 import org.puregram.profile.Spoof;
 import org.puregram.proxy.ProxyScreens;
 import org.puregram.security.SecurityScreens;
@@ -59,6 +60,8 @@ public final class Screens {
         list.add(new Entry(messages + " › " + get("menu.tab.messages.sending"), MessagesScreens.Sending::new));
         list.add(new Entry(messages + " › " + get("menu.tab.messages.translation"), MessagesScreens.Translations::new));
         list.add(new Entry(messages + " › " + get("menu.tab.messages.menuGestures"), MessagesScreens.MenuAndGestures::new));
+        list.add(new Entry(messages + " › " + get("away.title"), PeopleScreens.AwayMain::new));
+        list.add(new Entry(messages + " › " + get("people.card.title"), PeopleScreens.Main::new));
         final String appearance = get("menu.category.appearance");
         list.add(new Entry(appearance, LookScreens.Main::new));
         list.add(new Entry(appearance + " › " + get("menu.tab.appearance.messages"), LookScreens.Messages::new));
@@ -124,6 +127,8 @@ public final class Screens {
             rows.link(get("menu.tab.messages.sending"), get("menu.tab.messages.sendingInfo"), MessagesScreens.Sending::new).icon(R.drawable.msg_send);
             rows.link(get("menu.tab.messages.translation"), get("menu.tab.messages.translationInfo"), MessagesScreens.Translations::new).icon(R.drawable.msg_translate);
             rows.link(get("menu.tab.messages.menuGestures"), get("menu.tab.messages.menuGesturesInfo"), MessagesScreens.MenuAndGestures::new).icon(R.drawable.msg_list);
+            rows.link(get("away.title"), get("away.info"), PeopleScreens.AwayMain::new).icon(R.drawable.msg_recent);
+            rows.link(get("people.card.title"), get("people.menu.info"), PeopleScreens.Main::new).icon(R.drawable.msg_contacts);
             rows.gap();
             MessagesScreens.buildChats(this, rows);
             SpyScreens.buildBookmarks(this, rows);

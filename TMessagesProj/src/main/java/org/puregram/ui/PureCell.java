@@ -107,8 +107,17 @@ public class PureCell extends LinearLayout implements Theme.Colorable {
         infoView.setVisibility(TextUtils.isEmpty(row.info) ? GONE : VISIBLE);
         valueView.setText(row.value);
         valueView.setVisibility(TextUtils.isEmpty(row.value) ? GONE : VISIBLE);
-        iconLayout.setVisibility(row.icon == 0 ? GONE : VISIBLE);
-        if (row.icon != 0) {
+        iconLayout.setVisibility(row.icon == 0 && row.picture == null ? GONE : VISIBLE);
+        final int size = dp(row.picture != null ? 40 : 24);
+        if (iconView.getLayoutParams().width != size) {
+            iconView.getLayoutParams().width = iconView.getLayoutParams().height = size;
+            iconLayout.getLayoutParams().width = iconLayout.getLayoutParams().height = row.picture != null ? size : dp(28);
+            iconLayout.requestLayout();
+        }
+        if (row.picture != null) {
+            iconView.setImageDrawable(row.picture);
+            iconView.setColorFilter(null);
+        } else if (row.icon != 0) {
             iconView.setImageResource(row.icon);
         }
         if (row.iconTop != 0) {
@@ -135,7 +144,7 @@ public class PureCell extends LinearLayout implements Theme.Colorable {
         infoView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText, resourcesProvider));
         valueView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlueText, resourcesProvider));
         checkView.setColorFilter(new PorterDuffColorFilter(Theme.getColor(Theme.key_windowBackgroundWhiteBlueText, resourcesProvider), PorterDuff.Mode.SRC_IN));
-        if (row != null && row.icon != 0) {
+        if (row != null && row.icon != 0 && row.picture == null) {
             final int color = row.iconTop != 0 ? 0xffffffff : Theme.getColor(red ? Theme.key_text_RedRegular : Theme.key_windowBackgroundWhiteGrayIcon, resourcesProvider);
             iconView.setColorFilter(new PorterDuffColorFilter(color, PorterDuff.Mode.SRC_IN));
         }
@@ -159,7 +168,7 @@ public class PureCell extends LinearLayout implements Theme.Colorable {
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
         if (divider) {
-            final float inset = dp(row != null && row.icon != 0 ? 66 : 20);
+            final float inset = dp(row != null && row.picture != null ? 78 : row != null && row.icon != 0 ? 66 : 20);
             canvas.drawLine(LocaleController.isRTL ? 0 : inset, getMeasuredHeight() - 1, getMeasuredWidth() - (LocaleController.isRTL ? inset : 0), getMeasuredHeight() - 1, Theme.dividerPaint);
         }
     }
