@@ -46,6 +46,8 @@ jobs:
     if: ${{ inputs.start_check != '' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    env:
+      ANDROID_AVD_HOME: /home/runner/avd
 
     steps:
       - name: Check out the script
@@ -71,13 +73,14 @@ jobs:
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
           (yes || true) | sdkmanager --licenses > /dev/null || true
           sdkmanager --install platform-tools emulator "system-images;android-34;google_apis;x86_64" > /dev/null
+          mkdir -p "$ANDROID_AVD_HOME"
           echo no | avdmanager create avd --name phone --package "system-images;android-34;google_apis;x86_64" --device pixel_6
 
       - name: Start the app
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
           emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > "$RUNNER_TEMP/emulator.log" 2>&1 &
-          timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          timeout 240 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -40 "$RUNNER_TEMP/emulator.log"; df -h /; exit 1; }
           bash .github/scripts/android-start-check.sh "$RUNNER_TEMP"/apk/*.apk "$RUNNER_TEMP/screens"
 
       - name: Keep the pictures of the screen
