@@ -148,7 +148,7 @@ public final class Usage {
         try {
             final String language = PureStrings.currentLanguage();
             ping.put("id", installId.get()).put("platform", "android");
-            ping.put("build", filter(String.valueOf(BuildVars.BUILD_VERSION), "[^0-9]", 8, "0"));
+            ping.put("build", filter(String.valueOf(org.telegram.messenger.SharedConfig.buildVersion() / 10), "[^0-9]", 8, "0"));
             ping.put("os", filter(Build.VERSION.RELEASE, "[^0-9.]", 12, "0"));
             ping.put("device", filter(Build.MODEL, "[^A-Za-z0-9,]", 40, "Android"));
             ping.put("lang", language.matches("[a-z]{2,3}") ? language : "en");

@@ -248,7 +248,7 @@ public final class Recorder {
             }
             final ActivityManager.MemoryInfo memory = new ActivityManager.MemoryInfo();
             ((ActivityManager) value.getSystemService(Context.ACTIVITY_SERVICE)).getMemoryInfo(memory);
-            recording.about.put("app", BuildVars.BUILD_VERSION_STRING).put("build", BuildVars.BUILD_VERSION).put("system", Build.VERSION.RELEASE)
+            recording.about.put("app", BuildVars.BUILD_VERSION_STRING).put("build", org.telegram.messenger.SharedConfig.buildVersion() / 10).put("system", Build.VERSION.RELEASE)
                 .put("device", Build.MANUFACTURER + " " + Build.MODEL).put("rate", Math.round(rate / 5) * 5).put("cores", Runtime.getRuntime().availableProcessors()).put("memory", memory.totalMem >> 20);
         } catch (JSONException e) {
             FileLog.e(e);
