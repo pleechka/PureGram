@@ -6,6 +6,8 @@ name: Build PureGram APK
 # Secrets: TELEGRAM_API_ID and TELEGRAM_API_HASH, the same as for the IPA. For a build that can be updated later:
 # ANDROID_KEYSTORE (the keystore file in base64), ANDROID_KEYSTORE_PASSWORD and ANDROID_KEY_ALIAS; without them the
 # APK is signed with a key made for this one build, so the next build installs only after this one is removed.
+# GOOGLE_SERVICES_JSON (the file google-services.json of our Firebase project): notifications through Google; without it
+# the app keeps its own connection.
 #
 # Only downloaded libraries and compiled C++ are cached: neither holds the keys.
 # The result is a DRAFT release, seen only by people who can write to the repository. Do not publish it: the keys
@@ -113,6 +115,17 @@ jobs:
             echo "ORG_GRADLE_PROJECT_RELEASE_KEY_PASSWORD=$KEYSTORE_PASSWORD"
             echo "ORG_GRADLE_PROJECT_RELEASE_KEY_ALIAS=$KEY_ALIAS"
           } >> "$GITHUB_ENV"
+
+      - name: Take the Firebase settings
+        if: ${{ inputs.make_release && !inputs.compile_only }}
+        env:
+          GOOGLE_SERVICES: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES" ]; then
+            printf '%s' "$GOOGLE_SERVICES" > TMessagesProj_App/google-services.json
+          else
+            echo "::notice::No GOOGLE_SERVICES_JSON: no notifications through Google."
+          fi
 
       - name: Build
         if: ${{ !inputs.compile_only }}
