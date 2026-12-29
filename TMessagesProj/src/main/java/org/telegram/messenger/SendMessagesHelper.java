@@ -2247,6 +2247,10 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         if (messages == null || messages.isEmpty()) {
             return 0;
         }
+        final int pureDate = org.puregram.ghost.SendDelay.forForward(currentAccount, peer, scheduleDate, payStars); // PURE
+        if (pureDate != 0) {
+            return sendMessage(messages, peer, forwardFromMyName, hideCaption, notify, pureDate, scheduleRepeatPeriod, replyToTopMsg, video_timestamp, payStars, monoForumPeerId, suggestionParams);
+        }
         int sendResult = 0;
         long myId = getUserConfig().getClientUserId();
         boolean isChannel = false;
@@ -3058,6 +3062,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
     public void editMessage(MessageObject messageObject, TLRPC.TL_inputPollAnswer pollToAddOptionMessageObject, TLRPC.TL_photo photo, VideoEditedInfo videoEditedInfo, TLRPC.TL_document document, String path, TLRPC.PhotoSize cover, HashMap<String, String> params, boolean retry, boolean hasMediaSpoilers, Object parentObject) {
         if (messageObject == null) {
             return;
+        }
+        if (!retry) { // PURE
+            org.puregram.spy.Edits.onEditing(messageObject);
         }
         if (params == null) {
             params = new HashMap<>();
@@ -4439,6 +4446,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
     }
 
     public void sendMessage(SendMessageParams sendMessageParams) {
+        org.puregram.ghost.SendDelay.apply(currentAccount, sendMessageParams); // PURE
         final SendMessageChatArguments sendMessageChatArguments = sendMessageParams.sendMessageChatArguments != null ?
                 sendMessageParams.sendMessageChatArguments : SendMessageChatArguments.EMPTY;
         String message = sendMessageParams.message;

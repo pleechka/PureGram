@@ -5535,8 +5535,13 @@ public class MessagesStorage extends BaseController {
         });
     }
 
-    public void emptyMessagesMedia(long dialogId, ArrayList<Integer> mids) {
+    public void emptyMessagesMedia(long dialogId, ArrayList<Integer> allMids) {
         storageQueue.postRunnable(() -> {
+            final ArrayList<Integer> mids = new ArrayList<>(allMids); // PURE
+            org.puregram.spy.Kept.filter(currentAccount, dialogId, mids, org.puregram.spy.Kept.TIMER);
+            if (mids.isEmpty()) {
+                return;
+            }
             SQLiteCursor cursor = null;
             SQLitePreparedStatement state = null;
             SQLitePreparedStatement state_saved = null;
@@ -15414,6 +15419,10 @@ public class MessagesStorage extends BaseController {
                     for (int a = 0, N = dialogs.size(); a < N; a++) {
                         long dialogId = dialogs.keyAt(a);
                         ArrayList<Integer> mids = dialogs.valueAt(a);
+                        org.puregram.spy.Kept.filter(currentAccount, dialogId, mids, org.puregram.spy.Kept.SECRET); // PURE
+                        if (mids.isEmpty()) {
+                            continue;
+                        }
                         AndroidUtilities.runOnUIThread(() -> getNotificationCenter().postNotificationName(NotificationCenter.messagesDeleted, mids, 0L, false));
                         updateDialogsWithReadMessagesInternal(mids, null, null, null, null);
                         markMessagesAsDeletedInternal(dialogId, mids, true, 0, 0);

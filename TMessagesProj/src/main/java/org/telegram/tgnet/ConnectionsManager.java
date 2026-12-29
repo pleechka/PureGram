@@ -421,6 +421,16 @@ public class ConnectionsManager extends BaseController {
     }
 
     private void sendRequestInternal(TLObject object, RequestDelegate onComplete, RequestDelegateTimestamp onCompleteTimestamp, QuickAckDelegate onQuickAck, WriteToSocketDelegate onWriteToSocket, int flags, int datacenterId, int connectionType, boolean immediate, int requestToken) {
+        if (org.puregram.ghost.GhostGate.blocks(currentAccount, object)) { // PURE
+            Utilities.stageQueue.postRunnable(() -> {
+                if (onComplete != null) {
+                    onComplete.run(null, org.puregram.ghost.GhostGate.error());
+                } else if (onCompleteTimestamp != null) {
+                    onCompleteTimestamp.run(null, org.puregram.ghost.GhostGate.error(), System.currentTimeMillis());
+                }
+            });
+            return;
+        }
         if (BuildVars.LOGS_ENABLED) {
             FileLog.d("send request " + object + " with token = " + requestToken);
         }
@@ -486,6 +496,7 @@ public class ConnectionsManager extends BaseController {
                     final TLObject finalResponse = resp;
                     final TLRPC.TL_error finalError = error;
                     Utilities.stageQueue.postRunnable(() -> {
+                        org.puregram.ghost.GhostGate.onResponse(currentAccount, object, finalResponse, finalError); // PURE
                         if (onComplete != null) {
                             onComplete.run(finalResponse, finalError);
                         } else if (onCompleteTimestamp != null) {

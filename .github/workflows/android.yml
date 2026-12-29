@@ -18,6 +18,10 @@ on:
         description: Build with the real keys and put the APK into a draft release
         type: boolean
         default: true
+      compile_only:
+        description: Only check that the Java code compiles
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -37,7 +41,7 @@ jobs:
 
     steps:
       - name: Check the secrets
-        if: ${{ inputs.make_release }}
+        if: ${{ inputs.make_release && !inputs.compile_only }}
         env:
           API_ID: ${{ secrets.TELEGRAM_API_ID }}
           API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
@@ -79,7 +83,14 @@ jobs:
           echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
           df -h /
 
+      - name: Compile only
+        if: ${{ inputs.compile_only }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --console=plain :TMessagesProj:compileReleaseJavaWithJavac
+
       - name: Take the signing key
+        if: ${{ !inputs.compile_only }}
         env:
           KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -104,6 +115,7 @@ jobs:
           } >> "$GITHUB_ENV"
 
       - name: Build
+        if: ${{ !inputs.compile_only }}
         env:
           CMAKE_C_COMPILER_LAUNCHER: ccache
           CMAKE_CXX_COMPILER_LAUNCHER: ccache
@@ -114,11 +126,11 @@ jobs:
           ./gradlew --no-daemon --console=plain :TMessagesProj_App:assembleAfatRelease
 
       - name: Show the cache of compiled C++
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && !inputs.compile_only }}
         run: ccache --show-stats; df -h /
 
       - name: Save the libraries and the compiled C++
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && !inputs.compile_only }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -128,6 +140,7 @@ jobs:
           key: android-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Check the APK
+        if: ${{ !inputs.compile_only }}
         env:
           API_HASH: ${{ inputs.make_release && secrets.TELEGRAM_API_HASH || '' }}
         run: |
@@ -147,7 +160,7 @@ jobs:
           echo "APP_VERSION=$version" >> "$GITHUB_ENV"
 
       - name: Create the draft release
-        if: ${{ inputs.make_release }}
+        if: ${{ inputs.make_release && !inputs.compile_only }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

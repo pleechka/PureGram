@@ -1613,6 +1613,7 @@ public class MessagesController extends BaseController implements NotificationCe
             getNotificationCenter().addObserver(messagesController, NotificationCenter.fileLoadFailed);
             getNotificationCenter().addObserver(messagesController, NotificationCenter.messageReceivedByServer);
             getNotificationCenter().addObserver(messagesController, NotificationCenter.updateMessageMedia);
+            org.puregram.PureGram.onAccountStarted(currentAccount); // PURE
         });
         addSupportUser();
         if (currentAccount == 0) {
@@ -6405,8 +6406,9 @@ public class MessagesController extends BaseController implements NotificationCe
             AndroidUtilities.runOnUIThread(() -> {
                 if (task != null) {
                     for (int a = 0, N = task.size(); a < N; a++) {
-                        ArrayList<Integer> mids = task.valueAt(a);
-                        deleteMessages(mids, null, null, task.keyAt(a), 0, true, 0, !mids.isEmpty() && mids.get(0) > 0);
+                        final long taskDialogId = task.keyAt(a);
+                        org.puregram.spy.Kept.onTimer(currentAccount, taskDialogId, task.valueAt(a), mids -> // PURE
+                            deleteMessages(mids, null, null, taskDialogId, 0, true, 0, !mids.isEmpty() && mids.get(0) > 0));
                     }
                 }
                 if (taskMedia != null) {
@@ -7433,7 +7435,8 @@ public class MessagesController extends BaseController implements NotificationCe
         deleteMessages(messages, randoms, encryptedChat, dialogId, forAll, mode, cacheOnly, taskId, taskRequest, topicId, false, 0);
     }
 
-    public void deleteMessages(ArrayList<Integer> messages, ArrayList<Long> randoms, TLRPC.EncryptedChat encryptedChat, long dialogId, boolean forAll, int mode, boolean cacheOnly, long taskId, TLObject taskRequest, int topicId, boolean movedToScheduled, int movedToScheduledMessageId) {
+    public void deleteMessages(ArrayList<Integer> allMessages, ArrayList<Long> randoms, TLRPC.EncryptedChat encryptedChat, long dialogId, boolean forAll, int mode, boolean cacheOnly, long taskId, TLObject taskRequest, int topicId, boolean movedToScheduled, int movedToScheduledMessageId) {
+        ArrayList<Integer> messages = allMessages; // PURE
         final boolean scheduled = mode == ChatActivity.MODE_SCHEDULED;
         final boolean quickReplies = mode == ChatActivity.MODE_QUICK_REPLIES;
         final boolean welcomeMessages = mode == ChatActivity.MODE_WELCOME_MESSAGES;
@@ -7468,6 +7471,7 @@ public class MessagesController extends BaseController implements NotificationCe
             } else if (welcomeMessages) {
                 getMessagesStorage().markMessagesAsDeleted(dialogId, messages, true, false, ChatActivity.MODE_WELCOME_MESSAGES, topicId);
             } else {
+                messages = org.puregram.spy.Kept.onOwnDeletion(currentAccount, dialogId, allMessages, forAll, cacheOnly); // PURE
                 if (channelId == 0) {
                     for (int a = 0; a < messages.size(); a++) {
                         Integer id = messages.get(a);
@@ -7479,10 +7483,14 @@ public class MessagesController extends BaseController implements NotificationCe
                 } else {
                     markDialogMessageAsDeleted(dialogId, messages);
                 }
-                getMessagesStorage().markMessagesAsDeleted(dialogId, messages, true, forAll, 0, topicId);
-                getMessagesStorage().updateDialogsWithDeletedMessages(dialogId, channelId, messages, null);
+                if (!messages.isEmpty()) { // PURE
+                    getMessagesStorage().markMessagesAsDeleted(dialogId, messages, true, forAll, 0, topicId);
+                    getMessagesStorage().updateDialogsWithDeletedMessages(dialogId, channelId, messages, null);
+                }
             }
-            getNotificationCenter().postNotificationName(NotificationCenter.messagesDeleted, messages, channelId, scheduled, false, movedToScheduled, movedToScheduledMessageId);
+            if (!messages.isEmpty()) { // PURE
+                getNotificationCenter().postNotificationName(NotificationCenter.messagesDeleted, messages, channelId, scheduled, false, movedToScheduled, movedToScheduledMessageId);
+            }
         } else {
             if (taskRequest instanceof TLRPC.TL_channels_deleteMessages) {
                 channelId = ((TLRPC.TL_channels_deleteMessages) taskRequest).channel.channel_id;
@@ -8195,6 +8203,9 @@ public class MessagesController extends BaseController implements NotificationCe
         }
         sendAsPeers.remove(did);
         sendAsPeersLiveStories.remove(did);
+        if (first == 1) { // PURE
+            org.puregram.spy.Kept.onOwnClear(currentAccount, did, onlyHistory);
+        }
         if (first == 1 && max_id == 0) {
             TLRPC.InputPeer peerFinal = peer;
             getMessagesStorage().getDialogMaxMessageId(did, (param) -> {
@@ -8640,6 +8651,13 @@ public class MessagesController extends BaseController implements NotificationCe
         });
     }
 
+    public void pureSendOffline() { // PURE
+        Utilities.stageQueue.postRunnable(() -> {
+            offlineSent = false;
+            statusSettingState = 0;
+        });
+    }
+
     public void updateTimerProc() {
         long currentTime = System.currentTimeMillis();
 
@@ -8648,8 +8666,8 @@ public class MessagesController extends BaseController implements NotificationCe
         SimBindController.getInstance(currentAccount).onTimerTick();
 
         if (getUserConfig().isClientActivated()) {
-            if (!ignoreSetOnline && getConnectionsManager().getPauseTime() == 0 && ApplicationLoader.isScreenOn && !ApplicationLoader.mainInterfacePausedStageQueue) {
-                if (ApplicationLoader.mainInterfacePausedStageQueueTime != 0 && Math.abs(ApplicationLoader.mainInterfacePausedStageQueueTime - System.currentTimeMillis()) > 1000) {
+            if (org.puregram.ghost.Ghost.resolveOnline(currentAccount, !ignoreSetOnline && getConnectionsManager().getPauseTime() == 0 && ApplicationLoader.isScreenOn && !ApplicationLoader.mainInterfacePausedStageQueue)) { // PURE
+                if (org.puregram.ghost.Ghost.forcesOnline(currentAccount) || ApplicationLoader.mainInterfacePausedStageQueueTime != 0 && Math.abs(ApplicationLoader.mainInterfacePausedStageQueueTime - System.currentTimeMillis()) > 1000) {
                     if (statusSettingState != 1 && (lastStatusUpdateTime == 0 || Math.abs(System.currentTimeMillis() - lastStatusUpdateTime) >= 55000 || offlineSent)) {
                         statusSettingState = 1;
 
@@ -10231,6 +10249,9 @@ public class MessagesController extends BaseController implements NotificationCe
                 }
             }
             if (threadMessageId == 0 || isTopic || mode == ChatActivity.MODE_SUGGESTIONS || mode == ChatActivity.MODE_SAVED || mode == ChatActivity.MODE_QUICK_REPLIES || mode == ChatActivity.MODE_WELCOME_MESSAGES) {
+                if (mode == 0) { // PURE
+                    org.puregram.spy.Edits.onEdited(currentAccount, dialogId, messagesRes.messages, false);
+                }
                 getMessagesStorage().putMessages(messagesRes, dialogId, load_type, max_id, createDialog, mode, threadMessageId);
             }
             if (mode == ChatActivity.MODE_SAVED) {
@@ -10247,7 +10268,8 @@ public class MessagesController extends BaseController implements NotificationCe
         final ArrayList<MessageObject> objects = new ArrayList<>();
         final ArrayList<Integer> messagesToReload = new ArrayList<>();
         final HashMap<String, ArrayList<MessageObject>> webpagesToReload = new HashMap<>();
-        for (int a = 0; a < size; a++) {
+        org.puregram.spy.Kept.merge(currentAccount, messagesRes, usersDict, chatsDict, dialogId, threadMessageId, mode, count, max_id, load_type, isCache); // PURE
+        for (int a = 0; a < messagesRes.messages.size(); a++) {
             final TLRPC.Message message = messagesRes.messages.get(a);
             message.dialog_id = dialogId;
             final MessageObject messageObject = new MessageObject(currentAccount, message, usersDict, chatsDict, true, false, mode == ChatActivity.MODE_SAVED);
@@ -12588,6 +12610,7 @@ public class MessagesController extends BaseController implements NotificationCe
                 });
             } else {
                 TLRPC.TL_messages_readMessageContents req = new TLRPC.TL_messages_readMessageContents();
+                req.pureDialogId = dialogId; // PURE
                 req.id.add(messageObject.getId());
                 getConnectionsManager().sendRequest(req, (response, error) -> {
                     if (error == null) {
@@ -12613,6 +12636,7 @@ public class MessagesController extends BaseController implements NotificationCe
             });
         } else {
             TLRPC.TL_messages_readMessageContents req = new TLRPC.TL_messages_readMessageContents();
+            req.pureDialogId = did; // PURE
             req.id.add(mid);
             getConnectionsManager().sendRequest(req, (response, error) -> {
                 if (error == null) {
@@ -12691,6 +12715,7 @@ public class MessagesController extends BaseController implements NotificationCe
             });
         } else {
             TLRPC.TL_messages_readMessageContents req = new TLRPC.TL_messages_readMessageContents();
+            req.pureDialogId = dialogId; // PURE
             req.id.add(mid);
             getConnectionsManager().sendRequest(req, (response, error) -> {
                 if (error == null) {
@@ -12717,6 +12742,7 @@ public class MessagesController extends BaseController implements NotificationCe
         }
         ArrayList<Long> randomIds = new ArrayList<>();
         randomIds.add(randomId);
+        if (!org.puregram.ghost.GhostGate.hidesSecretRead(currentAccount, chat.id)) // PURE
         getSecretChatHelper().sendMessagesReadMessage(chat, randomIds, null);
         if (ttl > 0) {
             int time = getConnectionsManager().getCurrentTime();
@@ -15780,6 +15806,10 @@ public class MessagesController extends BaseController implements NotificationCe
 
     protected void deleteMessagesByPush(long dialogId, ArrayList<Integer> ids, long channelId) {
         getMessagesStorage().getStorageQueue().postRunnable(() -> {
+            org.puregram.spy.Kept.filter(currentAccount, dialogId, ids, org.puregram.spy.Kept.REMOTE); // PURE
+            if (ids.isEmpty()) {
+                return;
+            }
             AndroidUtilities.runOnUIThread(() -> {
                 getNotificationCenter().postNotificationName(NotificationCenter.messagesDeleted, ids, channelId, false);
                 if (channelId == 0) {
@@ -18079,6 +18109,7 @@ public class MessagesController extends BaseController implements NotificationCe
                 for (int a = 0, size2 = messageObjects.size(); a < size2; a++) {
                     messagesRes.messages.add(messageObjects.get(a).messageOwner);
                 }
+                org.puregram.spy.Edits.onEdited(currentAccount, editingMessages.keyAt(b), messagesRes.messages, true); // PURE
                 getMessagesStorage().putMessages(messagesRes, editingMessages.keyAt(b), -2, 0, false, 0, 0);
             }
             LongSparseArray<ArrayList<MessageObject>> editingMessagesFinal = editingMessages;
@@ -19299,6 +19330,9 @@ public class MessagesController extends BaseController implements NotificationCe
         LongSparseArray<ArrayList<Integer>> scheduledDeletedMessagesFinal = scheduledDeletedMessages;
         LongSparseArray<ArrayList<Integer>> scheduledDeletedMessagesSentFinal = scheduledDeletedMessagesSent;
         LongSparseIntArray clearHistoryMessagesFinal = clearHistoryMessages;
+        if (deletedMessagesFinal != null) { // PURE
+            getMessagesStorage().getStorageQueue().postRunnable(() -> org.puregram.spy.Kept.filter(currentAccount, deletedMessagesFinal, org.puregram.spy.Kept.REMOTE));
+        }
         getMessagesStorage().getStorageQueue().postRunnable(() -> AndroidUtilities.runOnUIThread(() -> {
             int updateMask = 0;
             if (markAsReadMessagesInboxFinal != null || markAsReadMessagesOutboxFinal != null) {
@@ -19385,7 +19419,7 @@ public class MessagesController extends BaseController implements NotificationCe
                 for (int a = 0, size = deletedMessagesFinal.size(); a < size; a++) {
                     long dialogId = deletedMessagesFinal.keyAt(a);
                     ArrayList<Integer> arrayList = deletedMessagesFinal.valueAt(a);
-                    if (arrayList == null) {
+                    if (arrayList == null || arrayList.isEmpty()) { // PURE
                         continue;
                     }
                     getNotificationCenter().postNotificationName(NotificationCenter.messagesDeleted, arrayList, -dialogId, false);
@@ -19506,6 +19540,9 @@ public class MessagesController extends BaseController implements NotificationCe
                 long key = deletedMessages.keyAt(a);
                 ArrayList<Integer> arrayList = deletedMessages.valueAt(a);
                 getMessagesStorage().getStorageQueue().postRunnable(() -> {
+                    if (arrayList.isEmpty()) { // PURE
+                        return;
+                    }
                     ArrayList<Long> dialogIds = getMessagesStorage().markMessagesAsDeleted(key, arrayList, false, true, 0, 0);
                     getMessagesStorage().updateDialogsWithDeletedMessages(key, -key, arrayList, dialogIds);
                 });
@@ -19534,6 +19571,7 @@ public class MessagesController extends BaseController implements NotificationCe
                 long key = clearHistoryMessages.keyAt(a);
                 int id = clearHistoryMessages.valueAt(a);
                 getMessagesStorage().getStorageQueue().postRunnable(() -> {
+                    org.puregram.spy.Kept.onHistoryCleared(currentAccount, key, id); // PURE
                     ArrayList<Long> dialogIds = getMessagesStorage().markMessagesAsDeleted(key, id, false, true);
                     getMessagesStorage().updateDialogsWithDeletedMessages(key, -key, new ArrayList<>(), dialogIds);
                 });

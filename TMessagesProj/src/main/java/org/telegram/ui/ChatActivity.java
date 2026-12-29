@@ -3997,6 +3997,8 @@ public class ChatActivity extends BaseFragment implements
                             }
                         }
                     });
+                } else if (id == org.puregram.PureGram.MENU_ID) { // PURE
+                    presentFragment(new org.puregram.ui.ChatScreen(dialog_id));
                 } else if (id == share_contact) {
                     if (currentUser == null || getParentActivity() == null) {
                         return;
@@ -4496,6 +4498,7 @@ public class ChatActivity extends BaseFragment implements
                 RLottieDrawable drawable = new RLottieDrawable(R.raw.boosts, dp(24), dp(24));
                 headerItem.lazilyAddSubItem(boost_group, drawable, LocaleController.getString(ChatObject.isChannelAndNotMegaGroup(currentChat) ? R.string.BoostingBoostChannelMenu : R.string.BoostingBoostGroupMenu));
             }
+            if (currentUser == null || !currentUser.self) headerItem.lazilyAddSubItem(org.puregram.PureGram.MENU_ID, R.drawable.msg_settings, "PureGram"); // PURE
             translateItem = headerItem.lazilyAddSubItem(translate, R.drawable.msg_translate, LocaleController.getString(R.string.TranslateMessage));
             updateTranslateItemVisibility();
             if (currentChat != null && !currentChat.creator && !ChatObject.hasAdminRights(currentChat)) {
@@ -15719,7 +15722,7 @@ public class ChatActivity extends BaseFragment implements
                     if (canEditMedia) {
                         replyObjectTextView.setText(LocaleController.getString(mediaEmpty ? R.string.AddMessageMedia : R.string.EditMessageMedia));
                     } else if (messageObjectToEdit.messageText != null || messageObjectToEdit.caption != null) {
-                        CharSequence mess = messageObjectToEdit.caption != null ? messageObjectToEdit.caption : messageObjectToEdit.messageText;
+                        CharSequence mess = org.puregram.spy.Marks.clean(messageObjectToEdit.caption != null ? messageObjectToEdit.caption : messageObjectToEdit.messageText); // PURE
                         if (mess.length() > 150) {
                             mess = mess.subSequence(0, 150);
                         }
@@ -15982,7 +15985,7 @@ public class ChatActivity extends BaseFragment implements
                     replyObjectText = Emoji.replaceEmoji(messageObjectToReply.messageOwner.media.game.title, replyObjectTextView.getPaint().getFontMetricsInt(), false);
                     sourceText = messageObjectToReply.messageOwner.media.game.title;
                 } else if (messageObjectToReply.messageText != null || messageObjectToReply.caption != null) {
-                    CharSequence mess = new SpannableStringBuilder(messageObjectToReply.caption != null ? messageObjectToReply.caption : messageObjectToReply.messageText);
+                    CharSequence mess = new SpannableStringBuilder(org.puregram.spy.Marks.clean(messageObjectToReply.caption != null ? messageObjectToReply.caption : messageObjectToReply.messageText)); // PURE
                     mess = FormattedDateSpan.restoreFormatedDateEntities(mess);
                     sourceText = mess;
                     if (mess.length() > 150) {
@@ -16179,7 +16182,7 @@ public class ChatActivity extends BaseFragment implements
                 } else {
                     if ((type == -1 || type == MessageObject.TYPE_TEXT || type == MessageObject.TYPE_DATE || type == MessageObject.TYPE_ACTION_PHOTO || type == MessageObject.TYPE_EMOJIS) && (messageObjectsToForward.size() == 1 && messageObjectsToForward.get(0).messageText != null)) {
                         MessageObject messageObject = messageObjectsToForward.get(0);
-                        CharSequence mess = new SpannableStringBuilder(messageObject.messageText.toString());
+                        CharSequence mess = new SpannableStringBuilder(org.puregram.spy.Marks.clean(messageObject.messageText).toString()); // PURE
                         if (mess.length() > 150) {
                             mess = mess.subSequence(0, 150);
                         }
@@ -23340,6 +23343,9 @@ public class ChatActivity extends BaseFragment implements
                 boolean scheduled = (Boolean) args[2];
                 int mode = (Integer) args[3];
                 if (mode != chatMode && chatMode != MODE_SAVED && chatMode != MODE_SUGGESTIONS) {
+                    if (mode == MODE_SCHEDULED && org.puregram.ghost.SendDelay.onQueued(this, arr)) { // PURE
+                        return;
+                    }
                     if (chatMode != MODE_SCHEDULED && mode == MODE_SCHEDULED && !isPaused && LaunchActivity.getSafeLastFragment() == this && messagePreviewParams == null) {
                         if (!arr.isEmpty() && arr.get(0).getId() < 0) {
                             openScheduledMessages(arr.get(0).getId(), arr.get(0).messageOwner != null && arr.get(0).messageOwner.video_processing_pending);
@@ -30182,7 +30188,7 @@ public class ChatActivity extends BaseFragment implements
                         pinnedText = pinnedMessageObject.replaceAnimatedEmoji(pinnedText, messageTextView.getPaint().getFontMetricsInt());
                     }
                 } else if (pinnedMessageObject.messageText != null) {
-                    String mess = pinnedMessageObject.messageText.toString();
+                    String mess = org.puregram.spy.Marks.clean(pinnedMessageObject.messageText).toString(); // PURE
                     if (mess.length() > 150) {
                         mess = mess.substring(0, 150);
                     }
@@ -31339,10 +31345,16 @@ public class ChatActivity extends BaseFragment implements
 
     Bulletin.Delegate bulletinDelegate;
 
+    private boolean pureChatOpened; // PURE
+
     @Override
     public void onResume() {
         super.onResume();
         checkShowBlur(false);
+        if (!pureChatOpened && !inPreviewMode) { // PURE
+            pureChatOpened = true;
+            org.puregram.ghost.Ghost.chatOpened(currentAccount, dialog_id);
+        }
         activityResumeTime = System.currentTimeMillis();
         if (wasPaused && currentUser != null && currentUser.bot && chatMode == MODE_DEFAULT) {
             // the chat was kept open (back stack, app in background): the bot's description is not pushed by the server
@@ -31573,6 +31585,10 @@ public class ChatActivity extends BaseFragment implements
         if (channelMembershipMenu != null) channelMembershipMenu.dismissImmediately();
         org.telegram.messenger.FeedReports.pendingLink.left(); // a link cancelled here sends nothing later
         super.onPause();
+        if (pureChatOpened) { // PURE
+            pureChatOpened = false;
+            org.puregram.ghost.Ghost.chatClosed(currentAccount, dialog_id);
+        }
         scrolling = false;
         if (scrimPopupWindow != null) {
             scrimPopupWindow.setPauseNotifications(false);
@@ -34888,9 +34904,9 @@ public class ChatActivity extends BaseFragment implements
         if (!TextUtils.isEmpty(restrictionReason)) {
             str.append(restrictionReason);
         } else if (messageObject.caption != null) {
-            str.append(messageObject.caption);
+            str.append(org.puregram.spy.Marks.clean(messageObject.caption)); // PURE
         } else {
-            str.append(messageObject.messageText);
+            str.append(org.puregram.spy.Marks.clean(messageObject.messageText)); // PURE
         }
         return str;
     }
@@ -34989,6 +35005,13 @@ public class ChatActivity extends BaseFragment implements
 
     private void processSelectedOption(int option) {
         if (selectedObject == null || getParentActivity() == null) {
+            return;
+        }
+        if (org.puregram.spy.MessageMenu.perform(this, option, selectedObject, selectedObjectGroup)) { // PURE
+            selectedObject = null;
+            selectedObjectGroup = null;
+            selectedObjectToEditCaption = null;
+            closeMenu(true);
             return;
         }
         boolean preserveDim = false;
@@ -47882,6 +47905,11 @@ public class ChatActivity extends BaseFragment implements
             options.add(OPTION_WELCOME_REVERT);
             icons.add(R.drawable.outline_revert_24);
         }
+        org.puregram.spy.MessageMenu.fill(this, selectedObject, selectedObjectGroup, icons, items, options); // PURE
+    }
+
+    public boolean pureKeepsMessages() { // PURE
+        return chatMode == MODE_DEFAULT && !inPreviewMode && !isReport();
     }
 
     private boolean showWelcomeMessageRevertOption(MessageObject messageObject) {

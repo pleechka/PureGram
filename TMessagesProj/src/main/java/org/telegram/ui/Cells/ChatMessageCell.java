@@ -6263,6 +6263,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     public MultiLayoutTypingAnimator botDraftTypingAnimator;
 
     private void setMessageContent(MessageObject messageObject, MessageObject.GroupedMessages groupedMessages, boolean bottomNear, boolean topNear, boolean firstInChat, boolean lastInChatList) {
+        setPureAlpha(pureSolid ? 1f : org.puregram.spy.Marks.alpha(messageObject)); // PURE
         if (messageObject.checkLayout() || currentPosition != null && lastHeight != AndroidUtilities.displaySize.y) {
             currentMessageObject = null;
         }
@@ -15769,6 +15770,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 currentTimeString = TextUtils.concat(formatString(R.string.MessageScheduledRepeatSeconds, period), ", ", currentTimeString);
             }
         }
+        currentTimeString = org.puregram.spy.Marks.time(currentMessageObject, currentMessagesGroup, currentTimeString); // PURE
         timeTextWidth = timeWidth = (int) Math.ceil(Theme.chat_timePaint.measureText(currentTimeString, 0, currentTimeString == null ? 0 : currentTimeString.length()));
         if (currentMessageObject.scheduled && currentMessageObject.messageOwner.date == 0x7FFFFFFE || currentMessageObject.notime) {
             timeWidth -= dp(8);
@@ -24034,8 +24036,27 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         return super.getAlpha();
     }
 
+    private float pureAlpha = 1f; // PURE
+    private float pureOuterAlpha = 1f;
+    public boolean pureSolid;
+
+    private void setPureAlpha(float value) {
+        if (pureAlpha == value) {
+            return;
+        }
+        pureAlpha = value;
+        if (ALPHA_PROPERTY_WORKAROUND) {
+            alphaInternal = pureOuterAlpha * pureAlpha;
+        } else {
+            super.setAlpha(pureOuterAlpha * pureAlpha);
+        }
+        invalidate();
+    }
+
     @Override
     public void setAlpha(float alpha) {
+        pureOuterAlpha = alpha; // PURE
+        alpha *= pureAlpha;
         if ((alpha == 1f) != (getAlpha() == 1)) {
             invalidate();
         }

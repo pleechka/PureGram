@@ -1151,6 +1151,7 @@ public class SecretChatHelper extends BaseController {
                             dialogsToUpdate.put(did, 0);
                             getNotificationsController().processDialogsUpdateRead(dialogsToUpdate);
                         }));
+                        getMessagesStorage().getStorageQueue().postRunnable(() -> org.puregram.spy.Kept.onHistoryCleared(currentAccount, did, 0)); // PURE
                         getMessagesStorage().deleteDialog(did, 1);
                         getNotificationCenter().postNotificationName(NotificationCenter.dialogsNeedReload);
                         getNotificationCenter().postNotificationName(NotificationCenter.removeAllMessagesFromDialog, did, false, null);

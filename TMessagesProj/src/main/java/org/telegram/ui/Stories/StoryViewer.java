@@ -380,6 +380,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
             doOnAnimationReadyRunnables.clear();
             return;
         }
+        if (org.puregram.ghost.GhostTraces.asksBeforeStories(account, context, storyItem, peerIds, position, storiesList, userStories, () -> open(account, context, storyItem, peerIds, position, storiesList, userStories, placeProvider, reversed))) return; // PURE
         setSpeed(1f);
         ATTACH_TO_FRAGMENT = !AndroidUtilities.isTablet() && !fromBottomSheet;
         USE_SURFACE_VIEW = SharedConfig.useSurfaceInStories && ATTACH_TO_FRAGMENT;

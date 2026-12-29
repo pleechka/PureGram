@@ -1,0 +1,68 @@
+package org.puregram;
+
+import org.puregram.core.PureStrings;
+import org.puregram.ghost.GhostPeek;
+import org.puregram.ghost.GhostSettings;
+import org.puregram.spy.FeedScreen;
+import org.puregram.spy.SpyClean;
+import org.puregram.spy.SpySettings;
+import org.puregram.ui.PureCell;
+import org.puregram.ui.RootScreen;
+import org.puregram.ui.Row;
+import org.puregram.ui.Rows;
+import org.telegram.messenger.R;
+import org.telegram.messenger.Utilities;
+import org.telegram.ui.ActionBar.BaseFragment;
+import org.telegram.ui.Components.UItem;
+
+import java.util.ArrayList;
+
+public final class PureGram {
+
+    public static final int MENU_ID = 7100;
+    private static final int SETTINGS_ROW = 7100;
+    private static final int GHOST_ROW = 7101;
+    private static final int FEED_ROW = 7102;
+
+    private PureGram() {
+    }
+
+    public static void addSettingsRows(int account, ArrayList<UItem> items) {
+        final Rows rows = new Rows(account);
+        final Row main = rows.link("PureGram", PureStrings.get("android.settings.info"), RootScreen::new).icon(R.drawable.settings_features, 0xFF8E7BFF, 0xFF5B48E0);
+        items.add(PureCell.Factory.of(SETTINGS_ROW, main));
+        if (GhostSettings.showInSettings.get()) {
+            final Row ghost = rows.toggle(GhostSettings.enabled.get(account), PureStrings.get("ghostMode.menu.group"), null, value -> GhostSettings.setEnabled(account, value)).icon(R.drawable.settings_privacy, 0xFF7C8899, 0xFF56606E);
+            items.add(PureCell.Factory.of(GHOST_ROW, ghost));
+        }
+        if (SpySettings.enabled.get(account) && SpySettings.feedInSettings.get(account)) {
+            final Row feed = rows.link(PureStrings.get("antiDelete.feed.title"), null, FeedScreen::new).icon(R.drawable.settings_chat, 0xFFF45255, 0xFFDF3955);
+            items.add(PureCell.Factory.of(FEED_ROW, feed));
+        }
+        items.add(UItem.asShadow(SETTINGS_ROW, null));
+    }
+
+    public static boolean onSettingsClick(BaseFragment fragment, UItem item, Utilities.Callback<BaseFragment> present) {
+        if (!(item.object instanceof Row)) {
+            return false;
+        }
+        final Row row = (Row) item.object;
+        if (row.kind == Row.TOGGLE) {
+            row.onToggle.run(!row.checked);
+        } else if (row.screen != null) {
+            present.run(row.screen.create());
+        }
+        return true;
+    }
+
+    public static void loadSettings() {
+        GhostSettings.enabled.get();
+        SpySettings.enabled.get();
+        PureStrings.language.get();
+    }
+
+    public static void onAccountStarted(int account) {
+        GhostPeek.recover(account);
+        SpyClean.start(account);
+    }
+}

@@ -6356,6 +6356,12 @@ public class MessageObject {
             }
         }
 
+        if (messageOwner.action == null && isMediaEmpty()) { // PURE
+            final String localText = org.puregram.spy.LocalEdits.text(this);
+            if (localText != null) {
+                messageText = localText;
+            }
+        }
         if (messageText == null) {
             messageText = "";
         }
@@ -7928,6 +7934,11 @@ public class MessageObject {
         } else {
             captionSummarized = false;
             captionTranslated = false;
+            final String localText = type == TYPE_STORY ? null : org.puregram.spy.LocalEdits.text(this); // PURE
+            if (localText != null) {
+                text = localText;
+                entities = new ArrayList<>();
+            }
         }
         if (!isMediaEmpty() && !(getMedia(messageOwner) instanceof TLRPC.TL_messageMediaGame) && !TextUtils.isEmpty(text)) {
             caption = Emoji.replaceEmoji(text, Theme.chat_msgTextPaint.getFontMetricsInt(), false);
@@ -7974,6 +7985,7 @@ public class MessageObject {
             if (captionLinksHidden) {
                 removeLinks(caption);
             }
+            caption = org.puregram.spy.Marks.withVersions(this, caption); // PURE
         }
     }
 
@@ -8263,6 +8275,7 @@ public class MessageObject {
 
     public ArrayList<TLRPC.MessageEntity> getEntities() {
         if (messageOwner == null) return null;
+        if (!summarized && !translated && org.puregram.spy.LocalEdits.text(this) != null) return new ArrayList<>(); // PURE
         if (summarized) {
             if (translated && messageOwner.translatedSummaryText != null) {
                 return messageOwner.translatedSummaryText.entities;
@@ -9017,6 +9030,9 @@ public class MessageObject {
             return;
         }
         boolean hasUrls = applyEntities();
+        if (emojiOnlyCount <= 0) { // PURE
+            messageText = org.puregram.spy.Marks.withVersions(this, messageText);
+        }
         boolean noforwards = messageOwner != null && messageOwner.noforwards;
         if (!noforwards) {
             final long dialogId = getDialogId();
