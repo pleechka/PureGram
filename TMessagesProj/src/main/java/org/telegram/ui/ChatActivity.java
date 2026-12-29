@@ -20875,6 +20875,9 @@ public class ChatActivity extends BaseFragment implements
                 avatarContainer.setTitle(AndroidUtilities.removeRTL(AndroidUtilities.removeDiacritics(UserObject.getUserName(currentUser))), currentUser.scam, currentUser.fake, spam, currentUser.verified, !spam && getMessagesController().isPremiumUser(currentUser), !spam && !titleEmojiStatusHidden && !MessagesController.isSupportUser(currentUser) ? currentUser.emoji_status : null, animated);
             }
         }
+        if (chatMode == 0 && !isTopic && threadMessageId == 0) { // PURE
+            avatarContainer.pureSetBadge(currentUser != null ? currentUser.self ? 0 : currentUser.id : currentChat != null ? -currentChat.id : 0);
+        }
         setParentActivityTitle(avatarContainer.getTitleTextView().getText());
         updateTitleIcons();
     }

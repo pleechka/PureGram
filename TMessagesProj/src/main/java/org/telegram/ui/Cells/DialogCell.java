@@ -1366,6 +1366,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
 
         currentDialogFolderDialogsCount = 0;
         CharSequence nameString = "";
+        long pureBadge = 0; // PURE
         String timeString = "";
         String countString = null;
         String mentionString = null;
@@ -2341,6 +2342,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                         }
                     } else {
                         nameString = AndroidUtilities.escape(chat.title);
+                        pureBadge = -chat.id; // PURE
                     }
                 } else if (user != null) {
                     if (UserObject.isReplyUser(user)) {
@@ -2366,6 +2368,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                         nameString = showTopicIconInName ? ForumUtilities.getTopicSpannedName(forumTopic, Theme.dialogs_namePaint[paintIndex], topicIconInName, false) : AndroidUtilities.escape(forumTopic.title);
                     } else {
                         nameString = AndroidUtilities.escape(UserObject.getUserName(user));
+                        pureBadge = user.id; // PURE
                     }
                 }
                 if (nameString != null && nameString.length() == 0) {
@@ -2506,6 +2509,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             if (nameString instanceof String) {
                 nameString = ((String) nameString).replace('\n', ' ');
             }
+            if (!twoLinesForName) nameString = org.puregram.badge.Badges.row(currentAccount, pureBadge, nameString, Theme.dialogs_namePaint[paintIndex], ellipsizeWidth, resourcesProvider); // PURE
             CharSequence nameStringFinal = nameString;
             if (nameLayoutEllipsizeByGradient) {
                 nameLayoutFits = nameStringFinal.length() == TextUtils.ellipsize(nameStringFinal, Theme.dialogs_namePaint[paintIndex], ellipsizeWidth, TextUtils.TruncateAt.END).length();

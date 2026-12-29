@@ -97,3 +97,10 @@
 # Use -keep to explicitly keep any other classes shrinking would remove
 #-dontoptimize
 #-dontobfuscate
+
+# PureGram: readable class names in the smoothness report
+-keep,allowshrinking,allowoptimization,allowaccessmodification class org.puregram.** {}
+-keep,allowshrinking,allowoptimization,allowaccessmodification class org.telegram.messenger.** {}
+-keep,allowshrinking,allowoptimization,allowaccessmodification class org.telegram.ui.** {}
+-keep,allowshrinking,allowoptimization,allowaccessmodification class org.telegram.SQLite.** {}
+-keep,allowshrinking,allowoptimization,allowaccessmodification class androidx.recyclerview.** {}

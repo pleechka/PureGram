@@ -3,6 +3,8 @@ package org.puregram;
 import org.puregram.extras.Extras;
 import org.puregram.calls.CallSettings;
 import org.puregram.calls.Calls;
+import org.puregram.badge.Badges;
+import org.puregram.gifts.FakeGifts;
 import org.puregram.core.PureStrings;
 import org.puregram.media.DownloadStatus;
 import org.puregram.media.MediaSettings;
@@ -25,6 +27,7 @@ import org.puregram.security.SecuritySettings;
 import org.puregram.shell.SettingsItems;
 import org.puregram.shell.Shell;
 import org.puregram.shell.ShellSettings;
+import org.puregram.smoothness.Recorder;
 import org.puregram.spy.FeedScreen;
 import org.puregram.spy.SpyClean;
 import org.puregram.spy.SpySettings;
@@ -33,6 +36,7 @@ import org.puregram.ui.PureCell;
 import org.puregram.ui.RootScreen;
 import org.puregram.ui.Row;
 import org.puregram.ui.Rows;
+import org.puregram.usage.Usage;
 import org.puregram.voice.AutoTranscription;
 import org.puregram.voice.Voice;
 import org.puregram.voice.VoiceSettings;
@@ -99,6 +103,10 @@ public final class PureGram {
         Extras.linkMenuShare.get();
         TikTok.enabled.get();
         ExportSettings.photos.get();
+        Badges.enabled.get();
+        FakeGifts.enabled.get();
+        Recorder.enabled.get();
+        Usage.enabled.get();
         PureStrings.language.get();
     }
 
@@ -116,6 +124,9 @@ public final class PureGram {
             DownloadStatus.start();
             Away.start();
             Exports.clean();
+            Badges.start();
+            FakeGifts.start();
+            Usage.start();
         }
         GhostPeek.recover(account);
         SpyClean.start(account);

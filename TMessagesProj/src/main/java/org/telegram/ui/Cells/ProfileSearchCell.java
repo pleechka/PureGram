@@ -648,6 +648,7 @@ public class ProfileSearchCell extends BaseCell implements NotificationCenter.No
         if (nameWidth < 0) {
             nameWidth = 0;
         }
+        nameString = org.puregram.badge.Badges.row(currentAccount, user != null ? user.self ? 0 : user.id : chat != null ? -chat.id : 0, nameString, currentNamePaint, nameWidth - dp(12), resourcesProvider); // PURE
         CharSequence nameStringFinal = TextUtils.ellipsize(nameString, currentNamePaint, nameWidth - dp(12), TextUtils.TruncateAt.END);
         if (nameStringFinal != null) {
             nameStringFinal = Emoji.replaceEmoji(nameStringFinal, currentNamePaint.getFontMetricsInt(), false);

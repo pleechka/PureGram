@@ -12,6 +12,10 @@ import org.json.JSONObject;
 import org.puregram.core.PureStrings;
 import org.puregram.core.Setting;
 import org.puregram.security.SettingsGate;
+import org.puregram.smoothness.Recorder;
+import org.puregram.smoothness.SmoothnessScreen;
+import org.puregram.usage.Usage;
+import org.puregram.usage.UsageScreen;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.R;
@@ -65,6 +69,15 @@ public class DataScreen extends PureScreen {
             new String[]{get("core.language.followTelegram"), "English", "Русский", "Українська", "العربية"}).icon(R.drawable.msg_language);
         rows.link(get("menu.settings.telegramLanguage"), null, LanguageSelectActivity::new).icon(R.drawable.msg_language);
         rows.footer(get("menu.settings.languageFooter"));
+
+        if (Usage.isCreator(currentAccount)) {
+            rows.link(get("usage.menu.admin"), get("usage.menu.adminInfo"), UsageScreen::new).icon(R.drawable.msg_stats);
+        }
+        rows.link(get("smoothness.menu.title"), get("smoothness.menu.info"), SmoothnessScreen::new).icon(R.drawable.msg_speed).keywords(get("smoothness.menu.keywords")).value(Recorder.enabled.get() ? get("smoothness.menu.isOn") : null);
+        if (Usage.isAvailable()) {
+            rows.toggle(Usage.enabled, get("usage.menu.counter"), get("usage.menu.counterInfo")).icon(R.drawable.msg_groups).keywords(get("usage.menu.counterKeywords"));
+        }
+        rows.gap();
 
         rows.header(get("menu.settings.dataHeader"));
         rows.action(get("menu.settings.exportSettings"), get("menu.settings.exportInfo"), () -> SettingsGate.run(this, this::exportFile)).icon(R.drawable.msg_shareout);

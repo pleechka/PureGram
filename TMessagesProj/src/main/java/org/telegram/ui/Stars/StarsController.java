@@ -2325,7 +2325,7 @@ public class StarsController {
         NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.starGiftSoldOut, starGift);
     }
 
-    private void getStarGiftsCached(Utilities.Callback5<ArrayList<TL_stars.StarGift>, Integer, Long, ArrayList<TLRPC.User>, ArrayList<TLRPC.Chat>> whenDone) {
+    public void getStarGiftsCached(Utilities.Callback5<ArrayList<TL_stars.StarGift>, Integer, Long, ArrayList<TLRPC.User>, ArrayList<TLRPC.Chat>> whenDone) {
         if (whenDone == null) return;
         final ArrayList<TLRPC.User> users = new ArrayList<>();
         final ArrayList<TLRPC.Chat> chats = new ArrayList<>();
@@ -3098,7 +3098,7 @@ public class StarsController {
         if (userFull == null) return;
         long dialogId = userFull.id;
         GiftsList list = getProfileGiftsList(dialogId, false);
-        if (list != null && list.totalCount != userFull.stargifts_count) {
+        if (list != null && list.totalCount - list.pureLocal != userFull.stargifts_count) { // PURE
             list.invalidate(false);
         }
         GiftsCollections collections = giftCollections.get(dialogId);
@@ -3733,6 +3733,7 @@ public class StarsController {
         public ArrayList<TL_stars.SavedStarGift> gifts = new ArrayList<>();
         public int currentRequestId = -1;
         public int totalCount;
+        public int pureLocal; // PURE
 
         public int getTotalCount() {
             return totalCount;
@@ -3821,14 +3822,17 @@ public class StarsController {
                     if (first) {
                         gifts.clear();
                     }
+                    org.puregram.gifts.FakeGifts.strip(GiftsList.this); // PURE
                     gifts.addAll(rez.gifts);
                     lastOffset = rez.next_offset;
                     totalCount = rez.count;
+                    pureLocal = 0; // PURE
                     chat_notifications_enabled = (rez.flags & 2) != 0 ? rez.chat_notifications_enabled : null;
                     endReached = gifts.size() > totalCount || lastOffset == null;
                 } else {
                     endReached = true;
                 }
+                org.puregram.gifts.FakeGifts.merge(GiftsList.this); // PURE
                 NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.starUserGiftsLoaded, dialogId, GiftsList.this);
             }));
         }
@@ -3889,7 +3893,7 @@ public class StarsController {
             final ArrayList<TL_stars.SavedStarGift> pinned = new ArrayList<>();
             for (int i = 0; i < gifts.size(); ++i) {
                 final TL_stars.SavedStarGift gift = gifts.get(i);
-                if (gift.pinned_to_top && !gift.unsaved) {
+                if (gift.pinned_to_top && !gift.unsaved && !org.puregram.gifts.FakeGifts.isLocal(gift)) { // PURE
                     pinned.add(gift);
                 }
             }
@@ -3926,12 +3930,16 @@ public class StarsController {
                 Collections.sort(gifts, (a, b) -> b.date - a.date);
             }
             gifts.addAll(0, newPinned);
+            org.puregram.gifts.FakeGifts.merge(this); // PURE
             NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.starUserGiftsLoaded, dialogId, GiftsList.this);
             sendPinnedOrder();
         }
 
         public boolean togglePinned(TL_stars.SavedStarGift gift, boolean pin, boolean fixLimit) {
             if (gift == null) {
+                return false;
+            }
+            if (org.puregram.gifts.FakeGifts.togglePinned(this, gift, pin)) { // PURE
                 return false;
             }
             boolean hitLimit = false;
@@ -3964,6 +3972,7 @@ public class StarsController {
                 Collections.sort(gifts, (a, b) -> b.date - a.date);
             }
             gifts.addAll(0, pinned);
+            org.puregram.gifts.FakeGifts.merge(this); // PURE
             NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.starUserGiftsLoaded, dialogId, GiftsList.this);
             sendPinnedOrder();
             return hitLimit;

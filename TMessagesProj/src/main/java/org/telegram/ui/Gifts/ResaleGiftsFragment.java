@@ -142,6 +142,8 @@ public class ResaleGiftsFragment extends BaseFragment implements FactorAnimator.
 
 
 
+    public Utilities.Callback<TL_stars.TL_starGiftUnique> purePick; // PURE
+
     private Utilities.Callback<Boolean> closeParentSheet;
     public ResaleGiftsFragment setCloseParentSheet(Utilities.Callback<Boolean>  closeParentSheet) {
         this.closeParentSheet = closeParentSheet;
@@ -1280,6 +1282,10 @@ public class ResaleGiftsFragment extends BaseFragment implements FactorAnimator.
     private void onItemClick(UItem item, View view, int position, float x, float y) {
         if (item.object instanceof TL_stars.TL_starGiftUnique) {
             final TL_stars.TL_starGiftUnique gift = (TL_stars.TL_starGiftUnique) item.object;
+            if (purePick != null) { // PURE
+                purePick.run(gift);
+                return;
+            }
 
             final StarGiftSheet sheet = new StarGiftSheet(getContext(), currentAccount, dialogId, resourceProvider);
             sheet.set(gift.slug, gift, list);
@@ -2133,7 +2139,7 @@ public class ResaleGiftsFragment extends BaseFragment implements FactorAnimator.
         private void updateBalance(boolean animated) {
             final StarsController c = StarsController.getInstance(currentAccount);
             final StarsController tc = StarsController.getTonInstance(currentAccount);
-            final long balance = c.getBalance().amount; // loads it when not yet
+            final long balance = org.puregram.gifts.FakeGifts.stars(c.getBalance().amount); // loads it when not yet
             final AmountUtils.Amount earnings = tc.getBalanceAmount();
             final AmountUtils.Amount ton = withWallet() ?
                 AmountUtils.Amount.fromNano(earnings.asNano() + Math.max(0, org.telegram.ui.Wallet.GramWallet.getInstance(currentAccount).getBalance()), AmountUtils.Currency.TON) :

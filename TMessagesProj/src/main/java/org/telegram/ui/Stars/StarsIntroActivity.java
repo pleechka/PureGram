@@ -509,7 +509,7 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
 
         final SpannableStringBuilder sb = new SpannableStringBuilder();
         sb.append(starBalanceIcon);
-        sb.append(formatStarsAmount(s.getBalance(), 0.66f, ' '));
+        sb.append(formatStarsAmount(org.puregram.gifts.FakeGifts.stars(s.getBalance()), 0.66f, ' ')); // PURE
         starBalanceTextView.setText(sb);
 
         buyButton.setText(LocaleController.getString(s.getBalance().amount > 0 ? R.string.StarsBuyMore : R.string.StarsBuy), true);
@@ -1023,7 +1023,7 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
             long balance;
             if (dialogId == UserConfig.getInstance(currentAccount).getClientUserId()) {
                 loading = !c.balanceAvailable();
-                balance = c.getBalance().amount;
+                balance = org.puregram.gifts.FakeGifts.stars(c.getBalance().amount); // PURE
 
                 if (tc != null) {
                     loading |= !tc.balanceAvailable();

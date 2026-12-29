@@ -4022,7 +4022,7 @@ public class SelectAnimatedEmojiDialog extends FrameLayout implements Notificati
             profileGifts.load();
             final ArrayList<TL_stars.TL_starGiftUnique> uniqueGifts = new ArrayList<>();
             for (TL_stars.SavedStarGift gift : profileGifts.gifts) {
-                if (gift.gift instanceof TL_stars.TL_starGiftUnique) {
+                if (!org.puregram.gifts.FakeGifts.isLocal(gift) && gift.gift instanceof TL_stars.TL_starGiftUnique) {
                     uniqueGifts.add((TL_stars.TL_starGiftUnique) gift.gift);
                 }
             }

@@ -160,6 +160,7 @@ jobs:
           CMAKE_CXX_COMPILER_LAUNCHER: ccache
           PUREGRAM_API_ID: ${{ inputs.make_release && secrets.TELEGRAM_API_ID || '' }}
           PUREGRAM_API_HASH: ${{ inputs.make_release && secrets.TELEGRAM_API_HASH || '' }}
+          PUREGRAM_USAGE_SERVER: ${{ inputs.make_release && secrets.PUREGRAM_USAGE_SERVER || '' }}
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon --console=plain :TMessagesProj_App:assembleAfatRelease
@@ -196,6 +197,8 @@ jobs:
             unzip -p "$apk" 'classes*.dex' | grep -aF "$API_HASH" > /dev/null || { echo "::error::The APK does not contain the api_hash from the secrets."; exit 1; }
           fi
           ls -l "$apk"; sha256sum "$apk"
+          mapping="$(find TMessagesProj_App/build/outputs/mapping -name mapping.txt | head -1)"
+          if [ -n "$mapping" ]; then gzip -9 -c "$mapping" > "$RUNNER_TEMP/out/names-$GITHUB_RUN_NUMBER.txt.gz"; fi
           echo "APP_VERSION=$version" >> "$GITHUB_ENV"
 
       - name: Create the draft release

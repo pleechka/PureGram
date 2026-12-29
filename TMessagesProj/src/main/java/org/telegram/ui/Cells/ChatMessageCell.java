@@ -2141,7 +2141,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             }
         } else if (event.getAction() == MotionEvent.ACTION_UP || event.getAction() == MotionEvent.ACTION_CANCEL) {
             if (event.getAction() == MotionEvent.ACTION_UP && nameLayoutPressed) {
-                if (delegate != null) {
+                if (org.puregram.badge.Badges.onTap(nameLayout.getText(), getEventX(event) - nameX - (drawNameAvatar ? getNameAvatarOffset() : 0))) { // PURE
+                    invalidateOutbounds();
+                } else if (delegate != null) {
                     if (viaOnly) {
                         if (currentViaBotUser != null && currentViaBotUser.bot_inline_placeholder == null) {
                             delegate.didPressViaBotNotInline(this, currentViaBotUser != null ? currentViaBotUser.id : 0);
@@ -16187,6 +16189,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 nameWidth -= dp(8);
             }
             nameStringFinal = TextUtils.ellipsize(nameStringFinal, Theme.chat_namePaint, nameWidth + additionalWidth - (viaBot ? viaWidth : 0), TextUtils.TruncateAt.END);
+            if (needAuthorName && messageObject.customName == null && !viaBot && !viaGuestBot) nameStringFinal = org.puregram.badge.Badges.author(currentAccount, currentUser, currentChat, nameStringFinal, Theme.chat_namePaint, nameWidth + additionalWidth); // PURE
 
             if (viaGuestBot) {
                 int colorKey;

@@ -455,6 +455,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         org.puregram.security.Secure.attach(this); // PURE
 
         super.onCreate(savedInstanceState);
+        org.puregram.smoothness.Recorder.attach(this); // PURE
         if (Build.VERSION.SDK_INT >= 24) {
             AndroidUtilities.isInMultiwindow = isInMultiWindowMode();
         }
@@ -7235,6 +7236,12 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     }
 
     View feedbackView;
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent event) { // PURE
+        org.puregram.smoothness.Recorder.onTouch(this, event);
+        return super.dispatchTouchEvent(event);
+    }
 
     @Override
     protected void onResume() {

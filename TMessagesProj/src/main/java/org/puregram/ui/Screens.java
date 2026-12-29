@@ -2,6 +2,7 @@ package org.puregram.ui;
 
 import static org.puregram.core.PureStrings.get;
 
+import org.puregram.gifts.GiftScreens;
 import org.puregram.calls.CallScreens;
 import org.puregram.camera.CameraScreens;
 import org.puregram.camera.MaskStudio;
@@ -100,7 +101,9 @@ public final class Screens {
         list.add(new Entry(more, More::new));
         list.add(new Entry(more + " › " + get("menu.tab.more.vpn"), ProxyScreens.Main::new));
         list.add(new Entry(more + " › " + get("menu.tab.more.vpn") + " › " + get("vless.servers.title"), ProxyScreens.Servers::new));
+        list.add(new Entry(more + " › " + get("menu.tab.more.fakeGifts"), GiftScreens.Main::new));
         list.add(new Entry(more + " › " + get("menu.tab.more.puregramSettings"), DataScreen::new));
+        list.add(new Entry(more + " › " + get("menu.tab.more.puregramSettings") + " › " + get("smoothness.menu.title"), org.puregram.smoothness.SmoothnessScreen::new));
         return list;
     }
 
@@ -162,6 +165,7 @@ public final class Screens {
         @Override
         public void build(Rows rows) {
             rows.link(get("menu.tab.more.vpn"), get("menu.tab.more.vpnInfo"), ProxyScreens.Main::new).icon(R.drawable.msg_language);
+            rows.link(get("menu.tab.more.fakeGifts"), get("menu.tab.more.fakeGiftsInfo"), GiftScreens.Main::new).icon(R.drawable.menu_gift);
             rows.link(get("menu.tab.more.puregramSettings"), get("menu.tab.more.puregramSettingsInfo"), DataScreen::new).icon(R.drawable.msg_settings);
             rows.link(get("menu.tab.more.about"), get("menu.tab.more.aboutInfo"), AboutScreen::new).icon(R.drawable.msg_info);
         }

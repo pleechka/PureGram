@@ -492,6 +492,7 @@ public class GiftSheet extends BottomSheetWithRecyclerListView implements Notifi
                     if (myGifts != null && selectedTab == TAB_MY_GIFTS) {
                         TL_stars.SavedStarGift savedStarGift = null;
                         for (TL_stars.SavedStarGift g : myGifts.gifts) {
+                            if (org.puregram.gifts.FakeGifts.isLocal(g)) continue; // PURE
                             if (g.gift.id == gift.id) {
                                 savedStarGift = g;
                                 break;
@@ -1206,6 +1207,7 @@ public class GiftSheet extends BottomSheetWithRecyclerListView implements Notifi
         if (dialogId != UserConfig.getInstance(currentAccount).getClientUserId()) {
             if (myGifts != null) {
                 for (TL_stars.SavedStarGift savedStarGift : myGifts.gifts) {
+                    if (org.puregram.gifts.FakeGifts.isLocal(savedStarGift)) continue; // PURE
                     // only the gifts the tab shows: no tab for on-chain lots alone
                     if (savedStarGift.gift instanceof TL_stars.TL_starGiftUnique && !OnchainGiftSale.isOnchainLot(savedStarGift.gift)) {
                         myGiftsHaveUnique = true;
@@ -1260,6 +1262,7 @@ public class GiftSheet extends BottomSheetWithRecyclerListView implements Notifi
             if (myGifts != null && selectedTab == TAB_MY_GIFTS) {
                 finalGifts = new ArrayList<>();
                 for (TL_stars.SavedStarGift savedStarGift : myGifts.gifts) {
+                    if (org.puregram.gifts.FakeGifts.isLocal(savedStarGift)) continue; // PURE
                     // an on-chain lot's NFT is in the sale contract: the server refuses to transfer it
                     if (savedStarGift.gift instanceof TL_stars.TL_starGiftUnique && !OnchainGiftSale.isOnchainLot(savedStarGift.gift)) {
                         finalGifts.add(savedStarGift.gift);

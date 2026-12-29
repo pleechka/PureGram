@@ -971,6 +971,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
             value = Emoji.replaceEmoji(value, titleTextView.getPaint().getFontMetricsInt(), false);
         }
         titleTextView.setText(value);
+        pureBadge = 0; // PURE
         rightDrawableIsScam = false;
         if (scam || fake || spam) {
             rightDrawableIsScam = true;
@@ -1020,6 +1021,15 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
             rightDrawableContentDescription = null;
         }
         checkActionBar(animated);
+    }
+
+    private long pureBadge; // PURE
+
+    public void pureSetBadge(long dialogId) { // PURE
+        if (pureBadge != dialogId) {
+            pureBadge = dialogId;
+            titleTextView.setText(org.puregram.badge.Badges.header(currentAccount, dialogId, titleTextView.getText(), resourcesProvider));
+        }
     }
 
     private Drawable emojiStatusDefaultDrawable;

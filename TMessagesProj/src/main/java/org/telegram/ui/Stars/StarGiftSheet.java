@@ -1190,6 +1190,7 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
             .setOnTopOfScrim()
             .setDimAlpha(0)
             .translate(containerLocation[0] + backgroundPaddingLeft, -dp(2));
+        org.puregram.gifts.FakeGifts.menu(options, this, currentAccount, savedStarGift, messageObject, getGift()); // PURE
         showSimpleMenu(btn, options);
     }
 
@@ -5371,7 +5372,7 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
             hosted = false;
 
                     topView.setGift(savedStarGift.gift, false, false, isWorn(currentAccount, getUniqueGift()), getLink() != null, false);
-            topView.setShowOptions(canDelete());
+            topView.setShowOptions(canDelete() || org.puregram.gifts.FakeGifts.enabled.get()); // PURE
             tableView.clear();
             if (self) {
                 title = savedStarGift.gift_num != 0 && savedStarGift.gift != null && savedStarGift.gift.title != null ?
@@ -5419,7 +5420,7 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
                 );
             }
 
-            if (selfId != fromId || isForChannel) {
+            if ((selfId != fromId || isForChannel) && !org.puregram.gifts.FakeGifts.withoutSender(savedStarGift)) { // PURE
                 final TLRPC.User fromUser = MessagesController.getInstance(currentAccount).getUser(fromId);
                 tableView.addRowUser(getString(R.string.Gift2From), currentAccount, fromId, () -> openProfile(fromId), fromId != selfId && fromId != UserObject.ANONYMOUS && !fromBot && !UserObject.isDeleted(fromUser) && !isForChannel ? getString(R.string.Gift2ButtonSendGift) : null, () -> {
                     openGiftSheet(fromId);
@@ -5716,7 +5717,7 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
             final boolean isForChannel = peer != null && DialogObject.getPeerDialogId(peer) < 0;
 
             topView.setGift(stargift, false, false, isWorn(currentAccount, getUniqueGift()), getLink() != null, false);
-            topView.setShowOptions(canDelete());
+            topView.setShowOptions(canDelete() || org.puregram.gifts.FakeGifts.enabled.get()); // PURE
             if (self) {
                 title = giftNum != 0 && stargift != null && stargift.title != null ?
                     stargift.title + " #" + formatNumber(giftNum, ',') : getString(R.string.Gift2TitleSaved);
@@ -6271,7 +6272,7 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
     }
 
     private boolean canDelete() {
-        if (walletCollectible != null || getInputStarGift() == null) return false;
+        if (walletCollectible != null || getInputStarGift() == null || org.puregram.gifts.FakeGifts.isLocal(savedStarGift)) return false; // PURE
         if (messageObject != null) {
             if (messageObject.messageOwner != null && messageObject.messageOwner.action instanceof TLRPC.TL_messageActionStarGift) {
                 final TLRPC.TL_messageActionStarGift action = (TLRPC.TL_messageActionStarGift) messageObject.messageOwner.action;

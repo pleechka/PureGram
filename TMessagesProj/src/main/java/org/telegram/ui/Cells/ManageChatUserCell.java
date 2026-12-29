@@ -305,10 +305,10 @@ public class ManageChatUserCell extends FrameLayout implements Theme.Colorable {
 
             if (currentName != null) {
                 lastName = null;
-                nameTextView.setText(currentName);
+                nameTextView.setText(org.puregram.badge.Badges.row(currentAccount, currentUser, currentName, resourcesProvider)); // PURE
             } else {
                 lastName = newName == null ? UserObject.getUserName(currentUser) : newName;
-                nameTextView.setText(Emoji.replaceEmoji(lastName, nameTextView.getPaint().getFontMetricsInt(), false));
+                nameTextView.setText(org.puregram.badge.Badges.row(currentAccount, currentUser, Emoji.replaceEmoji(lastName, nameTextView.getPaint().getFontMetricsInt(), false), resourcesProvider)); // PURE
             }
             if (currentStatus != null) {
                 statusTextView.setTextColor(statusColor);
@@ -373,7 +373,7 @@ public class ManageChatUserCell extends FrameLayout implements Theme.Colorable {
                 nameTextView.setText(currentName);
             } else {
                 lastName = newName == null ? currentChat.title : newName;
-                nameTextView.setText(lastName);
+                nameTextView.setText(org.puregram.badge.Badges.row(currentAccount, currentChat, lastName, resourcesProvider)); // PURE
             }
             if (currentStatus != null) {
                 statusTextView.setTextColor(statusColor);

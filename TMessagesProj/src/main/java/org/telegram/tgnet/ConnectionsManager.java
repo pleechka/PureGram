@@ -421,6 +421,17 @@ public class ConnectionsManager extends BaseController {
     }
 
     private void sendRequestInternal(TLObject object, RequestDelegate onComplete, RequestDelegateTimestamp onCompleteTimestamp, QuickAckDelegate onQuickAck, WriteToSocketDelegate onWriteToSocket, int flags, int datacenterId, int connectionType, boolean immediate, int requestToken) {
+        final TLObject pureAnswer = org.puregram.gifts.FakeGifts.answer(currentAccount, object); // PURE
+        if (pureAnswer != null) {
+            Utilities.stageQueue.postRunnable(() -> {
+                if (onComplete != null) {
+                    onComplete.run(pureAnswer, null);
+                } else if (onCompleteTimestamp != null) {
+                    onCompleteTimestamp.run(pureAnswer, null, System.currentTimeMillis());
+                }
+            });
+            return;
+        }
         if (org.puregram.ghost.GhostGate.blocks(currentAccount, object)) { // PURE
             Utilities.stageQueue.postRunnable(() -> {
                 if (onComplete != null) {

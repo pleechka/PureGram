@@ -115,7 +115,7 @@ public class BalanceCloud extends LinearLayout implements NotificationCenter.Not
             return;
         }
         if (currency == AmountUtils.Currency.STARS) {
-            textView1.setText(StarsIntroActivity.replaceStarsWithPlain(LocaleController.formatString(R.string.Gift2MessageStarsInfo, LocaleController.formatNumber(balance.asDecimal(), ',')), .60f));
+            textView1.setText(StarsIntroActivity.replaceStarsWithPlain(LocaleController.formatString(R.string.Gift2MessageStarsInfo, LocaleController.formatNumber(org.puregram.gifts.FakeGifts.stars(balance.asDecimal()), ',')), .60f));
 
             ThemeBind.textColor(textView2, Theme.key_undo_cancelColor, resourcesProvider);
             ThemeBind.linkTextColor(textView2, Theme.key_undo_cancelColor, resourcesProvider);

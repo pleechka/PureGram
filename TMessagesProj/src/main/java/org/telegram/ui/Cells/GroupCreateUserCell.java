@@ -455,7 +455,7 @@ public class GroupCreateUserCell extends FrameLayout implements Theme.Colorable 
                     nameTextView.setText(currentName, true);
                 } else {
                     lastName = newName == null ? UserObject.getUserName(currentUser) : newName;
-                    nameTextView.setText(lastName);
+                    nameTextView.setText(org.puregram.badge.Badges.row(currentAccount, currentUser, lastName, resourcesProvider)); // PURE
                 }
 
                 if (currentStatus == null) {
@@ -508,7 +508,7 @@ public class GroupCreateUserCell extends FrameLayout implements Theme.Colorable 
                     nameTextView.setText(currentName, true);
                 } else {
                     lastName = newName == null ? currentChat.title : newName;
-                    nameTextView.setText(lastName);
+                    nameTextView.setText(org.puregram.badge.Badges.row(currentAccount, currentChat, lastName, resourcesProvider)); // PURE
                 }
 
                 if (currentStatus == null) {
