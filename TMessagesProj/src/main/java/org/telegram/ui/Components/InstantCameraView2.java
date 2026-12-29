@@ -334,7 +334,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
         purePanel = new org.puregram.camera.RoundPanel(context, currentAccount, buttonsLayout, cameraContainer, pureMaskButton, (ratio, finished) -> {
             if (zoomResetAnimator != null) zoomResetAnimator.cancel();
             pureSetZoom(ratio, true);
-            if (finished) org.puregram.camera.CameraSettings.lastZoom.set(ratio);
+            if (finished) org.puregram.camera.CameraSettings.lastZoom.set((double) ratio);
         }, this::hideInitialPlaceholder);
         addView(purePanel, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
 
@@ -1191,7 +1191,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
         pinchZoomActive = false;
         zoomPointerId1 = -1;
         zoomPointerId2 = -1;
-        org.puregram.camera.CameraSettings.lastZoom.set(pureZoom()); // PURE
+        org.puregram.camera.CameraSettings.lastZoom.set((double) pureZoom()); // PURE
         if (org.puregram.camera.RoundConfig.keepsZoom(pureRear())) return;
         animateZoomReset();
     }

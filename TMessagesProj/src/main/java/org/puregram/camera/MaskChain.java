@@ -803,20 +803,20 @@ public final class MaskChain {
         while (sigma > limit && Math.min(image.width, image.height) > 32) {
             final int w = Math.max(16, image.width / 2);
             final int h = Math.max(16, image.height / 2);
-            image = draw("shrink", image, w, h, "cell", new float[]{1f / w, 1f / h});
+            image = drawTo("shrink", image, w, h, "cell", new float[]{1f / w, 1f / h});
             sigma /= 2;
         }
         sigma = Math.max(0.3f, Math.min(sigma, box ? 12 : 4));
         final float flat = box ? 1 : 0;
-        final Target across = draw("gauss", image, image.width, image.height, "cell", new float[]{1f / image.width, 0}, "sigma", sigma, "flat_", flat);
-        return draw("gauss", across, image.width, image.height, "cell", new float[]{0, 1f / image.height}, "sigma", sigma, "flat_", flat);
+        final Target across = drawTo("gauss", image, image.width, image.height, "cell", new float[]{1f / image.width, 0}, "sigma", sigma, "flat_", flat);
+        return drawTo("gauss", across, image.width, image.height, "cell", new float[]{0, 1f / image.height}, "sigma", sigma, "flat_", flat);
     }
 
     private Target draw(String name, Target source, Object... values) {
-        return draw(name, source, width, height, values);
+        return drawTo(name, source, width, height, values);
     }
 
-    private Target draw(String name, Target source, int w, int h, Object... values) {
+    private Target drawTo(String name, Target source, int w, int h, Object... values) {
         final Program program = program(name);
         if (program == null) {
             return source;
