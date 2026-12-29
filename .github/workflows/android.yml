@@ -178,6 +178,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "android-build-$GITHUB_RUN_NUMBER" "$RUNNER_TEMP"/out/* \
-            --repo "$GITHUB_REPOSITORY" --target "$(git rev-parse HEAD)" --draft \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_REF_NAME" --draft \
             --title "PureGram for Android $APP_VERSION ($GITHUB_RUN_NUMBER)" \
-            --notes "Test build. Keep this release a draft: the APK contains the api_id and api_hash of its owner."
+            --notes "Test build of $(git rev-parse HEAD). Keep this release a draft: the APK contains the api_id and api_hash of its owner."

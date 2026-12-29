@@ -179,7 +179,7 @@ public final class ShellScreens {
         private void choose(int id, CharSequence name, boolean has) {
             Reorder.menu(this, name, new CharSequence[]{get("interface.folderIcons.symbol"), get("interface.folderIcons.emoji"), get("interface.folderIcons.picture"), has ? get("interface.folderIcons.remove") : null},
                 () -> presentFragment(new FolderSymbols(id)),
-                () -> emoji(this, currentAccount, id),
+                () -> askEmoji(this, currentAccount, id),
                 () -> {
                     folder = id;
                     try {
@@ -191,7 +191,7 @@ public final class ShellScreens {
                 () -> Folders.setIcon(currentAccount, id, null));
         }
 
-        private static void emoji(PureScreen screen, int account, int id) {
+        private static void askEmoji(PureScreen screen, int account, int id) {
             Prompt.show(screen, get("interface.folderIcons.emoji"), get("interface.folderIcons.emojiPrompt"), "🙂", "", 12, false, text -> {
                 final int[] only = new int[1];
                 final String value = text.trim();
