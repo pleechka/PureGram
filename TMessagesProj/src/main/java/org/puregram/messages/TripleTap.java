@@ -36,7 +36,7 @@ public final class TripleTap {
             pending = null;
             view = null;
             doubleTap.run();
-        }, ViewConfiguration.getDoubleTapTimeout());
+        }, ViewConfiguration.getDoubleTapTimeout() + 100);
     }
 
     private static void cancel() {

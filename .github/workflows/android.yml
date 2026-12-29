@@ -24,6 +24,10 @@ on:
         description: Only check that the Java code compiles
         type: boolean
         default: false
+      start_check:
+        description: Only start the APK of this draft release (android-build-N) on a virtual phone
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -38,7 +42,55 @@ env:
   CCACHE_COMPILERCHECK: content
 
 jobs:
+  start:
+    if: ${{ inputs.start_check != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out the script
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: android
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+
+      - name: Take the APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.start_check }}
+        run: |
+          [[ "$TAG" =~ ^android-build-[0-9]+$ ]] || { echo "::error::Not a build: $TAG"; exit 1; }
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.apk' --dir "$RUNNER_TEMP/apk"
+
+      - name: Prepare the virtual phone
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          (yes || true) | sdkmanager --licenses > /dev/null || true
+          sdkmanager --install platform-tools emulator "system-images;android-34;google_apis;x86_64" > /dev/null
+          echo no | avdmanager create avd --name phone --package "system-images;android-34;google_apis;x86_64" --device pixel_6
+
+      - name: Start the app
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          bash .github/scripts/android-start-check.sh "$RUNNER_TEMP"/apk/*.apk "$RUNNER_TEMP/screens"
+
+      - name: Keep the pictures of the screen
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screens
+          path: ${{ runner.temp }}/screens
+          retention-days: 3
+          if-no-files-found: ignore
+
   build:
+    if: ${{ inputs.start_check == '' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 350
 
