@@ -280,7 +280,7 @@ final class RoundVideoCodecRecorder implements RoundVideoGlProcessor.FrameTiming
     @NonNull
     static MediaFormat createVideoEncoderFormat(int outputSize, int videoBitrate, int videoFrameRate) {
         MediaFormat format = MediaFormat.createVideoFormat(
-                MediaFormat.MIMETYPE_VIDEO_AVC,
+                org.puregram.camera.RoundConfig.codec(outputSize, videoFrameRate), // PURE
                 outputSize,
                 outputSize
         );
@@ -304,9 +304,10 @@ final class RoundVideoCodecRecorder implements RoundVideoGlProcessor.FrameTiming
 
     private void createVideoEncoder() throws IOException {
         MediaFormat format = createVideoEncoderFormat(outputSize, videoBitrate, videoFrameRate);
-        videoCodec = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC);
+        final String pureCodec = format.getString(MediaFormat.KEY_MIME); // PURE
+        videoCodec = MediaCodec.createEncoderByType(pureCodec);
         MediaCodecInfo.VideoCapabilities capabilities = videoCodec.getCodecInfo()
-                .getCapabilitiesForType(MediaFormat.MIMETYPE_VIDEO_AVC)
+                .getCapabilitiesForType(pureCodec) // PURE
                 .getVideoCapabilities();
         if (!capabilities.isSizeSupported(outputSize, outputSize)
                 || !capabilities.areSizeAndRateSupported(

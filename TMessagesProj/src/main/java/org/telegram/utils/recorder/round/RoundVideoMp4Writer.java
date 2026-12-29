@@ -177,7 +177,7 @@ final class RoundVideoMp4Writer {
         movie.setCacheFile(file);
         movie.setSize(outputSize, outputSize);
         try {
-            builder = new MP4Builder().createMovie(movie, splitMdat, false);
+            builder = new MP4Builder().createMovie(movie, splitMdat, MediaFormat.MIMETYPE_VIDEO_HEVC.equals(videoFormat.getString(MediaFormat.KEY_MIME))); // PURE
             videoTrack = builder.addTrack(videoFormat, false);
             if (includeAudio) audioTrack = builder.addTrack(audioFormat, true);
             diagnostics.log("MP4 initialized: file=" + file.getName()

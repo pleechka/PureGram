@@ -3,6 +3,9 @@ package org.puregram.camera;
 import android.hardware.camera2.CameraCharacteristics;
 import android.hardware.camera2.CameraMetadata;
 import android.hardware.camera2.CaptureRequest;
+import android.media.MediaCodec;
+import android.media.MediaCodecInfo;
+import android.media.MediaFormat;
 import android.media.MediaRecorder;
 import android.os.Build;
 
@@ -36,6 +39,25 @@ public final class RoundConfig {
     public static int bitrate(int telegram) {
         final float value = CameraSettings.bitrate.value();
         return value < 500 ? telegram : (int) Math.min(value, limit()) * 1000;
+    }
+
+    public static String codec(int size, int frameRate) {
+        return CameraSettings.codec.get().equals("hevc") && encodesHevc(size, frameRate) ? MediaFormat.MIMETYPE_VIDEO_HEVC : MediaFormat.MIMETYPE_VIDEO_AVC;
+    }
+
+    private static boolean encodesHevc(int size, int frameRate) {
+        try {
+            final MediaCodec codec = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_HEVC);
+            try {
+                final MediaCodecInfo info = codec.getCodecInfo();
+                final MediaCodecInfo.VideoCapabilities video = info.getCapabilitiesForType(MediaFormat.MIMETYPE_VIDEO_HEVC).getVideoCapabilities();
+                return (Build.VERSION.SDK_INT < 29 || info.isHardwareAccelerated()) && video.isSizeSupported(size, size) && video.areSizeAndRateSupported(size, size, frameRate);
+            } finally {
+                codec.release();
+            }
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     public static RoundVideoSession.FrameRate frameRate(RoundVideoSession.FrameRate telegram) {

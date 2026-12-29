@@ -21,6 +21,7 @@ public final class CameraSettings {
 
     public static final Setting.Str resolution = new Setting.Str("cameraMasks.roundVideo.resolution", "standard");
     public static final Setting.Num bitrate = new Setting.Num("cameraMasks.roundVideo.bitrate", 0);
+    public static final Setting.Str codec = new Setting.Str("cameraMasks.roundVideo.codec", "h264");
     public static final Setting.Str frameRate = new Setting.Str("cameraMasks.roundVideo.frameRate", "30");
     public static final Setting.Str stabilization = new Setting.Str("cameraMasks.roundVideo.stabilization", "standard");
     public static final Setting.Bool rearCamera = new Setting.Bool("cameraMasks.roundVideo.rearCamera", false);

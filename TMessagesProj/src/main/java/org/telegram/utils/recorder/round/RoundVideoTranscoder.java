@@ -75,7 +75,7 @@ final class RoundVideoTranscoder {
             extractor.seekTo(decodeFromUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC);
             MediaFormat inputFormat = extractor.getTrackFormat(track);
 
-            encoder = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC);
+            encoder = MediaCodec.createEncoderByType(org.puregram.camera.RoundConfig.codec(outputSize, videoFrameRate)); // PURE
             encoder.configure(
                     RoundVideoCodecRecorder.createVideoEncoderFormat(
                             outputSize,

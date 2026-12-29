@@ -88,6 +88,7 @@ public final class CameraScreens {
             rows.header(get("cameraMasks.round.section.quality"));
             rows.choice(CameraSettings.resolution, get("cameraMasks.round.resolution"), null, new String[]{"standard", "400", "512", "640"}, new String[]{get("cameraMasks.round.asTelegram"), side(400), side(512), side(640)}).keywords(get("android.cameraMasks.qualityKeywords"));
             rows.slider(CameraSettings.bitrate, get("cameraMasks.round.bitrate"), 0, 4000, 500, CameraScreens::bitrate);
+            rows.choice(CameraSettings.codec, get("cameraMasks.round.codec"), get("android.cameraMasks.codecInfo"), new String[]{"h264", "hevc"}, new String[]{get("cameraMasks.round.codecH264"), get("cameraMasks.round.codecHevc")});
             rows.choice(CameraSettings.frameRate, get("cameraMasks.round.frameRate"), get("cameraMasks.round.frameRateInfo"), new String[]{"30", "60"}, new String[]{get("cameraMasks.round.fps", "fps", 30), get("cameraMasks.round.fps", "fps", 60)});
             final String[] modes = {"standard", "off", "cinematic"};
             rows.choice(CameraSettings.stabilization, get("cameraMasks.round.stabilization"), null, modes, titles("cameraMasks.round.stabilization", modes));
