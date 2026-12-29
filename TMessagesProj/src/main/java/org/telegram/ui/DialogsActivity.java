@@ -503,6 +503,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private ValueAnimator contactsAlphaAnimator;
     private ViewPage[] viewPages;
     private ActionBarMenuItem passcodeItem;
+    private ActionBarMenuItem pureAccountItem; // PURE
     private ActionBarMenuItem downloadsItem;
     private DownloadProgressIcon downloadProgressIcon;
     private boolean downloadsItemVisible;
@@ -3192,6 +3193,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             proxyMenuSubItem.setTextAndIcon(getString(R.string.MenuProxyTitle), 0, proxyDrawable);
             proxyMenuSubItem.setContentDescription(getString(R.string.ProxySettings));
 
+            pureAccountItem = org.puregram.security.AccountButton.create(this, menu); // PURE
             passcodeItem = menu.addItem(1, R.drawable.outline_header_lock_24);
             passcodeItem.setContentDescription(getString(R.string.AccDescrPasscodeLock));
 
@@ -6732,7 +6734,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         ArrayList<MessagesController.DialogFilter> filters = getMessagesController().getDialogFilters();
         for (int i = 0; i < filters.size(); ++i) {
             if (filters.get(i).id == fid) {
-                index = i;
+                index = org.puregram.security.SecretFolder.position(currentAccount, filters, i); // PURE
                 break;
             }
         }
@@ -6806,7 +6808,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             filterOptions = null;
         }
         final ArrayList<MessagesController.DialogFilter> filters = getMessagesController().getDialogFilters();
-        if (filters.size() > 1) {
+        if (org.puregram.security.SecretFolder.visible(currentAccount, filters) > 1) { // PURE
             if (force || filterTabsView.getVisibility() != View.VISIBLE) {
                 boolean animatedUpdateItems = animated;
                 if (filterTabsView.getVisibility() != View.VISIBLE) {
@@ -6824,6 +6826,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 }
                 filterTabsView.removeTabs();
                 for (int a = 0, N = filters.size(); a < N; a++) {
+                    if (org.puregram.security.SecretFolder.hides(currentAccount, filters.get(a))) { // PURE
+                        continue;
+                    }
                     if (filters.get(a).isDefault()) {
                         filterTabsView.addTab(a, 0, LocaleController.getString(R.string.FilterAllChats), null, false, true, filters.get(a).locked);
                     } else {
@@ -6857,7 +6862,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 if (updateCurrentTab) {
                     switchToCurrentSelectedMode(false);
                 }
-                if (filterTabsView.isLocked(filterTabsView.getCurrentTabId())) {
+                final int pureTab = filterTabsView.getCurrentTabId(); // PURE
+                if (filterTabsView.isLocked(filterTabsView.getCurrentTabId()) || pureTab >= 0 && pureTab < filters.size() && org.puregram.security.SecretFolder.hides(currentAccount, filters.get(pureTab))) { // PURE
                     filterTabsView.selectFirstTab();
                 }
             }
@@ -7010,6 +7016,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     @Override
     public void onResume() {
         super.onResume();
+        org.puregram.security.Secure.chatList(this, true); // PURE
+        org.puregram.security.AccountButton.update(this, pureAccountItem); // PURE
+        checkUi_itemPasscodeVisibility(); // PURE
         listViewTick();
         if (dialogStoriesCell != null) {
             dialogStoriesCell.onResume();
@@ -7241,6 +7250,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     @Override
     public void onPause() {
         super.onPause();
+        org.puregram.security.Secure.chatList(this, false); // PURE
         endListViews();
         if (storiesBulletin != null) {
             storiesBulletin.hide();
@@ -14034,6 +14044,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     }
 
     private void checkUi_itemPasscodeVisibility() {
+        FragmentFloatingButton.setAnimatedVisibility(pureAccountItem, (org.puregram.security.AccountButton.isShown() ? 1f : 0f) * (1f - animatorSearchVisible.getFloatValue()) * (1f - getRightSlidingProgress()) * (1f - animatorDoneButtonVisible.getFloatValue())); // PURE
         final float factor0 = SharedConfig.passcodeHash.isEmpty() ? 0 : 1;
         final float factor1 = 1f - animatorSearchVisible.getFloatValue();
         final float factor2 = 1f - getRightSlidingProgress();

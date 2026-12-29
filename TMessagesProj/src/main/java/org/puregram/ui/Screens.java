@@ -4,6 +4,7 @@ import static org.puregram.core.PureStrings.get;
 
 import org.puregram.ghost.GhostScreens;
 import org.puregram.messages.MessagesScreens;
+import org.puregram.security.SecurityScreens;
 import org.puregram.spy.SpyScreens;
 import org.telegram.messenger.R;
 
@@ -44,6 +45,11 @@ public final class Screens {
         list.add(new Entry(messages + " › " + get("menu.tab.messages.sending"), MessagesScreens.Sending::new));
         list.add(new Entry(messages + " › " + get("menu.tab.messages.translation"), MessagesScreens.Translations::new));
         list.add(new Entry(messages + " › " + get("menu.tab.messages.menuGestures"), MessagesScreens.MenuAndGestures::new));
+        final String security = get("menu.category.security");
+        list.add(new Entry(security, SecurityScreens.Main::new));
+        list.add(new Entry(security + " › " + get("menu.tab.security.chatProtection"), SecurityScreens.Chats::new));
+        list.add(new Entry(security + " › " + get("menu.tab.security.passcode"), SecurityScreens.Passcode::new));
+        list.add(new Entry(security + " › " + get("menu.tab.security.accounts"), SecurityScreens.Accounts::new));
         final String more = get("menu.category.more");
         list.add(new Entry(more, More::new));
         list.add(new Entry(more + " › " + get("menu.tab.more.puregramSettings"), DataScreen::new));

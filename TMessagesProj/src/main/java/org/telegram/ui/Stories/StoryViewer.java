@@ -2877,6 +2877,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
             return;
         }
         allowScreenshots = !isShowing || allowScreenshots;
+        allowScreenshots = allowScreenshots && !org.puregram.security.Secure.everything(); // PURE
         if (this.allowScreenshots != allowScreenshots) {
             this.allowScreenshots = allowScreenshots;
 

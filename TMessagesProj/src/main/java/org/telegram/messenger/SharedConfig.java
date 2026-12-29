@@ -544,6 +544,9 @@ public class SharedConfig {
                 pushAuthKey = Base64.decode(authKeyString, Base64.DEFAULT);
             }
 
+            if (passcodeHash.length() > 0 && org.puregram.security.SecuritySettings.lockOnLaunch.get()) { // PURE
+                appLocked = true;
+            }
             if (passcodeHash.length() > 0 && lastPauseTime == 0) {
                 lastPauseTime = (int) (SystemClock.elapsedRealtime() / 1000 - 60 * 10);
             }

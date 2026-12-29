@@ -115,6 +115,7 @@ public class RootScreen extends PureScreen {
         rows.header(get("menu.root.categories"));
         rows.link(get("menu.category.privacy"), get("menu.category.privacyInfo"), Screens.Privacy::new).icon(R.drawable.settings_privacy, 0xFF55CA47, 0xFF27B434);
         rows.link(get("menu.category.messages"), get("menu.category.messagesInfo"), Screens.Messages::new).icon(R.drawable.settings_chat, 0xFF44A7F4, 0xFF2187E3);
+        rows.link(get("menu.category.security"), get("menu.category.securityInfo"), org.puregram.security.SecurityScreens.Main::new).icon(R.drawable.settings_policy, 0xFFF45255, 0xFFDF3955);
         rows.link(get("menu.category.more"), get("menu.category.moreInfo"), Screens.More::new).icon(R.drawable.settings_features, 0xFFB67BF1, 0xFF8D4FD9);
         rows.footer(get("menu.root.footer", "version", org.telegram.messenger.BuildVars.BUILD_VERSION_STRING));
     }

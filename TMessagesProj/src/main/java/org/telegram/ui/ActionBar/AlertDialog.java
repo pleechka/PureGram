@@ -1579,6 +1579,7 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        org.puregram.security.Secure.window(getWindow()); // PURE
         inflateContent(true);
         NotificationCenter.getGlobalInstance().addWeakObserver(this, NotificationCenter.emojiLoaded);
     }

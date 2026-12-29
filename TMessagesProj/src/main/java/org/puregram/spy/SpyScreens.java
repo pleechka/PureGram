@@ -282,7 +282,14 @@ public final class SpyScreens {
         @Override
         public void onResume() {
             super.onResume();
+            org.puregram.security.ChatLock.onResume(this, dialogId);
             load();
+        }
+
+        @Override
+        public void onPause() {
+            super.onPause();
+            org.puregram.security.ChatLock.onPause(this);
         }
 
         private void load() {
@@ -413,6 +420,18 @@ public final class SpyScreens {
         }
 
         @Override
+        public void onResume() {
+            super.onResume();
+            org.puregram.security.ChatLock.onResume(this, dialogId);
+        }
+
+        @Override
+        public void onPause() {
+            super.onPause();
+            org.puregram.security.ChatLock.onPause(this);
+        }
+
+        @Override
         public void build(Rows rows) {
             final int account = currentAccount;
             final ArrayList<Bookmarks.Item> list = Bookmarks.list(account, dialogId);
@@ -421,6 +440,9 @@ public final class SpyScreens {
                 return;
             }
             for (Bookmarks.Item item : list) {
+                if (dialogId == 0 && org.puregram.security.ChatLock.hides(account, item.dialogId)) {
+                    continue;
+                }
                 final String date = LocaleController.formatDateTime(item.messageDate, true);
                 rows.action(item.title, dialogId == 0 ? Peers.name(account, item.dialogId) + ", " + date : date, () -> SpyUi.openChat(this, item.dialogId, item.mid)).longAction(() ->
                     confirm(item.title, get("bookmarks.messageMenu.remove") + "?", get("bookmarks.all.remove"), true, () -> {

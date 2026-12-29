@@ -5,6 +5,8 @@ import org.puregram.ghost.GhostPeek;
 import org.puregram.ghost.GhostSettings;
 import org.puregram.messages.ChatHooks;
 import org.puregram.messages.MessagesSettings;
+import org.puregram.security.Security;
+import org.puregram.security.SecuritySettings;
 import org.puregram.spy.FeedScreen;
 import org.puregram.spy.SpyClean;
 import org.puregram.spy.SpySettings;
@@ -61,6 +63,7 @@ public final class PureGram {
         GhostSettings.enabled.get();
         SpySettings.enabled.get();
         MessagesSettings.removeAds.get();
+        SecuritySettings.chatLock.get();
         PureStrings.language.get();
     }
 
@@ -70,8 +73,10 @@ public final class PureGram {
         if (!started) {
             started = true;
             ChatHooks.start();
+            Security.start();
         }
         GhostPeek.recover(account);
         SpyClean.start(account);
+        Security.onAccountStarted(account);
     }
 }

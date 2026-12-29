@@ -8893,6 +8893,7 @@ public class ChatActivity extends BaseFragment implements
 
         flagSecure = new FlagSecureReason(getParentActivity().getWindow(), () ->
             currentEncryptedChat != null ||
+            org.puregram.security.Secure.chat() || // PURE
             isPeerNoForwards()
         );
 
@@ -17463,7 +17464,7 @@ public class ChatActivity extends BaseFragment implements
         }
         updateFloatingTopicView();
         invalidateChatListViewTopPadding();
-        if (!firstLoading && !paused && !inPreviewMode && (chatMode == 0 || chatMode == MODE_SUGGESTIONS) && !getMessagesController().ignoreSetOnline) {
+        if (!firstLoading && !paused && !inPreviewMode && !org.puregram.security.ChatLock.covers(this) && (chatMode == 0 || chatMode == MODE_SUGGESTIONS) && !getMessagesController().ignoreSetOnline) {
             int scheduledRead = 0;
             if (pureHiddenId != 0 && threadId == 0 && forwardEndReached[0] && chatLayoutManager.findFirstVisibleItemPosition() <= 0) { // PURE
                 maxPositiveUnreadId = Math.max(maxPositiveUnreadId, pureHiddenId);
@@ -31366,6 +31367,7 @@ public class ChatActivity extends BaseFragment implements
     @Override
     public void onResume() {
         super.onResume();
+        org.puregram.security.ChatLock.onResume(this, dialog_id); // PURE
         checkShowBlur(false);
         if (!pureChatOpened && !inPreviewMode) { // PURE
             pureChatOpened = true;
@@ -31601,6 +31603,7 @@ public class ChatActivity extends BaseFragment implements
         if (channelMembershipMenu != null) channelMembershipMenu.dismissImmediately();
         org.telegram.messenger.FeedReports.pendingLink.left(); // a link cancelled here sends nothing later
         super.onPause();
+        org.puregram.security.ChatLock.onPause(this); // PURE
         if (pureChatOpened) { // PURE
             pureChatOpened = false;
             org.puregram.ghost.Ghost.chatClosed(currentAccount, dialog_id);

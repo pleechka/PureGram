@@ -78,6 +78,11 @@ class FeedRemoteViewsFactory implements RemoteViewsService.RemoteViewsFactory, N
         String name;
 
         RemoteViews rv = new RemoteViews(mContext.getPackageName(), R.layout.feed_widget_item);
+        if (org.puregram.security.ChatLock.hides(messageObject)) { // PURE
+            rv.setTextViewText(R.id.feed_widget_item_text, org.puregram.security.ChatLock.preview(messageObject.currentAccount, messageObject.getDialogId()));
+            rv.setViewVisibility(R.id.feed_widget_item_text, View.VISIBLE);
+            return rv;
+        }
         if (messageObject.type == MessageObject.TYPE_TEXT) {
             rv.setTextViewText(R.id.feed_widget_item_text, messageObject.messageText);
             rv.setViewVisibility(R.id.feed_widget_item_text, View.VISIBLE);

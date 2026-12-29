@@ -85,6 +85,22 @@ public class SizeNotifierFrameLayout extends FrameLayout implements Theme.Colora
         void onSizeChanged(int keyboardHeight, boolean isWidthGreater);
     }
 
+    private View pureCover; // PURE
+
+    public void setPureCover(View cover) { // PURE
+        pureCover = cover;
+        invalidate();
+    }
+
+    @Override
+    public void draw(Canvas canvas) { // PURE
+        if (pureCover != null && pureCover.getParent() == this) {
+            drawChild(canvas, pureCover, getDrawingTime());
+            return;
+        }
+        super.draw(canvas);
+    }
+
     public SizeNotifierFrameLayout(Context context) {
         this(context, null);
     }

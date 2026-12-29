@@ -3877,6 +3877,7 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
     @Override
     public void onResume() {
         super.onResume();
+        org.puregram.security.ChatLock.onResume(this, -chatId); // PURE
         getMessagesController().getTopicsController().onTopicFragmentResume(chatId);
         animatedUpdateEnabled = false;
         AndroidUtilities.updateVisibleRows(recyclerListView);
@@ -3895,6 +3896,7 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
     @Override
     public void onPause() {
         super.onPause();
+        org.puregram.security.ChatLock.onPause(this); // PURE
         getMessagesController().getTopicsController().onTopicFragmentPause(chatId);
         Bulletin.removeDelegate(this);
     }

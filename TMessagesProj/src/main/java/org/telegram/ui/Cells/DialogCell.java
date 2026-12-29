@@ -1616,7 +1616,15 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                 draftVoice = false;
             }
 
-            if (isForumCell()) {
+            final CharSequence pureLocked = isDialogCell && !isTopic && currentDialogFolderId == 0 ? org.puregram.security.ChatLock.preview(currentAccount, currentDialogId) : null; // PURE
+            if (pureLocked != null) { // PURE
+                draftMessage = null;
+                draftVoice = false;
+                thumbsCount = 0;
+                hasVideoThumb = false;
+                messageString = pureLocked;
+                currentMessagePaint = Theme.dialogs_messagePaint[paintIndex];
+            } else if (isForumCell()) {
                 draftMessage = null;
                 draftVoice = false;
                 needEmoji = true;

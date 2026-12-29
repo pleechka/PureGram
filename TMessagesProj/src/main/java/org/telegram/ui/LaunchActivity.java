@@ -452,6 +452,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
 
         flagSecureReason = new FlagSecureReason(getWindow(), () -> SharedConfig.passcodeHash.length() > 0 && !SharedConfig.allowScreenCapture);
         flagSecureReason.attach();
+        org.puregram.security.Secure.attach(this); // PURE
 
         super.onCreate(savedInstanceState);
         if (Build.VERSION.SDK_INT >= 24) {
@@ -1221,7 +1222,11 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
 
     private boolean switchingAccount;
     public void switchToAccount(int account, boolean removeAll) {
+        final int previous = UserConfig.selectedAccount; // PURE
         switchToAccount(account, removeAll, obj -> new MainTabsActivity());
+        if (previous != UserConfig.selectedAccount) { // PURE
+            org.puregram.security.AccountGuard.onSwitched(this, previous, account);
+        }
     }
 
     public void switchToAccount(int account, boolean removeAll, GenericProvider<Void, MainTabsActivity> dialogsActivityProvider) {

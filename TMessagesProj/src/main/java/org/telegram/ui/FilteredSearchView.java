@@ -740,6 +740,9 @@ public class FilteredSearchView extends FrameLayout implements Theme.Colorable, 
                     int n = messageObjects.size();
                     for (int i = 0; i < n; i++) {
                         MessageObject messageObject = messageObjects.get(i);
+                        if (org.puregram.security.ChatLock.hides(messageObject)) { // PURE
+                            continue;
+                        }
                         ArrayList<MessageObject> messageObjectsByDate = sectionArrays.get(messageObject.monthKey);
                         if (messageObjectsByDate == null) {
                             messageObjectsByDate = new ArrayList<>();

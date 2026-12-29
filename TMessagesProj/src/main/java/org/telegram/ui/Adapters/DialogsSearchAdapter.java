@@ -471,7 +471,9 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                             if (maxId != 0 && message.id <= maxId) {
                                 continue;
                             }
-                            searchForumResultMessages.add(messageObjects.get(a));
+                            if (!org.puregram.security.ChatLock.hides(currentAccount, did)) { // PURE
+                                searchForumResultMessages.add(messageObjects.get(a));
+                            }
                         }
                         searchWas = true;
                         localMessagesSearchEndReached = res.messages.size() != 20;
@@ -643,7 +645,9 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                                     continue;
                                 }
                             }
-                            searchResultMessages.add(msg);
+                            if (!org.puregram.security.ChatLock.hides(msg)) { // PURE
+                                searchResultMessages.add(msg);
+                            }
                             long dialog_id = MessageObject.getDialogId(message);
                             ConcurrentHashMap<Long, Integer> read_max = message.out ? MessagesController.getInstance(currentAccount).dialogs_read_outbox_max : MessagesController.getInstance(currentAccount).dialogs_read_inbox_max;
                             Integer value = read_max.get(dialog_id);

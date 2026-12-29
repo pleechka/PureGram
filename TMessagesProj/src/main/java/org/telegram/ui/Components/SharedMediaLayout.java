@@ -4158,6 +4158,10 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
 
     @Override
     protected void dispatchDraw(Canvas canvas) {
+        if (pureCover != null) { // PURE
+            drawChild(canvas, pureCover, getDrawingTime());
+            return;
+        }
         if (scrollSlidingTextTabStrip != null) {
             canvas.save();
             canvas.translate(scrollSlidingTextTabStrip.getX(), scrollSlidingTextTabStrip.getY());
@@ -5598,6 +5602,28 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
                 measureChildWithMargins(child, widthMeasureSpec, 0, heightMeasureSpec, 0);
             }
         }
+    }
+
+    private View pureCover; // PURE
+
+    private void pureCheckLock() { // PURE
+        if (pureCover != null) {
+            return;
+        }
+        pureCover = org.puregram.security.ChatLock.mediaCover(profileActivity, dialog_id, () -> {
+            removeView(pureCover);
+            pureCover = null;
+            invalidate();
+        });
+        if (pureCover != null) {
+            addView(pureCover, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
+        }
+    }
+
+    @Override
+    protected void onAttachedToWindow() { // PURE
+        super.onAttachedToWindow();
+        pureCheckLock();
     }
 
     public boolean checkTabsAnimationInProgress() {

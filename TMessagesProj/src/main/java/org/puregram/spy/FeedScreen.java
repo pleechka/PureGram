@@ -299,6 +299,9 @@ public class FeedScreen extends BaseFragment implements Setting.Observer {
         if (kind != null && !kind.get(account)) {
             return false;
         }
+        if (org.puregram.security.ChatLock.hides(account, dialogId)) {
+            return false;
+        }
         final MessagesController controller = MessagesController.getInstance(account);
         if (!SpySettings.feedMuted.get(account) && controller.isDialogMuted(peer, 0)) {
             return false;

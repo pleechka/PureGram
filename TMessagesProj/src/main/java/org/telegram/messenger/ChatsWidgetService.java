@@ -188,6 +188,9 @@ class ChatsRemoteViewsFactory implements RemoteViewsService.RemoteViewsFactory {
 
         MessageObject message = messageObjects.get(id);
         TLRPC.Dialog dialog = dialogs.get(id);
+        if (org.puregram.security.ChatLock.hides(accountInstance.getCurrentAccount(), id)) { // PURE
+            message = null;
+        }
         if (message != null) {
             TLRPC.User fromUser = null;
             TLRPC.Chat fromChat = null;

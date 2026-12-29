@@ -11,6 +11,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.puregram.core.PureStrings;
 import org.puregram.core.Setting;
+import org.puregram.security.SettingsGate;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.R;
@@ -66,9 +67,9 @@ public class DataScreen extends PureScreen {
         rows.footer(get("menu.settings.languageFooter"));
 
         rows.header(get("menu.settings.dataHeader"));
-        rows.action(get("menu.settings.exportSettings"), get("menu.settings.exportInfo"), this::exportFile).icon(R.drawable.msg_shareout);
-        rows.action(get("menu.settings.importSettings"), get("menu.settings.importInfo"), this::importFile).icon(R.drawable.msg_download);
-        rows.action(get("menu.settings.reset"), null, this::reset).red().icon(R.drawable.msg_reset);
+        rows.action(get("menu.settings.exportSettings"), get("menu.settings.exportInfo"), () -> SettingsGate.run(this, this::exportFile)).icon(R.drawable.msg_shareout);
+        rows.action(get("menu.settings.importSettings"), get("menu.settings.importInfo"), () -> SettingsGate.run(this, this::importFile)).icon(R.drawable.msg_download);
+        rows.action(get("menu.settings.reset"), null, () -> SettingsGate.run(this, this::reset)).red().icon(R.drawable.msg_reset);
         rows.footer(get("menu.settings.dataFooter"));
     }
 

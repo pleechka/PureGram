@@ -337,6 +337,9 @@ public class PasscodeActivity extends BaseFragment implements NotificationCenter
                         if (getParentActivity() == null) {
                             return;
                         }
+                        if (org.puregram.security.SecurityScreens.chooseAutolock(this, () -> listAdapter.notifyItemChanged(position))) { // PURE
+                            return;
+                        }
                         AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
                         builder.setTitle(LocaleController.getString(R.string.AutoLock));
                         final NumberPicker numberPicker = new NumberPicker(getParentActivity());
