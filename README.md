@@ -4,8 +4,8 @@ A fork of the official [Telegram for Android](https://github.com/DrKLO/Telegram)
 client and is not affiliated with Telegram. The iPhone version is on the branch
 [main](https://github.com/pleechka/PureGram).
 
-**State: preparation.** The app has its own name, application id, icon and keys. PureGram's functions are not in it yet;
-the order in which they come is in [PLAN.ru.md](PLAN.ru.md) (Russian).
+**State: test builds.** Most functions of the iPhone version are written; what is in and what is not is listed in
+[PLAN.ru.md](PLAN.ru.md) (Russian).
 
 ## Build on GitHub
 
