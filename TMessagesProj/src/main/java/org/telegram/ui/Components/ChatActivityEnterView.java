@@ -4349,7 +4349,7 @@ public class ChatActivityEnterView extends FrameLayout implements
 
             @Override
             public void setVisibility(int visibility) {
-                super.setVisibility(visibility);
+                super.setVisibility(org.puregram.messages.MessagesSettings.hideRecordButton.get() ? GONE : visibility); // PURE
             }
 
             @Override
@@ -7704,6 +7704,12 @@ public class ChatActivityEnterView extends FrameLayout implements
             ;*/
         }
 
+        org.puregram.messages.Translation.addMenu(options, this, currentAccount, dialog_id, messageEditText, () -> { // PURE
+            if (messageSendPreview != null) {
+                messageSendPreview.dismiss(false);
+                messageSendPreview = null;
+            }
+        });
         if (sendWithoutSoundButtonValue) {
             options.add(R.drawable.input_notify_off, getString(R.string.SendWithoutSound), () -> {
                 sentFromPreview = System.currentTimeMillis();
@@ -8791,7 +8797,7 @@ public class ChatActivityEnterView extends FrameLayout implements
 
     private boolean shownAiButton;
     private void showAiButton(boolean show_) {
-        final boolean show = (show_ || richDraftActive) && parentFragment != null && !parentFragment.isSecretChat() && (dictation == null || !dictation.isActive()); // [DICTATION] the styles island replaces it
+        final boolean show = !org.puregram.messages.MessagesSettings.hideAi.get() && (show_ || richDraftActive) && parentFragment != null && !parentFragment.isSecretChat() && (dictation == null || !dictation.isActive()); // [DICTATION] the styles island replaces it
 
         if (shownAiButton == show) return;
         if (show) {
@@ -11768,6 +11774,9 @@ public class ChatActivityEnterView extends FrameLayout implements
 
     protected boolean sendMessageInternal(boolean notify, int scheduleDate, int scheduleRepeatPeriod, long payStars, boolean allowConfirm) {
         final boolean allowConfirmFinal = allowConfirm && !animatorEphemeralMessageVisibility.getValue();
+        if (allowConfirm && videoToSendMessageObject == null && audioToSend == null && !richDraftActive && org.puregram.messages.Translation.beforeSending(this, currentAccount, dialog_id, messageEditText, () -> sendMessageInternal(notify, scheduleDate, scheduleRepeatPeriod, payStars, allowConfirm))) { // PURE
+            return true;
+        }
 
         final Runnable send = () -> {
             if (slowModeTimer == Integer.MAX_VALUE && !isInScheduleMode()) {
@@ -15924,7 +15933,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         if (defPeer == null && delegate.getSendAsPeers() != null && !delegate.getSendAsPeers().peers.isEmpty()) {
             defPeer = delegate.getSendAsPeers().peers.get(0).peer;
         }
-        final boolean isVisible = !forceHide && defPeer != null
+        final boolean isVisible = !forceHide && defPeer != null && !org.puregram.messages.MessagesSettings.hideSendAs.get() // PURE
             && (delegate.getSendAsPeers() == null || delegate.getSendAsPeers().peers.size() > 1)
             && !isEditingMessage() && !isRecordingAudioVideo()
             && (runningAnimationAudio == null || !runningAnimationAudio.isRunning() || vtSendAsBack) // the trash animation plays where the avatar is
@@ -16291,6 +16300,7 @@ public class ChatActivityEnterView extends FrameLayout implements
             params.sendMessageChatArguments = parentFragment != null ? parentFragment.getMessageChatSendParams() : null;
             params.effect_id = effectId;
             sendButton.setEffect(effectId = 0);
+            params.pureDone = true; // PURE
             SendMessagesHelper.getInstance(currentAccount).sendMessage(params);
         } else if (buttonTypeUrl != null) {
             if (Browser.urlMustNotHaveConfirmation(buttonTypeUrl.url)) {

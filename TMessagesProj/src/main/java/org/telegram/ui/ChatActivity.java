@@ -1970,6 +1970,7 @@ public class ChatActivity extends BaseFragment implements
             if (isQuickRepliesOrWelcomeMessagesMode()) return false;
             // A double tap over a widget is the widget's (dblclick, docs/sdk-v1.md §5.5): the reaction is outside it.
             if (view instanceof ChatMessageCell && ((ChatMessageCell) view).isWidgetPress()) return false;
+            if (pureDoubleTapEdit(view) != null) return true; // PURE
             String reactionStringSetting = getMediaDataController().getDoubleTapReaction();
             TLRPC.TL_availableReaction reaction = getMediaDataController().getReactionsMap().get(reactionStringSetting);
             if (reaction == null && (reactionStringSetting == null || !reactionStringSetting.startsWith("animated_"))) {
@@ -1996,6 +1997,11 @@ public class ChatActivity extends BaseFragment implements
         @Override
         public void onDoubleTap(View view, int position, float x, float y) {
             if (getParentActivity() == null || isSecretChat() || isInScheduleMode() || isInPreviewMode() || isQuickRepliesOrWelcomeMessagesMode()) {
+                return;
+            }
+            final MessageObject pureEdit = pureDoubleTapEdit(view); // PURE
+            if (pureEdit != null) { // PURE
+                startEditingMessageObject(pureEdit);
                 return;
             }
             MessageObject messageObject;
@@ -5266,7 +5272,7 @@ public class ChatActivity extends BaseFragment implements
                             fragment.setDelegate(ChatActivity.this);
                             presentFragment(fragment);
                         } else {
-                            showFieldPanelForReply(getSlidingMessageObject());
+                            pureReply(getSlidingMessageObject()); // PURE
                         }
                     }
                     endTrackingX = slidingViewGetOffsetX();
@@ -6856,7 +6862,7 @@ public class ChatActivity extends BaseFragment implements
                 if (!foundTopView) {
                     scrolled = super.scrollVerticallyBy(dy, recycler, state);
                 }
-                final boolean allowPullingDownScroll = !isInPollAddOptionMode() && !hasSelectedMessages();
+                final boolean allowPullingDownScroll = !isInPollAddOptionMode() && !hasSelectedMessages() && !org.puregram.messages.MessagesSettings.noNext.get(); // PURE
                 if (allowPullingDownScroll && dy > 0 && scrolled == 0 && (ChatObject.isChannel(currentChat) && !currentChat.megagroup || isTopic && !UserObject.isBotForum(currentUser)) && chatMode != MODE_SAVED && chatMode != MODE_WELCOME_MESSAGES && chatMode != MODE_SCHEDULED && chatListView.getScrollState() == RecyclerView.SCROLL_STATE_DRAGGING && !chatListView.isFastScrollAnimationRunning() && !chatListView.isMultiselect() && !isReport()) {
                     if (pullingDownOffset == 0 && pullingDownDrawable != null) {
                         if (nextChannels != null && !nextChannels.isEmpty()) {
@@ -8283,7 +8289,7 @@ public class ChatActivity extends BaseFragment implements
             }
             hideActionMode();
             if (messageObject != null && (messageObject.messageOwner.id > 0 || messageObject.messageOwner.id < 0 && currentEncryptedChat != null)) {
-                showFieldPanelForReply(messageObject);
+                pureReply(messageObject); // PURE
             }
             updatePinnedMessageView(true);
             updateVisibleRows();
@@ -10097,7 +10103,7 @@ public class ChatActivity extends BaseFragment implements
         translateButton = new TranslateButton(getContext(), this, themeDelegate) {
             @Override
             protected void onButtonClick() {
-                if (getUserConfig().isPremium() || currentChat != null && currentChat.autotranslation) {
+                if (org.puregram.messages.Translation.available() || getUserConfig().isPremium() || currentChat != null && currentChat.autotranslation) { // PURE
                     getMessagesController().getTranslateController().toggleTranslatingDialog(getDialogId());
                 } else {
                     MessagesController.getNotificationsSettings(currentAccount).edit().putInt("dialog_show_translate_count" + getDialogId(), 14).commit();
@@ -12943,6 +12949,7 @@ public class ChatActivity extends BaseFragment implements
     }
 
     private void openForward(boolean fromActionBar) {
+        org.puregram.messages.ForwardOptions.cancelOnce(); // PURE
         if (isPeerNoForwards() || hasSelectedNoforwardsMessage()) {
             // We should update text if user changed locale without re-opening chat activity
             String str;
@@ -14764,6 +14771,10 @@ public class ChatActivity extends BaseFragment implements
 
     @Override
     public void didSelectFiles(ArrayList<String> files, String caption, ArrayList<TLRPC.MessageEntity> captionEntities, ArrayList<MessageObject> fmessages, boolean notify, int scheduleDate, int scheduleRepeatPeriod, long effectId, boolean invertMedia, long payStars) {
+        final String pureCaption = caption; // PURE
+        if (org.puregram.messages.RenameFiles.ask(this, files, () -> didSelectFiles(files, pureCaption, captionEntities, fmessages, notify, scheduleDate, scheduleRepeatPeriod, effectId, invertMedia, payStars))) { // PURE
+            return;
+        }
         fillEditingMediaWithCaption(caption, null);
         if (checkSlowModeAlert()) {
             if (!fmessages.isEmpty() && !TextUtils.isEmpty(caption)) {
@@ -17454,6 +17465,11 @@ public class ChatActivity extends BaseFragment implements
         invalidateChatListViewTopPadding();
         if (!firstLoading && !paused && !inPreviewMode && (chatMode == 0 || chatMode == MODE_SUGGESTIONS) && !getMessagesController().ignoreSetOnline) {
             int scheduledRead = 0;
+            if (pureHiddenId != 0 && threadId == 0 && forwardEndReached[0] && chatLayoutManager.findFirstVisibleItemPosition() <= 0) { // PURE
+                maxPositiveUnreadId = Math.max(maxPositiveUnreadId, pureHiddenId);
+                maxUnreadDate = Math.max(maxUnreadDate, pureHiddenDate);
+                pureHiddenId = 0;
+            }
             if ((maxPositiveUnreadId != Integer.MIN_VALUE || maxNegativeUnreadId != Integer.MAX_VALUE)) {
                 int counterDecrement = 0;
                 for (int a = 0; a < messages.size(); a++) {
@@ -22436,7 +22452,7 @@ public class ChatActivity extends BaseFragment implements
             }
 
             TLRPC.MessageAction action = obj.messageOwner.action;
-            if (obj.type < 0 || loadIndex == 1 && action instanceof TLRPC.TL_messageActionChatMigrateTo) {
+            if (obj.type < 0 || pureHides(obj) || loadIndex == 1 && action instanceof TLRPC.TL_messageActionChatMigrateTo) {
                 continue;
             }
 
@@ -27008,7 +27024,7 @@ public class ChatActivity extends BaseFragment implements
                     scrollToLastMessage(true, false);
                     return;
                 }
-                if (obj.type < 0 || messagesDict[0].indexOfKey(messageId) >= 0) {
+                if (obj.type < 0 || pureHides(obj) || messagesDict[0].indexOfKey(messageId) >= 0) {
                     continue;
                 }
                 if (currentChat != null && currentChat.creator && (!ChatObject.isChannel(currentChat) || currentChat.megagroup) && (action instanceof TLRPC.TL_messageActionChatCreate || action instanceof TLRPC.TL_messageActionChatEditPhoto && messages.size() < 2)) {
@@ -27144,7 +27160,7 @@ public class ChatActivity extends BaseFragment implements
                 if (avatarContainer != null && currentEncryptedChat != null && action instanceof TLRPC.TL_messageEncryptedAction && action.encryptedAction instanceof TLRPC.TL_decryptedMessageActionSetMessageTTL) {
                     avatarContainer.setTime(action.encryptedAction.ttl_seconds, true);
                 }
-                if (obj.type < 0 || messagesDict[0].indexOfKey(messageId) >= 0) {
+                if (obj.type < 0 || pureHides(obj) || messagesDict[0].indexOfKey(messageId) >= 0) {
                     continue;
                 }
                 if (currentChat != null && currentChat.creator && (!ChatObject.isChannel(currentChat) || currentChat.megagroup) && (action instanceof TLRPC.TL_messageActionChatCreate || action instanceof TLRPC.TL_messageActionChatEditPhoto && messages.size() < 2)) {
@@ -29524,7 +29540,7 @@ public class ChatActivity extends BaseFragment implements
                     muteItemGap.setVisibility(View.VISIBLE);
                 }
             }
-            if (isInsideContainer || forceNoBottom) {
+            if (isInsideContainer || forceNoBottom || org.puregram.messages.ChatHooks.hidesChannelButton(currentChat, chatMode == MODE_DEFAULT && !isReport() && !isThreadChat())) { // PURE
                 bottomChannelButtonsLayout.setVisibility(View.GONE);
                 chatActivityEnterView.setVisibility(View.GONE);
             } else if (isReport()) {
@@ -34246,7 +34262,7 @@ public class ChatActivity extends BaseFragment implements
             businessLinksEmptyView = new BusinessLinksEmptyView(getContext(), this, businessLink, getResourceProvider());
             businessLinksEmptyView.setBackground(Theme.createServiceDrawable(AndroidUtilities.dp(24), businessLinksEmptyView, contentView, getThemedPaint(Theme.key_paint_chatActionBackground)));
             emptyViewContainer.addView(businessLinksEmptyView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER));
-        } else if (preloadedGreetingsSticker != null && currentUser != null && !userBlocked || userInfo != null && getDialogId() != getUserConfig().getClientUserId() && (userInfo.contact_require_premium && !getUserConfig().isPremium() || userInfo.send_paid_messages_stars > StarsController.getInstance(currentAccount).getBalance().amount)) {
+        } else if (preloadedGreetingsSticker != null && !org.puregram.messages.MessagesSettings.hideGreeting.get() && currentUser != null && !userBlocked || userInfo != null && getDialogId() != getUserConfig().getClientUserId() && (userInfo.contact_require_premium && !getUserConfig().isPremium() || userInfo.send_paid_messages_stars > StarsController.getInstance(currentAccount).getBalance().amount)) {
             greetingsViewContainer = new ChatGreetingsView(getContext(), currentUser, currentAccount, preloadedGreetingsSticker, themeDelegate) {
                 @Override
                 protected void onLayout(boolean changed, int l, int t, int r, int b) {
@@ -34293,6 +34309,9 @@ public class ChatActivity extends BaseFragment implements
                 } else if (currentUser != null && currentUser.id != 777000 && currentUser.id != 429000 && currentUser.id != 4244000 && MessagesController.isSupportUser(currentUser)) {
                     emptyMessage = LocaleController.getString(R.string.GotAQuestion);
                 } else if (chatMode != MODE_SUGGESTIONS && (currentUser == null || currentUser.self || currentUser.deleted || userBlocked)) {
+                    emptyMessage = LocaleController.getString(R.string.NoMessages);
+                }
+                if (emptyMessage == null && org.puregram.messages.MessagesSettings.hideGreeting.get()) { // PURE
                     emptyMessage = LocaleController.getString(R.string.NoMessages);
                 }
                 if (emptyMessage == null) {
@@ -35007,7 +35026,12 @@ public class ChatActivity extends BaseFragment implements
         if (selectedObject == null || getParentActivity() == null) {
             return;
         }
-        if (org.puregram.spy.MessageMenu.perform(this, option, selectedObject, selectedObjectGroup)) { // PURE
+        if (option == org.puregram.messages.MenuOptions.FORWARD_WITHOUT_AUTHOR) { // PURE
+            org.puregram.messages.ForwardOptions.hideNamesOnce();
+            processSelectedOption(OPTION_FORWARD);
+            return;
+        }
+        if (org.puregram.spy.MessageMenu.perform(this, option, selectedObject, selectedObjectGroup) || org.puregram.messages.MenuOptions.perform(this, option, selectedObject, selectedObjectGroup)) { // PURE
             selectedObject = null;
             selectedObjectGroup = null;
             selectedObjectToEditCaption = null;
@@ -35338,7 +35362,7 @@ public class ChatActivity extends BaseFragment implements
                     fragment.setDelegate(this);
                     presentFragment(fragment);
                 } else {
-                    showFieldPanelForReply(selectedObject);
+                    pureReply(selectedObject); // PURE
                 }
                 break;
             }
@@ -36176,6 +36200,8 @@ public class ChatActivity extends BaseFragment implements
 
                 messagePreviewParams = null;
                 hideFieldPanel(false);
+                final boolean pureHideCaptions = org.puregram.messages.ForwardOptions.captions(); // PURE
+                final boolean pureHideNames = org.puregram.messages.ForwardOptions.takeNames(); // PURE
                 for (int a = 0; a < dids.size(); a++) {
                     final long did = dids.get(a).dialogId;
                     final Long price = prices == null ? (Long) 0L : prices.get(did);
@@ -36187,7 +36213,7 @@ public class ChatActivity extends BaseFragment implements
                         params.suggestionParams = messageSuggestionParams;
                         getSendMessagesHelper().sendMessage(params);
                     }
-                    getSendMessagesHelper().sendMessage(fmessages, did, false, false, notify, scheduleDate, scheduleRepeatPeriod, null, -1, price == null ? 0 : price, getSendMonoForumPeerId(), getSendMessageSuggestionParams());
+                    getSendMessagesHelper().sendMessage(fmessages, did, pureHideNames, pureHideCaptions, notify, scheduleDate, scheduleRepeatPeriod, null, -1, price == null ? 0 : price, getSendMonoForumPeerId(), getSendMessageSuggestionParams());
                 }
                 fragment.finishFragment();
                 createUndoView();
@@ -41054,6 +41080,10 @@ public class ChatActivity extends BaseFragment implements
             if (getParentActivity() == null) {
                 return;
             }
+            if (cell.pureTranslates() != null) { // PURE
+                org.puregram.messages.Translation.open(ChatActivity.this, cell.pureTranslates());
+                return;
+            }
             if (topicsTabs != null && threadMessageId == 0 && (cell.isForum || cell.isMonoForum)) {
                 topicsTabs.selectTopic(cell.getMessageObject().getTopicId(), true);
                 return;
@@ -45823,11 +45853,11 @@ public class ChatActivity extends BaseFragment implements
     }
 
     public boolean supportsThanosEffect() {
-        return ThanosEffect.supports() && LiteMode.isEnabled(LiteMode.FLAG_CHAT_THANOS);
+        return ThanosEffect.supports() && LiteMode.isEnabled(LiteMode.FLAG_CHAT_THANOS) && !org.puregram.messages.ChatHooks.noDeleteEffect(); // PURE
     }
 
     public ThanosEffect getChatThanosEffect() {
-        if (!LiteMode.isEnabled(LiteMode.FLAG_CHAT_THANOS) || !ThanosEffect.supports()) {
+        if (!LiteMode.isEnabled(LiteMode.FLAG_CHAT_THANOS) || !ThanosEffect.supports() || org.puregram.messages.ChatHooks.noDeleteEffect()) { // PURE
             return null;
         }
         if (chatListThanosEffect == null || chatListThanosEffect.destroyed) {
@@ -47906,6 +47936,45 @@ public class ChatActivity extends BaseFragment implements
             icons.add(R.drawable.outline_revert_24);
         }
         org.puregram.spy.MessageMenu.fill(this, selectedObject, selectedObjectGroup, icons, items, options); // PURE
+        org.puregram.messages.MenuOptions.fill(this, selectedObject, icons, items, options); // PURE
+    }
+
+    private int pureHiddenId; // PURE
+    private int pureHiddenDate; // PURE
+
+    private boolean pureHides(MessageObject message) { // PURE
+        if (!pureKeepsMessages() || !org.puregram.messages.Filters.hides(message)) {
+            return false;
+        }
+        if (message.getId() > 0 && message.getDialogId() == dialog_id && message.isUnread()) {
+            if (pureHiddenId == 0) {
+                AndroidUtilities.runOnUIThread(() -> {
+                    if (chatListView != null && !isFinishing()) {
+                        updateMessagesVisiblePart(false);
+                    }
+                }, 500);
+            }
+            pureHiddenId = Math.max(pureHiddenId, message.getId());
+            pureHiddenDate = Math.max(pureHiddenDate, message.messageOwner.date);
+        }
+        return true;
+    }
+
+    private MessageObject pureDoubleTapEdit(View view) { // PURE
+        if (!(view instanceof ChatMessageCell) || actionBar == null || actionBar.isActionModeShowed() || isReport() || isInPreviewMode() || isInScheduleMode() || isQuickRepliesOrWelcomeMessagesMode()) {
+            return null;
+        }
+        final MessageObject message = ((ChatMessageCell) view).getPrimaryMessageObject();
+        return org.puregram.messages.ChatHooks.canEdit(message, currentChat) ? message : null;
+    }
+
+    private void pureReply(MessageObject message) { // PURE
+        final ReplyQuote quote = org.puregram.messages.ChatHooks.quote(this, message);
+        if (quote != null) {
+            showFieldPanelForReplyQuote(message, quote);
+        } else {
+            showFieldPanelForReply(message);
+        }
     }
 
     public boolean pureKeepsMessages() { // PURE

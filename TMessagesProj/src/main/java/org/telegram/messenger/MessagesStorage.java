@@ -18557,6 +18557,15 @@ public class MessagesStorage extends BaseController {
                     DialogObject.initDialog(dialog);
                     unknownDialogsIds.remove(dialog.id);
 
+                    if (org.puregram.messages.Pins.isLocal(currentAccount, dialog)) { // PURE
+                        cursor = database.queryFinalized("SELECT pinned FROM dialogs WHERE did = " + dialog.id);
+                        if (cursor.next() && cursor.intValue(0) > 0) {
+                            dialog.pinned = true;
+                            dialog.pinnedNum = cursor.intValue(0);
+                        }
+                        cursor.dispose();
+                        cursor = null;
+                    }
                     if (check == 1) {
                         cursor = database.queryFinalized("SELECT did FROM dialogs WHERE did = " + dialog.id);
                         exists = cursor.next();

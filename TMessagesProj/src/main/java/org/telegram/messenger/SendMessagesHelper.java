@@ -2997,9 +2997,11 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                 }
             }
             if (sendResult == 0) {
+                org.puregram.messages.Outgoing.verbatim = true; // PURE
                 for (int a = 0; a < messages.size(); a++) {
                     processForwardFromMyName(messages.get(a), peer, payStars, monoForumPeerId, suggestionParams);
                 }
+                org.puregram.messages.Outgoing.verbatim = false; // PURE
             }
         }
         return sendResult;
@@ -4446,6 +4448,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
     }
 
     public void sendMessage(SendMessageParams sendMessageParams) {
+        org.puregram.messages.Outgoing.apply(currentAccount, sendMessageParams); // PURE
         org.puregram.ghost.SendDelay.apply(currentAccount, sendMessageParams); // PURE
         final SendMessageChatArguments sendMessageChatArguments = sendMessageParams.sendMessageChatArguments != null ?
                 sendMessageParams.sendMessageChatArguments : SendMessageChatArguments.EMPTY;
@@ -8680,6 +8683,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
     }
 
     private void updateMediaPaths(MessageObject newMsgObj, TLRPC.Message sentMessage, int newMsgId, List<String> originalPaths, boolean post, int index, HashMap<String, String> params) {
+        org.puregram.messages.AnonymousStickers.onSent(currentAccount, params, sentMessage); // PURE
         TLRPC.Message newMsg = newMsgObj.messageOwner;
 
         final String originalPath = originalPaths.isEmpty() || Math.max(0, index) >= originalPaths.size() ? null : originalPaths.get(Math.max(0, index));
@@ -9496,7 +9500,8 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
 
         boolean isEncrypted = DialogObject.isEncryptedDialog(dialogId);
 
-        String name = f.getName();
+        final String pureName = org.puregram.messages.RenameFiles.take(path); // PURE
+        String name = pureName != null ? pureName : f.getName(); // PURE
         String ext = "";
         if (extension != null) {
             ext = extension;
@@ -9575,9 +9580,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
             if (originalPath.endsWith("attheme")) {
                 sendNew = true;
             } else if (attributeAudio != null) {
-                originalPath += "audio" + f.length();
+                originalPath += "audio" + f.length() + (pureName != null ? pureName : ""); // PURE
             } else {
-                originalPath += "" + f.length();
+                originalPath += "" + f.length() + (pureName != null ? pureName : ""); // PURE
             }
         }
 
@@ -9590,7 +9595,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                 document = (TLRPC.TL_document) sentData[0];
                 parentObject = (String) sentData[1];
             }
-            if (document == null && !path.equals(originalPath) && !isEncrypted) {
+            if (document == null && pureName == null && !path.equals(originalPath) && !isEncrypted) { // PURE
                 sentData = accountInstance.getMessagesStorage().getSentFile(path + f.length(), !isEncrypted ? MessagesStorage.SENT_FILE_TYPE_AUDIO : MessagesStorage.SENT_FILE_TYPE_AUDIO_ENCRYPTED);
                 if (sentData != null && sentData[0] instanceof TLRPC.TL_document) {
                     document = (TLRPC.TL_document) sentData[0];
@@ -10283,6 +10288,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         if (result == null) {
             return;
         }
+        final boolean pureDetached = org.puregram.messages.InlineBots.detach(result, params, dialogId); // PURE
         if (result.send_message instanceof TLRPC.TL_botInlineMessageMediaAuto) {
             new Thread(() -> {
                 boolean isEncrypted = DialogObject.isEncryptedDialog(dialogId);
@@ -10310,6 +10316,11 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                     if (result.document != null) {
                         if (result.document instanceof TLRPC.TL_document) {
                             document = (TLRPC.TL_document) result.document;
+                            final String purePath = org.puregram.messages.InlineBots.soundPath(accountInstance.getCurrentAccount(), pureDetached, result, document); // PURE
+                            if (purePath != null) { // PURE
+                                finalPath = purePath;
+                                document = org.puregram.messages.InlineBots.asNew(document, purePath);
+                            }
                         }
                     } else if (result.photo != null) {
                         if (result.photo instanceof TLRPC.TL_photo) {
@@ -12343,6 +12354,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
     }
 
     public static class SendMessageParams {
+        public boolean pureDone; // PURE
         public String message;
         public String caption;
         public TLRPC.MessageMedia location;

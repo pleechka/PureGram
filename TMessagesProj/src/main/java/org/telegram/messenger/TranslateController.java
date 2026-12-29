@@ -91,7 +91,7 @@ public class TranslateController extends BaseController {
     }
 
     public boolean isFeatureAvailable() {
-        return isChatTranslateEnabled() && UserConfig.getInstance(currentAccount).isPremium();
+        return isChatTranslateEnabled() && (org.puregram.messages.Translation.available() || UserConfig.getInstance(currentAccount).isPremium()); // PURE
     }
 
     public boolean isFeatureAvailable(long dialogId) {
@@ -100,6 +100,7 @@ public class TranslateController extends BaseController {
         }
         final TLRPC.Chat chat = getMessagesController().getChat(-dialogId);
         return (
+            org.puregram.messages.Translation.available() || // PURE
             UserConfig.getInstance(currentAccount).isPremium() ||
             chat != null && chat.autotranslation
         );
@@ -1199,7 +1200,7 @@ public class TranslateController extends BaseController {
                     }
                 }
 
-                final String method = getMessagesController().config.translationsAutoEnabled.get();
+                final String method = org.puregram.messages.Translation.method(getMessagesController().config.translationsAutoEnabled.get()); // PURE
                 if ("alternative".equals(method) || "system".equals(method)) {
                     final String toLanguage = pendingTranslation1.language;
                     for (int i = 0; i < pendingTranslation1.messageIds.size(); ++i) {
@@ -1239,7 +1240,7 @@ public class TranslateController extends BaseController {
                 }*/
 
                 final TLRPC.TL_messages_translateText req = new TLRPC.TL_messages_translateText();
-                if (isTranscription) {
+                if (isTranscription || org.puregram.messages.Translation.byTexts(currentAccount)) { // PURE
                     req.flags |= 2;
                     req.text.addAll(pendingTranslation1.messageTexts);
                 } else {

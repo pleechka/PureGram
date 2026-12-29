@@ -323,4 +323,61 @@ public abstract class Setting<T> {
             return Collections.unmodifiableSet(set);
         }
     }
+
+    public static final class Json extends Setting<String> {
+        public Json(String key, boolean perAccount) {
+            super(key, "", perAccount);
+        }
+
+        public org.json.JSONArray array(int account) {
+            try {
+                return new org.json.JSONArray(get(account));
+            } catch (org.json.JSONException e) {
+                return new org.json.JSONArray();
+            }
+        }
+
+        public org.json.JSONObject object(int account) {
+            try {
+                return new org.json.JSONObject(get(account));
+            } catch (org.json.JSONException e) {
+                return new org.json.JSONObject();
+            }
+        }
+
+        public void put(int account, org.json.JSONArray value) {
+            set(account, value.length() == 0 ? "" : value.toString());
+        }
+
+        public void put(int account, org.json.JSONObject value) {
+            set(account, value.length() == 0 ? "" : value.toString());
+        }
+
+        @Override
+        protected String read(SharedPreferences prefs, String fullKey) {
+            return prefs.getString(fullKey, def);
+        }
+
+        @Override
+        protected void write(SharedPreferences.Editor editor, String fullKey, String value) {
+            editor.putString(fullKey, value);
+        }
+
+        @Override
+        public Object toJson(String value) {
+            try {
+                return value.isEmpty() ? new org.json.JSONArray() : new org.json.JSONTokener(value).nextValue();
+            } catch (org.json.JSONException e) {
+                return new org.json.JSONArray();
+            }
+        }
+
+        @Override
+        public String fromJson(Object value) {
+            if (value instanceof org.json.JSONArray) {
+                return ((org.json.JSONArray) value).length() == 0 ? "" : value.toString();
+            }
+            return value instanceof org.json.JSONObject ? ((org.json.JSONObject) value).length() == 0 ? "" : value.toString() : null;
+        }
+    }
 }

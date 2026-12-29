@@ -2149,6 +2149,7 @@ public class MessagesController extends BaseController implements NotificationCe
                             }
                             getTranslateController().checkDialogMessage(key);
                         } else {
+                            org.puregram.messages.Pins.patch(currentAccount, currentDialog, newDialog); // PURE
                             currentDialog.pinned = newDialog.pinned;
                             currentDialog.pinnedNum = newDialog.pinnedNum;
                             ArrayList<MessageObject> oldMsgs = dialogMessage.get(key);
@@ -9066,6 +9067,9 @@ public class MessagesController extends BaseController implements NotificationCe
                         }
                     }
                 }
+                if (org.puregram.messages.Ads.hidesPromo(res)) { // PURE
+                    noDialog = true;
+                }
                 promoDialogId = did;
                 if (res.proxy) {
                     promoDialogType = PROMO_TYPE_PROXY;
@@ -11830,6 +11834,7 @@ public class MessagesController extends BaseController implements NotificationCe
                         if (!isCacheLoad) {
                             currentDialog.notify_settings = value.notify_settings;
                         }
+                        org.puregram.messages.Pins.patch(currentAccount, currentDialog, value); // PURE
                         currentDialog.pinned = value.pinned;
                         currentDialog.pinnedNum = value.pinnedNum;
                         ArrayList<MessageObject> oldMsgs = dialogMessage.get(key);
@@ -15459,6 +15464,7 @@ public class MessagesController extends BaseController implements NotificationCe
                 }
             }
             getMessagesStorage().setDialogsPinned(dids, pinned);
+            org.puregram.messages.Pins.cutOrder(currentAccount, folderId, req.order, dids); // PURE
 
             NativeByteBuffer data = null;
             try {
@@ -15518,7 +15524,7 @@ public class MessagesController extends BaseController implements NotificationCe
         }
         getNotificationCenter().postNotificationName(NotificationCenter.dialogsNeedReload);
         if (!DialogObject.isEncryptedDialog(dialogId)) {
-            if (taskId != -1) {
+            if (taskId != -1 && !org.puregram.messages.Pins.onlyHere(currentAccount, dialog, pin)) { // PURE
                 TLRPC.TL_messages_toggleDialogPin req = new TLRPC.TL_messages_toggleDialogPin();
                 req.pinned = pin;
                 if (peer == null) {
@@ -15699,6 +15705,7 @@ public class MessagesController extends BaseController implements NotificationCe
                     }
 
                     ArrayList<Long> pinnedDialogs = new ArrayList<>();
+                    org.puregram.messages.Pins.restore(currentAccount, folderId, newPinnedDialogs, pinnedDialogs); // PURE
                     if (!newPinnedDialogs.isEmpty()) {
                         putUsers(res.users, false);
                         putChats(res.chats, false);
@@ -20716,6 +20723,9 @@ public class MessagesController extends BaseController implements NotificationCe
                     final boolean isCommunity = d instanceof TLRPC.TL_dialogCommunity;
                     if (d instanceof TLRPC.TL_dialog || isCommunity) {
                         long dialogId = d.id;
+                        if (org.puregram.messages.JoinedContacts.hides(currentAccount, d)) { // PURE
+                            continue;
+                        }
                         if (isCommunity) {
                             TLRPC.Chat community = getChat(-dialogId);
                             if (community != null && !community.collapsed_in_dialogs) {
@@ -20756,6 +20766,9 @@ public class MessagesController extends BaseController implements NotificationCe
         for (int a = 0, N = allDialogs.size(); a < N; a++) {
             TLRPC.Dialog d = allDialogs.get(a);
             if (d instanceof TLRPC.TL_dialog) {
+                if (org.puregram.messages.JoinedContacts.hides(currentAccount, d)) { // PURE
+                    continue;
+                }
                 ArrayList<MessageObject> messageObjects = dialogMessage.get(d.id);
                 if (messageObjects != null) {
                     int maxDate = Integer.MIN_VALUE;

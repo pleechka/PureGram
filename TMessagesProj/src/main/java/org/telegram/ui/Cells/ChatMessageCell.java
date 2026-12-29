@@ -1619,6 +1619,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     private Path sideButtonPath1, sideButtonPath2;
     private float[] sideButtonPathCorners1, sideButtonPathCorners2;
     private static final int SIDE_BUTTON_SPONSORED_CLOSE = 4;
+    private static final int SIDE_BUTTON_PURE_TRANSLATE = 40; // PURE
     private static final int SIDE_BUTTON_SPONSORED_MORE = 5;
     float sideStartX, sideStartY;
     private float summarizeButtonX, summarizeButtonY;
@@ -6263,7 +6264,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     public MultiLayoutTypingAnimator botDraftTypingAnimator;
 
     private void setMessageContent(MessageObject messageObject, MessageObject.GroupedMessages groupedMessages, boolean bottomNear, boolean topNear, boolean firstInChat, boolean lastInChatList) {
-        setPureAlpha(pureSolid ? 1f : org.puregram.spy.Marks.alpha(messageObject)); // PURE
+        setPureAlpha(pureSolid ? 1f : org.puregram.spy.Marks.alpha(messageObject) * org.puregram.messages.ChatHooks.alpha(messageObject)); // PURE
         if (messageObject.checkLayout() || currentPosition != null && lastHeight != AndroidUtilities.displaySize.y) {
             currentMessageObject = null;
         }
@@ -6492,6 +6493,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                     drawSideButton = 0;
                 }
                 drawSummarizeButton = false;
+            }
+            if ((drawSideButton == 1 || drawSideButton == 0 && currentMessagesGroup == null) && org.puregram.messages.Translation.needsButton(pureTranslated())) { // PURE
+                drawSideButton = SIDE_BUTTON_PURE_TRANSLATE;
             }
             hasReplyQuote = false;
             isReplyQuote = false;
@@ -19171,7 +19175,14 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 canvas.drawRoundRect(rect, dp(16), dp(16), Theme.chat_actionBackgroundGradientDarkenPaint);
             }
 
-            if (drawSideButton == 2) {
+            if (drawSideButton == SIDE_BUTTON_PURE_TRANSLATE) { // PURE
+                if (pureTranslateIcon == null) {
+                    pureTranslateIcon = getContext().getResources().getDrawable(R.drawable.msg_translate).mutate();
+                }
+                pureTranslateIcon.setColorFilter(new PorterDuffColorFilter(getThemedColor(Theme.key_chat_serviceIcon), PorterDuff.Mode.SRC_IN));
+                pureTranslateIcon.setBounds((int) sideStartX + dp(7), (int) sideStartY + dp(7), (int) sideStartX + dp(25), (int) sideStartY + dp(25));
+                pureTranslateIcon.draw(canvas);
+            } else if (drawSideButton == 2) {
                 Drawable goIconDrawable = getThemedDrawable(Theme.key_drawable_goIcon);
                 setDrawableBounds(goIconDrawable, sideStartX + dp(16) - goIconDrawable.getIntrinsicWidth() / 2f, sideStartY + dp(16) - goIconDrawable.getIntrinsicHeight() / 2f);
                 goIconDrawable.draw(canvas);
@@ -24039,6 +24050,16 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     private float pureAlpha = 1f; // PURE
     private float pureOuterAlpha = 1f;
     public boolean pureSolid;
+
+    private Drawable pureTranslateIcon; // PURE
+
+    private MessageObject pureTranslated() { // PURE
+        return currentMessagesGroup != null && currentMessagesGroup.captionMessage != null ? currentMessagesGroup.captionMessage : currentMessageObject;
+    }
+
+    public MessageObject pureTranslates() { // PURE
+        return drawSideButton == SIDE_BUTTON_PURE_TRANSLATE ? pureTranslated() : null;
+    }
 
     private void setPureAlpha(float value) {
         if (pureAlpha == value) {

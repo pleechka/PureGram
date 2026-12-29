@@ -1259,6 +1259,9 @@ public class NotificationsController extends BaseController implements Notificat
                     }
                     continue;
                 }
+                if (org.puregram.messages.Notifications.blocks(messageObject)) { // PURE
+                    continue;
+                }
                 if (messageObject.messageOwner.mentioned) {
                     if (!allowPinned && messageObject.messageOwner.action instanceof TLRPC.TL_messageActionPinMessage) {
                         if (BuildVars.LOGS_ENABLED) {
@@ -1614,6 +1617,9 @@ public class NotificationsController extends BaseController implements Notificat
                         continue;
                     }
                     MessageObject messageObject = new MessageObject(currentAccount, message, false, false);
+                    if (org.puregram.messages.Notifications.blocks(messageObject)) { // PURE
+                        continue;
+                    }
                     if (isPersonalMessage(messageObject)) {
                         personalCount++;
                     }
@@ -2548,7 +2554,7 @@ public class NotificationsController extends BaseController implements Notificat
             return null;
         }
         StringBuilder stringBuilder = new StringBuilder(text);
-        if (messageObject != null && messageObject.didSpoilLoginCode()) {
+        if (messageObject != null && (messageObject.didSpoilLoginCode() || org.puregram.messages.MessagesSettings.revealSpoilers.get())) { // PURE
             return stringBuilder.toString();
         }
         for (int i = 0; i < messageObject.messageOwner.entities.size(); i++) {
@@ -4844,7 +4850,7 @@ public class NotificationsController extends BaseController implements Notificat
     }
 
     private boolean isSilentMessage(MessageObject messageObject) {
-        return messageObject.messageOwner.silent || messageObject.isReactionPush;
+        return messageObject.messageOwner.silent || messageObject.isReactionPush || org.puregram.messages.Notifications.silences(messageObject); // PURE
     }
 
     @SuppressLint("NewApi")

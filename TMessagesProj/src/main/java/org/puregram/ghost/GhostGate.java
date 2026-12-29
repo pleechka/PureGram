@@ -38,6 +38,10 @@ public final class GhostGate {
     }
 
     public static boolean blocks(int account, TLObject request) {
+        if (org.puregram.messages.Ads.blocks(request)) {
+            return true;
+        }
+        org.puregram.messages.Outgoing.onRequest(account, request);
         if (GhostReads.takeExplicit(request)) {
             return false;
         }

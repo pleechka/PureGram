@@ -3,6 +3,7 @@ package org.puregram.ui;
 import static org.puregram.core.PureStrings.get;
 
 import org.puregram.ghost.GhostScreens;
+import org.puregram.messages.MessagesScreens;
 import org.puregram.spy.SpyScreens;
 import org.telegram.messenger.R;
 
@@ -39,6 +40,10 @@ public final class Screens {
         list.add(new Entry(messages, Messages::new));
         list.add(new Entry(messages + " › " + get("menu.tab.messages.antiDelete"), SpyScreens.Main::new));
         list.add(new Entry(messages + " › " + get("menu.tab.messages.antiDelete") + " › " + get("antiDelete.feedMenu.title"), SpyScreens.Filters::new));
+        list.add(new Entry(messages + " › " + get("menu.tab.messages.restrictions"), MessagesScreens.Restrictions::new));
+        list.add(new Entry(messages + " › " + get("menu.tab.messages.sending"), MessagesScreens.Sending::new));
+        list.add(new Entry(messages + " › " + get("menu.tab.messages.translation"), MessagesScreens.Translations::new));
+        list.add(new Entry(messages + " › " + get("menu.tab.messages.menuGestures"), MessagesScreens.MenuAndGestures::new));
         final String more = get("menu.category.more");
         list.add(new Entry(more, More::new));
         list.add(new Entry(more + " › " + get("menu.tab.more.puregramSettings"), DataScreen::new));
@@ -66,7 +71,12 @@ public final class Screens {
         @Override
         public void build(Rows rows) {
             rows.link(get("menu.tab.messages.antiDelete"), get("menu.tab.messages.antiDeleteInfo"), SpyScreens.Main::new).icon(R.drawable.msg_delete);
+            rows.link(get("menu.tab.messages.restrictions"), get("menu.tab.messages.restrictionsInfo"), MessagesScreens.Restrictions::new).icon(R.drawable.msg_block2);
+            rows.link(get("menu.tab.messages.sending"), get("menu.tab.messages.sendingInfo"), MessagesScreens.Sending::new).icon(R.drawable.msg_send);
+            rows.link(get("menu.tab.messages.translation"), get("menu.tab.messages.translationInfo"), MessagesScreens.Translations::new).icon(R.drawable.msg_translate);
+            rows.link(get("menu.tab.messages.menuGestures"), get("menu.tab.messages.menuGesturesInfo"), MessagesScreens.MenuAndGestures::new).icon(R.drawable.msg_list);
             rows.gap();
+            MessagesScreens.buildChats(this, rows);
             SpyScreens.buildBookmarks(this, rows);
         }
     }

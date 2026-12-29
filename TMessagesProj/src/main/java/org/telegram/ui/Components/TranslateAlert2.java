@@ -320,7 +320,7 @@ public class TranslateAlert2 extends BottomSheet implements NotificationCenter.N
             reqId = null;
         }
 
-        final String method = MessagesController.getInstance(currentAccount).config.translationsManualEnabled.get();
+        final String method = org.puregram.messages.Translation.method(MessagesController.getInstance(currentAccount).config.translationsManualEnabled.get()); // PURE
         if ("alternative".equalsIgnoreCase(method)) {
             translateAlt();
             return;

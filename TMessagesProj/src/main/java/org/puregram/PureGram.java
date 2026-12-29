@@ -3,6 +3,8 @@ package org.puregram;
 import org.puregram.core.PureStrings;
 import org.puregram.ghost.GhostPeek;
 import org.puregram.ghost.GhostSettings;
+import org.puregram.messages.ChatHooks;
+import org.puregram.messages.MessagesSettings;
 import org.puregram.spy.FeedScreen;
 import org.puregram.spy.SpyClean;
 import org.puregram.spy.SpySettings;
@@ -58,10 +60,17 @@ public final class PureGram {
     public static void loadSettings() {
         GhostSettings.enabled.get();
         SpySettings.enabled.get();
+        MessagesSettings.removeAds.get();
         PureStrings.language.get();
     }
 
+    private static boolean started;
+
     public static void onAccountStarted(int account) {
+        if (!started) {
+            started = true;
+            ChatHooks.start();
+        }
         GhostPeek.recover(account);
         SpyClean.start(account);
     }

@@ -112,7 +112,12 @@ public class CaptionPhotoViewer extends CaptionContainerView {
         hint.setMultilineText(true);
         addView(hint, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 80, Gravity.RIGHT | (isAtTop() ? Gravity.TOP : Gravity.BOTTOM)));
 
-        aiButton = new ImageView(context);
+        aiButton = new ImageView(context) {
+            @Override
+            public void setVisibility(int visibility) {
+                super.setVisibility(org.puregram.messages.MessagesSettings.hideAi.get() ? GONE : visibility); // PURE
+            }
+        };
         aiButton.setImageDrawable(aiButtonIcon = new AiButtonDrawable(context));
         aiButton.setScaleType(ImageView.ScaleType.CENTER);
         aiButton.setColorFilter(new PorterDuffColorFilter(0xBBFFFFFF, PorterDuff.Mode.MULTIPLY));

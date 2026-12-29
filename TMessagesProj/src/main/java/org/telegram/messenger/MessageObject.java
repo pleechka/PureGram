@@ -651,6 +651,13 @@ public class MessageObject {
         return emojiOnlyCount;
     }
 
+    private void pureRevealSpoilers() { // PURE
+        if (org.puregram.messages.MessagesSettings.revealSpoilers.get()) {
+            isSpoilersRevealed = true;
+            isMediaSpoilersRevealed = isMediaSpoilersRevealedInSharedMedia = messageOwner.media != null && messageOwner.media.spoiler && !needDrawBluredPreview() && !isHiddenSensitive();
+        }
+    }
+
     public boolean hasMediaSpoilers() {
         return !isRepostPreview && (messageOwner.media != null && messageOwner.media.spoiler || needDrawBluredPreview()) || isHiddenSensitive();
     }
@@ -2092,6 +2099,7 @@ public class MessageObject {
 
         updateMessageText(users, chats, sUsers, sChats);
         setType();
+        pureRevealSpoilers(); // PURE
         if (generateLayout) {
             // [NEWS-TRANSLATE] a post opened from News translated shows News's translation at once
             MessagesController.getInstance(currentAccount).getTranslateController().applyNewsTranslation(messageOwner);

@@ -2218,7 +2218,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
         return containerView.getMeasuredHeight() - containerViewTop;
     }
 
-    private boolean showSendersName = true;
+    private boolean showSendersName = !org.puregram.messages.ForwardOptions.names(); // PURE
     private ActionBarPopupWindow sendPopupWindow;
     private boolean onSendLongClick(View view) {
         if (parentActivity == null) {
@@ -2261,7 +2261,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
             }
             sendPopupLayout1.addView(showSendersNameView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 48));
             showSendersNameView.setTextAndIcon(false ? LocaleController.getString(R.string.ShowSenderNames) : LocaleController.getString(R.string.ShowSendersName), 0);
-            showSendersNameView.setChecked(showSendersName = true);
+            showSendersNameView.setChecked(showSendersName); // PURE
 
             ActionBarMenuSubItem hideSendersNameView = new ActionBarMenuSubItem(getContext(), true, false, true, resourcesProvider);
             if (darkTheme) {
@@ -2272,10 +2272,12 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
             hideSendersNameView.setChecked(!showSendersName);
             showSendersNameView.setOnClickListener(e -> {
                 showSendersNameView.setChecked(showSendersName = true);
+                org.puregram.messages.ForwardOptions.save(false, false); // PURE
                 hideSendersNameView.setChecked(!showSendersName);
             });
             hideSendersNameView.setOnClickListener(e -> {
                 showSendersNameView.setChecked(showSendersName = false);
+                org.puregram.messages.ForwardOptions.save(true, false); // PURE
                 hideSendersNameView.setChecked(!showSendersName);
             });
             setupThemedRadialSelectors(sendPopupLayout1, Theme.key_dialogButtonSelector, resourcesProvider);

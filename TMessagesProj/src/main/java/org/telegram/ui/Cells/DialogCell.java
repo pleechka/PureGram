@@ -1640,6 +1640,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                     buttonString = spannableStringBuilder;
                 }
                 currentMessagePaint = Theme.dialogs_messagePaint[paintIndex];
+            } else if (draftMessage == null && printingString == null && org.puregram.messages.ChatHooks.preview(message) != null) { // PURE
+                messageString = org.puregram.messages.ChatHooks.preview(message);
+                currentMessagePaint = Theme.dialogs_messagePaint[paintIndex];
             } else if (!TextUtils.isEmpty(customMessage)) {
                 draftMessage = null;
                 draftVoice = false;

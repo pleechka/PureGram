@@ -1083,6 +1083,7 @@ public class MessagePreviewView extends FrameLayout {
                         }
                     }
                     sendersNameButton.setState(messagePreviewParams.hideForwardSendersName, true);
+                    org.puregram.messages.ForwardOptions.save(messagePreviewParams); // PURE
                     updateMessages();
                     updateSubtitle(true);
                 });
@@ -1103,6 +1104,7 @@ public class MessagePreviewView extends FrameLayout {
                         }
                         captionButton.setState(messagePreviewParams.hideCaption, true);
                         sendersNameButton.setState(messagePreviewParams.hideForwardSendersName, true);
+                    org.puregram.messages.ForwardOptions.save(messagePreviewParams); // PURE
                         updateMessages();
                         updateSubtitle(true);
                     });
