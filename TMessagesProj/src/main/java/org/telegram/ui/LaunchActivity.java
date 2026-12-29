@@ -457,6 +457,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
 
         super.onCreate(savedInstanceState);
         org.puregram.smoothness.Recorder.attach(this); // PURE
+        org.puregram.tools.SelfCheck.start(this); // PURE
         org.puregram.ghost.GhostShortcut.onIntent(getIntent()); // PURE
         if (Build.VERSION.SDK_INT >= 24) {
             AndroidUtilities.isInMultiwindow = isInMultiWindowMode();

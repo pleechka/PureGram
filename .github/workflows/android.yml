@@ -25,7 +25,7 @@ on:
         type: boolean
         default: false
       start_check:
-        description: Only start the APK of this draft release (android-build-N) on a virtual phone
+        description: Only try the APK of this draft release (android-build-N) on virtual phones
         type: string
         default: ""
 
@@ -45,7 +45,11 @@ jobs:
   start:
     if: ${{ inputs.start_check != '' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [start, usual, all-on]
     env:
       ANDROID_AVD_HOME: /home/runner/avd
 
@@ -63,7 +67,8 @@ jobs:
           TAG: ${{ inputs.start_check }}
         run: |
           [[ "$TAG" =~ ^android-build-[0-9]+$ ]] || { echo "::error::Not a build: $TAG"; exit 1; }
-          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.apk' --dir "$RUNNER_TEMP/apk"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/apk"
+          gunzip "$RUNNER_TEMP"/apk/names-*.txt.gz || true
 
       - name: Prepare the virtual phone
         run: |
@@ -81,13 +86,13 @@ jobs:
           export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
           emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > "$RUNNER_TEMP/emulator.log" 2>&1 &
           timeout 240 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -40 "$RUNNER_TEMP/emulator.log"; df -h /; exit 1; }
-          bash .github/scripts/android-start-check.sh "$RUNNER_TEMP"/apk/*.apk "$RUNNER_TEMP/screens"
+          bash .github/scripts/android-start-check.sh "$RUNNER_TEMP"/apk/*.apk "$RUNNER_TEMP/screens" "${{ matrix.part }}"
 
       - name: Keep the pictures of the screen
         if: ${{ always() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: screens
+          name: screens-${{ matrix.part }}
           path: ${{ runner.temp }}/screens
           retention-days: 3
           if-no-files-found: ignore

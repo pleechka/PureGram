@@ -1,0 +1,566 @@
+package org.puregram.tools;
+
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.provider.Settings;
+import android.util.Log;
+import android.view.View;
+import android.view.ViewGroup;
+
+import org.puregram.core.PureStrings;
+import org.puregram.core.Setting;
+import org.puregram.people.PeopleScreens;
+import org.puregram.shell.ShellScreens;
+import org.puregram.spy.FeedScreen;
+import org.puregram.spy.SpyScreens;
+import org.puregram.ui.AboutScreen;
+import org.puregram.ui.ChatScreen;
+import org.puregram.ui.PureScreen;
+import org.puregram.ui.RootScreen;
+import org.puregram.ui.Screens;
+import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.ApplicationLoader;
+import org.telegram.messenger.MessagesController;
+import org.telegram.messenger.MessagesStorage;
+import org.telegram.messenger.SharedConfig;
+import org.telegram.messenger.UserConfig;
+import org.telegram.tgnet.ConnectionsManager;
+import org.telegram.tgnet.TLRPC;
+import org.telegram.ui.ActionBar.ActionBarMenuItem;
+import org.telegram.ui.ActionBar.BaseFragment;
+import org.telegram.ui.Cells.ChatMessageCell;
+import org.telegram.ui.Cells.DialogCell;
+import org.telegram.ui.ChatActivity;
+import org.telegram.ui.Components.RecyclerListView;
+import org.telegram.ui.Components.glass.GlassTabView;
+import org.telegram.ui.LaunchActivity;
+import org.telegram.ui.MainTabsActivity;
+import org.telegram.ui.ProfileActivity;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.concurrent.Callable;
+
+/** Walks through the screens with an invented account. Only adb can ask for it, and only signed out and offline. */
+public final class SelfCheck {
+
+    private static final String TAG = "PureCheck";
+    private static final String KEY = "puregram_check";
+    private static final String SEEN = "puregram_check_seen";
+    private static final long ME = 5000000001L;
+    private static final long FRIEND = 5000000002L;
+    private static final long BOT = 5000000003L;
+    private static final long GROUP = 5000000010L;
+    private static final long CHANNEL = 5000000011L;
+    private static final String[] KEPT = {"security.", "vless.", "usage.", "networkSpoof.", "smoothness.", "antiDelete.exclude", "ghostMode.warn"};
+
+    private static boolean started;
+
+    private interface Action {
+        void run() throws Exception;
+    }
+
+    private static final class Step {
+        final String name;
+        final long wait;
+        final Action action;
+
+        Step(String name, long wait, Action action) {
+            this.name = name;
+            this.wait = wait;
+            this.action = action;
+        }
+    }
+
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final ArrayDeque<Step> steps = new ArrayDeque<>();
+    private final LaunchActivity activity;
+    private final int mode;
+    private int lastId = 100;
+    private int asked;
+    private long deadline;
+    private final int now = ConnectionsManager.getInstance(0).getCurrentTime();
+    private String current = "start";
+
+    private SelfCheck(LaunchActivity activity, int mode) {
+        this.activity = activity;
+        this.mode = mode;
+    }
+
+    public static void start(LaunchActivity activity) {
+        final int mode;
+        try {
+            mode = Settings.Global.getInt(activity.getContentResolver(), KEY, 0);
+        } catch (Exception e) {
+            return;
+        }
+        if (mode == 0 || started || SharedConfig.passcodeHash.length() > 0 || ApplicationLoader.isNetworkOnline()) {
+            return;
+        }
+        for (int i = 0; i < UserConfig.MAX_ACCOUNT_COUNT; i++) {
+            if (UserConfig.getInstance(i).isClientActivated()) {
+                return;
+            }
+        }
+        started = true;
+        final SelfCheck check = new SelfCheck(activity, mode);
+        check.handler.postDelayed(check::guard, 5000);
+    }
+
+    private void guard() {
+        handler.post(this::begin);
+        while (true) {
+            try {
+                Looper.loop();
+            } catch (Throwable e) {
+                Log.e(TAG, "FAIL " + current, e);
+            }
+        }
+    }
+
+    private void begin() {
+        if (mode == 2) {
+            for (Setting<?> setting : Setting.all()) {
+                boolean kept = !(setting instanceof Setting.Bool);
+                for (String prefix : KEPT) {
+                    kept |= setting.key.startsWith(prefix);
+                }
+                if (!kept) {
+                    current = "setting " + setting.key;
+                    try {
+                        ((Setting.Bool) setting).set(0, true);
+                    } catch (Throwable e) {
+                        Log.e(TAG, "FAIL " + current, e);
+                    }
+                }
+            }
+            PureStrings.language.set("ru");
+            step("settings are on", 3000, () -> {
+            });
+            step("settings are on", 50, () -> Log.i(TAG, "DONE"));
+        } else {
+            add();
+        }
+        next();
+    }
+
+    private int seen() {
+        return Settings.Global.getInt(activity.getContentResolver(), SEEN, 0);
+    }
+
+    private void ask(String what) {
+        Log.i(TAG, "ASK " + ++asked + " " + what);
+        deadline = SystemClock.elapsedRealtime() + 15000;
+    }
+
+    private void next() {
+        if (asked > seen() && SystemClock.elapsedRealtime() < deadline) {
+            handler.postDelayed(this::next, 100);
+            return;
+        }
+        final Step step = steps.poll();
+        if (step == null) {
+            return;
+        }
+        current = step.name;
+        handler.postDelayed(this::next, step.wait);
+        try {
+            step.action.run();
+        } catch (Throwable e) {
+            Log.e(TAG, "FAIL " + current, e);
+        }
+    }
+
+    private void step(String name, long wait, Action action) {
+        steps.add(new Step(name, wait, action));
+    }
+
+    private void shot(String name) {
+        step(name, 800, () -> {
+        });
+        step(name, 50, () -> ask("SHOT " + name));
+    }
+
+    private void open(String name, Callable<BaseFragment> factory, Runnable inside) {
+        step(name, 1200, () -> activity.presentFragment(factory.call(), false, true));
+        shot(name);
+        if (inside != null) {
+            inside.run();
+        }
+        step(name + " close", 400, () -> {
+            final BaseFragment fragment = LaunchActivity.getLastFragment();
+            if (fragment != null && !(fragment instanceof MainTabsActivity)) {
+                fragment.finishFragment(false);
+            }
+        });
+    }
+
+    private void touch(String name, String how, Callable<View> target) {
+        step(name, 50, () -> {
+            final View view = target.call();
+            if (view == null || view.getWidth() == 0) {
+                Log.i(TAG, "SKIP " + name);
+                return;
+            }
+            final int[] place = new int[2];
+            view.getLocationOnScreen(place);
+            int x = place[0] + view.getWidth() / 2;
+            if (view instanceof ChatMessageCell) {
+                x = place[0] + (((ChatMessageCell) view).getBackgroundDrawableLeft() + ((ChatMessageCell) view).getBackgroundDrawableRight()) / 2;
+            }
+            ask(how + " " + x + " " + (place[1] + view.getHeight() / 2));
+        });
+        shot(name);
+    }
+
+    private void back() {
+        step("back", 50, () -> ask("BACK"));
+        step("back", 700, () -> {
+        });
+    }
+
+    private static <T> ArrayList<T> all(View view, Class<T> type, ArrayList<T> found) {
+        if (view == null || view.getVisibility() != View.VISIBLE) {
+            return found;
+        }
+        if (type.isInstance(view)) {
+            found.add(type.cast(view));
+        }
+        if (view instanceof ViewGroup) {
+            for (int i = 0; i < ((ViewGroup) view).getChildCount(); i++) {
+                all(((ViewGroup) view).getChildAt(i), type, found);
+            }
+        }
+        return found;
+    }
+
+    private static <T> ArrayList<T> all(Class<T> type) {
+        final BaseFragment fragment = LaunchActivity.getLastFragment();
+        return all(fragment == null ? null : fragment.getFragmentView(), type, new ArrayList<>());
+    }
+
+    private static View message(int index) {
+        final int height = AndroidUtilities.displaySize.y;
+        final ArrayList<View> shown = new ArrayList<>();
+        for (ChatMessageCell cell : all(ChatMessageCell.class)) {
+            final int[] place = new int[2];
+            cell.getLocationOnScreen(place);
+            final int center = place[1] + cell.getHeight() / 2;
+            if (cell.getMessageObject() != null && center > height / 7 && center < height * 6 / 7) {
+                shown.add(cell);
+            }
+        }
+        return index < shown.size() ? shown.get(index) : null;
+    }
+
+    private static void scrollToEnd() {
+        for (RecyclerListView list : all(RecyclerListView.class)) {
+            if (list.getAdapter() != null && list.getAdapter().getItemCount() > 0) {
+                list.scrollToPosition(list.getAdapter().getItemCount() - 1);
+            }
+        }
+    }
+
+    private static View menuButton() {
+        final BaseFragment fragment = LaunchActivity.getLastFragment();
+        final ArrayList<ActionBarMenuItem> items = all(fragment == null ? null : fragment.getActionBar(), ActionBarMenuItem.class, new ArrayList<>());
+        return items.isEmpty() ? null : items.get(items.size() - 1);
+    }
+
+    private static ChatActivity chat() {
+        return (ChatActivity) LaunchActivity.getLastFragment();
+    }
+
+    private void add() {
+        step("account", 4000, this::invent);
+        step("chats", 3000, () -> activity.presentFragment(new MainTabsActivity(), true, true));
+        shot("chats");
+        touch("chat list menu", "HOLD", () -> all(DialogCell.class).get(0));
+        back();
+        for (int i = 1; i < 4; i++) {
+            final int index = i;
+            step("tab " + index, 2000, () -> all(GlassTabView.class).get(index).performClick());
+            shot("tab " + index);
+            step("tab end " + index, 1000, SelfCheck::scrollToEnd);
+            shot("tab end " + index);
+        }
+        step("first tab", 1500, () -> all(GlassTabView.class).get(0).performClick());
+
+        open("private chat", () -> ChatActivity.of(FRIEND), () -> {
+            for (int i = 0; i < 5; i++) {
+                final int index = i;
+                touch("message menu " + index, "HOLD", () -> message(index));
+                back();
+            }
+            touch("chat menu", "TAP", SelfCheck::menuButton);
+            back();
+            touch("attach", "TAP", () -> chat().getChatActivityEnterView().getAttachButton());
+            back();
+            step("typing", 1500, () -> chat().getChatActivityEnterView().setFieldText("Hello, **this** is a check"));
+            shot("typing");
+            touch("sent", "TAP", () -> chat().getChatActivityEnterView().getSendButton());
+        });
+        open("group", () -> ChatActivity.of(-GROUP), () -> {
+            touch("group message menu", "HOLD", () -> message(0));
+            back();
+            touch("group menu", "TAP", SelfCheck::menuButton);
+            back();
+        });
+        open("channel", () -> ChatActivity.of(-CHANNEL), () -> {
+            touch("channel message menu", "HOLD", () -> message(0));
+            back();
+        });
+        open("bot", () -> ChatActivity.of(BOT), null);
+        open("saved messages", () -> ChatActivity.of(ME), null);
+        open("friend profile", () -> profile(FRIEND, false), () -> {
+            touch("friend profile menu", "TAP", SelfCheck::menuButton);
+            back();
+        });
+        open("group profile", () -> profile(-GROUP, false), null);
+        open("channel profile", () -> profile(-CHANNEL, false), null);
+        open("own profile", () -> profile(ME, true), null);
+
+        open("puregram", RootScreen::new, null);
+        open("about", AboutScreen::new, null);
+        open("feed", FeedScreen::new, null);
+        open("in chat", () -> new ChatScreen(FRIEND), null);
+        open("chat tools", () -> new ChatTools.Screen(-GROUP), null);
+        open("statistics", () -> new StatisticsScreen(FRIEND), null);
+        open("duplicates", () -> new DuplicatesScreen(FRIEND), null);
+        open("card", () -> new PeopleScreens.Card(FRIEND, FRIEND), null);
+        open("bookmarks", () -> new SpyScreens.AllBookmarks(FRIEND), null);
+        open("deleted", () -> new SpyScreens.ChatHistory(FRIEND, false), null);
+        open("folder symbols", () -> new ShellScreens.FolderSymbols(0), null);
+        final ArrayList<Screens.Entry> index = Screens.index();
+        for (int i = 0; i < index.size(); i++) {
+            final Screens.Entry entry = index.get(i);
+            final PureScreen[] shown = new PureScreen[1];
+            final String name = "screen " + i;
+            open(name, () -> {
+                shown[0] = entry.factory.create();
+                Log.i(TAG, "NAME " + name + " " + shown[0].getClass().getName());
+                return shown[0];
+            }, () -> {
+                final boolean[] longer = new boolean[1];
+                step(name + " end", 500, () -> {
+                    longer[0] = shown[0] != null && shown[0].listView != null && shown[0].listView.canScrollVertically(1);
+                    if (longer[0]) {
+                        scrollToEnd();
+                    }
+                });
+                step(name + " end", 50, () -> {
+                    if (longer[0]) {
+                        ask("SHOT " + name + " end");
+                    }
+                });
+            });
+        }
+        step("end", 1000, () -> Log.i(TAG, "DONE"));
+    }
+
+    private static BaseFragment profile(long peer, boolean own) {
+        final Bundle args = new Bundle();
+        args.putLong(peer > 0 ? "user_id" : "chat_id", Math.abs(peer));
+        args.putBoolean("my_profile", own);
+        return new ProfileActivity(args);
+    }
+
+    private void invent() {
+        final MessagesController controller = MessagesController.getInstance(0);
+        final MessagesStorage storage = MessagesStorage.getInstance(0);
+        final ArrayList<TLRPC.User> users = new ArrayList<>();
+        final TLRPC.User me = user(ME, "Check");
+        me.self = true;
+        users.add(me);
+        final TLRPC.User friend = user(FRIEND, "Friend");
+        friend.contact = friend.mutual_contact = true;
+        friend.username = "friend_check";
+        friend.flags |= 8;
+        users.add(friend);
+        final TLRPC.User bot = user(BOT, "Helper");
+        bot.bot = true;
+        users.add(bot);
+        final ArrayList<TLRPC.Chat> chats = new ArrayList<>();
+        final TLRPC.Chat group = channel(GROUP, "Group");
+        group.megagroup = group.creator = true;
+        group.participants_count = 3;
+        chats.add(group);
+        final TLRPC.Chat channel = channel(CHANNEL, "Channel");
+        channel.broadcast = true;
+        chats.add(channel);
+
+        UserConfig.getInstance(0).setCurrentUser(me);
+        storage.putUsersAndChats(users, chats, true, true);
+        controller.putUsers(users, false);
+        controller.putChats(chats, false);
+        controller.putDialogsEndReachedAfterRegistration();
+
+        final ArrayList<TLRPC.Message> messages = new ArrayList<>();
+        for (long peer : new long[]{ME, BOT, -CHANNEL, -GROUP, FRIEND}) {
+            fill(messages, peer);
+        }
+        storage.putMessages(messages, true, true, false, 0, 0, 0);
+        storage.getStorageQueue().postRunnable(() -> {
+            try {
+                storage.getDatabase().executeFast("DELETE FROM messages_holes").stepThis().dispose();
+            } catch (Exception e) {
+                Log.e(TAG, "FAIL holes", e);
+            }
+        });
+        controller.loadDialogs(0, 0, 100, true);
+    }
+
+    private static TLRPC.User user(long id, String name) {
+        final TLRPC.User user = new TLRPC.TL_user();
+        user.id = id;
+        user.access_hash = id;
+        user.first_name = name;
+        user.phone = "10000000000";
+        user.photo = new TLRPC.TL_userProfilePhotoEmpty();
+        user.status = new TLRPC.TL_userStatusRecently();
+        user.flags = 1 | 2 | 16 | 32 | 64;
+        return user;
+    }
+
+    private TLRPC.Chat channel(long id, String title) {
+        final TLRPC.Chat chat = new TLRPC.TL_channel();
+        chat.id = id;
+        chat.access_hash = id;
+        chat.title = title;
+        chat.photo = new TLRPC.TL_chatPhotoEmpty();
+        chat.date = now - 100000;
+        chat.flags = 8192;
+        return chat;
+    }
+
+    private void fill(ArrayList<TLRPC.Message> messages, long peer) {
+        for (int i = 0; i < 12; i++) {
+            text(messages, peer, i % 2 == 0, "Message number " + i + (i % 5 == 0 ? "\nwith a second line and #colour ff8800" : ""));
+        }
+        final TLRPC.Message styled = text(messages, peer, false, "Bold, hidden and a link https://example.org");
+        styled.entities.addAll(entities());
+        styled.flags |= 128;
+        final TLRPC.Message reply = text(messages, peer, true, "An answer");
+        reply.reply_to = new TLRPC.TL_messageReplyHeader();
+        reply.reply_to.flags = 16;
+        reply.reply_to.reply_to_msg_id = styled.id;
+        reply.flags |= 8;
+        final TLRPC.Message forward = text(messages, peer, false, "A forwarded message");
+        forward.fwd_from = new TLRPC.TL_messageFwdHeader();
+        forward.fwd_from.flags = 32;
+        forward.fwd_from.from_name = "Somebody";
+        forward.fwd_from.date = now - 5000;
+        forward.flags |= 4;
+        final TLRPC.Message edited = text(messages, peer, false, "An edited message with a reaction");
+        edited.edit_date = now - 10;
+        edited.flags |= 32768 | 1048576;
+        edited.reactions = new TLRPC.TL_messageReactions();
+        final TLRPC.TL_reactionCount count = new TLRPC.TL_reactionCount();
+        final TLRPC.TL_reactionEmoji thumb = new TLRPC.TL_reactionEmoji();
+        thumb.emoticon = "\uD83D\uDC4D";
+        count.reaction = thumb;
+        count.count = 2;
+        edited.reactions.results.add(count);
+
+        final TLRPC.TL_messageMediaPhoto photo = new TLRPC.TL_messageMediaPhoto();
+        photo.photo = new TLRPC.TL_photo();
+        photo.photo.id = peer * 10;
+        photo.photo.file_reference = new byte[0];
+        photo.photo.date = now;
+        photo.photo.dc_id = 2;
+        final TLRPC.TL_photoSize size = new TLRPC.TL_photoSize();
+        size.type = "x";
+        size.w = 800;
+        size.h = 500;
+        size.size = 90000;
+        size.location = new TLRPC.TL_fileLocationToBeDeprecated();
+        photo.photo.sizes.add(size);
+        photo.flags = 1;
+        media(text(messages, peer, false, "A photo"), photo);
+
+        final TLRPC.TL_documentAttributeAudio voice = new TLRPC.TL_documentAttributeAudio();
+        voice.voice = true;
+        voice.duration = 12;
+        voice.flags = 4;
+        voice.waveform = new byte[63];
+        for (int i = 0; i < voice.waveform.length; i++) {
+            voice.waveform[i] = (byte) (i * 37);
+        }
+        document(text(messages, peer, false, ""), "audio/ogg", 40000, voice).voice = true;
+        final TLRPC.TL_documentAttributeVideo round = new TLRPC.TL_documentAttributeVideo();
+        round.round_message = true;
+        round.duration = 8;
+        round.w = round.h = 384;
+        document(text(messages, peer, true, ""), "video/mp4", 700000, round).round = true;
+        final TLRPC.TL_documentAttributeFilename file = new TLRPC.TL_documentAttributeFilename();
+        file.file_name = "report.pdf";
+        document(text(messages, peer, false, "A file"), "application/pdf", 1500000, file);
+        text(messages, peer, true, "The last message");
+    }
+
+    private static ArrayList<TLRPC.MessageEntity> entities() {
+        final ArrayList<TLRPC.MessageEntity> result = new ArrayList<>();
+        final TLRPC.MessageEntity bold = new TLRPC.TL_messageEntityBold();
+        bold.offset = 0;
+        bold.length = 4;
+        final TLRPC.MessageEntity hidden = new TLRPC.TL_messageEntitySpoiler();
+        hidden.offset = 6;
+        hidden.length = 6;
+        final TLRPC.MessageEntity link = new TLRPC.TL_messageEntityUrl();
+        link.offset = 24;
+        link.length = 19;
+        Collections.addAll(result, bold, hidden, link);
+        return result;
+    }
+
+    private TLRPC.Message text(ArrayList<TLRPC.Message> messages, long peer, boolean out, String text) {
+        final TLRPC.Message message = new TLRPC.TL_message();
+        message.id = ++lastId;
+        message.date = now - 100000 + message.id * 60;
+        message.message = text;
+        message.dialog_id = peer;
+        if (peer > 0) {
+            message.peer_id = new TLRPC.TL_peerUser();
+            message.peer_id.user_id = peer;
+        } else {
+            message.peer_id = new TLRPC.TL_peerChannel();
+            message.peer_id.channel_id = -peer;
+        }
+        if (peer == -CHANNEL) {
+            message.post = true;
+            message.views = 1234;
+            message.forwards = 5;
+            message.flags |= 1024;
+        } else {
+            message.out = out || peer == ME;
+            message.from_id = new TLRPC.TL_peerUser();
+            message.from_id.user_id = message.out ? ME : peer > 0 ? peer : FRIEND;
+            message.flags |= 256;
+        }
+        messages.add(message);
+        return message;
+    }
+
+    private static void media(TLRPC.Message message, TLRPC.MessageMedia media) {
+        message.media = media;
+        message.flags |= 512;
+    }
+
+    private TLRPC.MessageMedia document(TLRPC.Message message, String mime, long size, TLRPC.DocumentAttribute attribute) {
+        final TLRPC.TL_messageMediaDocument media = new TLRPC.TL_messageMediaDocument();
+        media.document = new TLRPC.TL_document();
+        media.document.id = 1000 + message.id;
+        media.document.file_reference = new byte[0];
+        media.document.date = now;
+        media.document.mime_type = mime;
+        media.document.size = size;
+        media.document.dc_id = 2;
+        media.document.attributes.add(attribute);
+        media.flags = 1;
+        media(message, media);
+        return media;
+    }
+}

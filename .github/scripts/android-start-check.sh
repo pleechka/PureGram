@@ -1,10 +1,17 @@
 #!/usr/bin/env bash
+# android-start-check.sh <apk> <folder for the pictures> <start|usual|all-on>
 set -uo pipefail
-APK="$1"; OUT="$2"; APP=org.puregram.android
+APK="$1"; OUT="$2"; PART="$3"; APP=org.puregram.android
 mkdir -p "$OUT"
-shot() { adb exec-out screencap -p > "$OUT/$1.png" || true; }
-crashes() { adb logcat -d -v brief -b crash,main | grep -E "FATAL EXCEPTION|Fatal signal|AndroidRuntime|DEBUG +:|UnsatisfiedLink|ANR in $APP" | head -120; }
-alive() { adb shell pidof "$APP" | tr -d '\r'; }
+NAMES="$(ls "$(dirname "$APK")"/names-*.txt 2>/dev/null | head -1)"
+readable() { if [ -n "$NAMES" ]; then "$ANDROID_HOME/cmdline-tools/latest/bin/retrace" "$NAMES" "$1" 2>/dev/null || cat "$1"; else cat "$1"; fi; }
+shot() { adb exec-out screencap -p < /dev/null > "$OUT/$1.png" || true; }
+launch() { adb shell monkey -p "$APP" -c android.intent.category.LAUNCHER 1 < /dev/null > /dev/null 2>&1; }
+alive() { adb shell pidof "$APP" < /dev/null | tr -d '\r'; }
+crashes() {
+  adb logcat -d -v raw -b crash > "$OUT/crash.txt"
+  readable "$OUT/crash.txt" | head -150
+}
 check() {
   sleep "$2"; shot "$1"
   local pid; pid="$(alive)"
@@ -13,19 +20,67 @@ check() {
     echo "::error::The app crashed at: $1"; crashes; exit 1
   fi
 }
-adb shell getprop ro.product.cpu.abilist
+
+walk() {
+  local mode="$1" name="$2" done=0 line number what x y
+  adb shell am force-stop "$APP"
+  adb shell settings put global puregram_check_seen 0
+  adb shell settings put global puregram_check "$mode"
+  adb logcat -c
+  launch
+  while IFS= read -r -t 90 line; do
+    line="${line%$'\r'}"
+    case "$line" in
+      DONE*) done=1; break ;;
+      SKIP*|NAME*|FAIL*) echo "$line" ;;
+      ASK*)
+        read -r _ number what x y <<< "$line"
+        case "$what" in
+          SHOT) shot "$(printf '%s-%03d-%s' "$name" "$number" "$(tr -cs 'A-Za-z0-9\n' '-' <<< "$x $y")")" ;;
+          TAP) adb shell input tap "$x" "$y" < /dev/null ;;
+          HOLD) adb shell input swipe "$x" "$y" "$x" "$y" 900 < /dev/null ;;
+          BACK) adb shell input keyevent KEYCODE_BACK < /dev/null ;;
+        esac
+        adb shell settings put global puregram_check_seen "$number" < /dev/null ;;
+    esac
+  done < <(timeout 1500 adb logcat -v raw -s PureCheck:V)
+  adb logcat -d -v raw -s PureCheck:E > "$OUT/$name-fails.txt"
+  if [ "$done" = 0 ]; then
+    echo "::error::The walk '$name' stopped. pid=$(alive)"; FAILED=1; crashes
+    adb logcat -d -v brief | grep -E "ANR in|Fatal signal|PureCheck" | tail -20
+  fi
+  if grep -q "^FAIL" "$OUT/$name-fails.txt"; then
+    echo "::error::$(grep -c '^FAIL' "$OUT/$name-fails.txt") failures in the walk '$name'"; FAILED=1
+    readable "$OUT/$name-fails.txt" | awk '/^FAIL/{n=0} n++<22' | head -600
+  fi
+}
+
 adb install -g "$APK" || exit 1
 adb logcat -c
-adb shell monkey -p "$APP" -c android.intent.category.LAUNCHER 1 >/dev/null
-check start 25
-adb shell input keyevent KEYCODE_HOME; sleep 3
-adb shell monkey -p "$APP" -c android.intent.category.LAUNCHER 1 >/dev/null
-check return 6
-SIZE="$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1)"; W="${SIZE%x*}"; H="${SIZE#*x}"
-for y in 80 84 88 92; do adb shell input tap $((W / 2)) $((H * y / 100)); sleep 2; done
-check login 6
-adb shell cmd uimode night yes; check night 6
-adb shell am force-stop "$APP"; adb shell monkey -p "$APP" -c android.intent.category.LAUNCHER 1 >/dev/null
-check restart 15
-echo "The app starts and keeps running."
-adb logcat -d | grep -iE "org\.puregram|Zygote.*$APP" | grep -iE "error|exception|denied" | cut -c1-220 | sort -u | head -40 || true
+if [ "$PART" = start ]; then
+  launch; check start 25
+  adb shell input keyevent KEYCODE_HOME; sleep 3
+  launch; check return 6
+  SIZE="$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1)"; W="${SIZE%x*}"; H="${SIZE#*x}"
+  for y in 80 84 88 92; do adb shell input tap $((W / 2)) $((H * y / 100)); sleep 2; done
+  check login 6
+  adb shell cmd uimode night yes; check night 6
+  adb shell am force-stop "$APP"; launch; check restart 15
+  echo "The app starts and keeps running."
+  exit 0
+fi
+
+FAILED=0
+adb shell wm size 540x1200; adb shell wm density 210
+adb shell settings put global hide_error_dialogs 1
+adb shell cmd connectivity airplane-mode enable
+adb shell svc wifi disable; adb shell svc data disable
+sleep 5
+adb logcat -G 16M
+if [ "$PART" = usual ]; then
+  walk 1 usual
+else
+  walk 2 switches
+  walk 3 all-on
+fi
+exit "$FAILED"
