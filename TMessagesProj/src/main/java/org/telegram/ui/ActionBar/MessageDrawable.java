@@ -357,8 +357,9 @@ public class MessageDrawable extends Drawable {
         } else if (overrideRounding > 0) {
             newRad = 0;
         } else {
-            newRad = dp(SharedConfig.bubbleRadius);
+            newRad = dp(org.puregram.look.Bubbles.radius(isOut));
         }
+        newRad = org.puregram.look.Bubbles.cacheKey(newRad); // PURE
         int idx;
         if (isTopNear && isBottomNear) {
             idx = 3;
@@ -481,7 +482,8 @@ public class MessageDrawable extends Drawable {
         if (gradientShader == null && !isSelected && crossfadeFromDrawable == null) {
             return null;
         }
-        int newRad = dp(SharedConfig.bubbleRadius);
+        int newRad = dp(org.puregram.look.Bubbles.radius(isOut));
+        newRad = org.puregram.look.Bubbles.cacheKey(newRad); // PURE
         int idx;
         if (isTopNear && isBottomNear) {
             idx = 3;
@@ -595,7 +597,10 @@ public class MessageDrawable extends Drawable {
             Drawable background = getBackgroundDrawable();
             if (background != null) {
                 background.setBounds(bounds);
-                background.draw(canvas);
+                org.puregram.look.Bubbles.draw(canvas, background, isSelected); // PURE
+                if (org.puregram.look.Bubbles.hasOutline() && currentType != TYPE_PREVIEW) { // PURE
+                    org.puregram.look.Bubbles.drawOutline(canvas, makePath(null), isOut, alpha, resourcesProvider);
+                }
                 return;
             }
         }
@@ -607,14 +612,14 @@ public class MessageDrawable extends Drawable {
             rad = overrideRoundRadius;
             nearRad = overrideRoundRadius;
         } else if (overrideRounding > 0) {
-            rad = AndroidUtilities.lerp(dp(SharedConfig.bubbleRadius), Math.min(bounds.width(), bounds.height()) / 2, overrideRounding);
-            nearRad = AndroidUtilities.lerp(dp(Math.min(6, SharedConfig.bubbleRadius)), Math.min(bounds.width(), bounds.height()) / 2, overrideRounding);
+            rad = AndroidUtilities.lerp(dp(org.puregram.look.Bubbles.radius(isOut)), Math.min(bounds.width(), bounds.height()) / 2, overrideRounding);
+            nearRad = AndroidUtilities.lerp(dp(Math.min(6, org.puregram.look.Bubbles.radius(isOut))), Math.min(bounds.width(), bounds.height()) / 2, overrideRounding);
         } else if (currentType == TYPE_PREVIEW) {
             rad = dp(6);
             nearRad = dp(6);
         } else {
-            rad = dp(SharedConfig.bubbleRadius);
-            nearRad = dp(Math.min(6, SharedConfig.bubbleRadius));
+            rad = dp(org.puregram.look.Bubbles.radius(isOut));
+            nearRad = dp(Math.min(6, org.puregram.look.Bubbles.radius(isOut)));
         }
         int smallRad = dp(6);
 
@@ -649,7 +654,10 @@ public class MessageDrawable extends Drawable {
             generatePath(path, bounds, padding, rad, smallRad, nearRad, top, drawFullBottom, drawFullTop, paintToUse != null);
         }
 
-        canvas.drawPath(path, p);
+        org.puregram.look.Bubbles.draw(canvas, path, p, paintToUse == null && !renderingBackgroundCache, isSelected); // PURE
+        if (paintToUse == null && !renderingBackgroundCache && currentType != TYPE_PREVIEW && org.puregram.look.Bubbles.hasOutline()) { // PURE
+            org.puregram.look.Bubbles.drawOutline(canvas, path, isOut, alpha, resourcesProvider);
+        }
         if (gradientShader != null && isSelected && paintToUse == null) {
             int color = getColor(Theme.key_chat_outBubbleGradientSelectedOverlay);
             selectedPaint.setColor(ColorUtils.setAlphaComponent(color, (int) (Color.alpha(color) * alpha / 255f)));
@@ -670,14 +678,14 @@ public class MessageDrawable extends Drawable {
             rad = overrideRoundRadius;
             nearRad = overrideRoundRadius;
         } else if (overrideRounding > 0) {
-            rad = AndroidUtilities.lerp(dp(SharedConfig.bubbleRadius), Math.min(bounds.width(), bounds.height()) / 2, overrideRounding);
-            nearRad = AndroidUtilities.lerp(dp(Math.min(6, SharedConfig.bubbleRadius)), Math.min(bounds.width(), bounds.height()) / 2, overrideRounding);
+            rad = AndroidUtilities.lerp(dp(org.puregram.look.Bubbles.radius(isOut)), Math.min(bounds.width(), bounds.height()) / 2, overrideRounding);
+            nearRad = AndroidUtilities.lerp(dp(Math.min(6, org.puregram.look.Bubbles.radius(isOut))), Math.min(bounds.width(), bounds.height()) / 2, overrideRounding);
         } else if (currentType == TYPE_PREVIEW) {
             rad = dp(6);
             nearRad = dp(6);
         } else {
-            rad = dp(SharedConfig.bubbleRadius);
-            nearRad = dp(Math.min(6, SharedConfig.bubbleRadius));
+            rad = dp(org.puregram.look.Bubbles.radius(isOut));
+            nearRad = dp(Math.min(6, org.puregram.look.Bubbles.radius(isOut)));
         }
         int smallRad = dp(6);
         int top = Math.max(bounds.top, 0);
@@ -710,12 +718,15 @@ public class MessageDrawable extends Drawable {
         if (rad > heightHalf) {
             rad = heightHalf;
         }
+        final boolean pureNoTail = org.puregram.look.Bubbles.noTails() && currentType != TYPE_MEDIA && currentType != TYPE_PREVIEW; // PURE
         if (isOut) {
             // LEFT-BOTTOM <- RIGHT-BOTTOM
             if (drawFullBubble || currentType == TYPE_PREVIEW || customPaint || drawFullBottom) {
                 int radToUse = botButtonsBottom ? nearRad : rad;
                 if (currentType == TYPE_MEDIA) {
                     path.moveTo(bounds.right - dp(8) - radToUse, bounds.bottom - padding);
+                } else if (pureNoTail) { // PURE
+                    path.moveTo(bounds.right - dp(8) - rad, bounds.bottom - padding);
                 } else {
                     path.moveTo(bounds.right - dp(2.6f), bounds.bottom - padding);
                 }
@@ -765,7 +776,11 @@ public class MessageDrawable extends Drawable {
                     path.lineTo(bounds.right - padding, top - topY + currentBackgroundHeight);
                 }
             } else {
-                if (drawFullBubble || currentType == TYPE_PREVIEW || customPaint || drawFullBottom) {
+                if (pureNoTail) { // PURE
+                    path.lineTo(bounds.right - dp(8), bounds.bottom - padding - rad);
+                    rect.set(bounds.right - dp(8) - rad * 2, bounds.bottom - padding - rad * 2, bounds.right - dp(8), bounds.bottom - padding);
+                    path.arcTo(rect, 0, 90, false);
+                } else if (drawFullBubble || currentType == TYPE_PREVIEW || customPaint || drawFullBottom) {
                     path.lineTo(bounds.right - dp(8), bounds.bottom - padding - smallRad - dp(3));
                     rect.set(bounds.right - dp(8), bounds.bottom - padding - smallRad * 2 - dp(9), bounds.right - dp(7) + smallRad * 2, bounds.bottom - padding - dp(1));
                     path.arcTo(rect, 180, -83, false);
@@ -779,6 +794,8 @@ public class MessageDrawable extends Drawable {
 
                 if (currentType == TYPE_MEDIA) {
                     path.moveTo(bounds.left + dp(8) + radToUse, bounds.bottom - padding);
+                } else if (pureNoTail) { // PURE
+                    path.moveTo(bounds.left + dp(8) + rad, bounds.bottom - padding);
                 } else {
                     path.moveTo(bounds.left + dp(2.6f), bounds.bottom - padding);
                 }
@@ -822,7 +839,11 @@ public class MessageDrawable extends Drawable {
                     path.lineTo(bounds.left + padding, top - topY + currentBackgroundHeight);
                 }
             } else {
-                if (drawFullBubble || currentType == TYPE_PREVIEW || customPaint || drawFullBottom) {
+                if (pureNoTail) { // PURE
+                    path.lineTo(bounds.left + dp(8), bounds.bottom - padding - rad);
+                    rect.set(bounds.left + dp(8), bounds.bottom - padding - rad * 2, bounds.left + dp(8) + rad * 2, bounds.bottom - padding);
+                    path.arcTo(rect, 180, -90, false);
+                } else if (drawFullBubble || currentType == TYPE_PREVIEW || customPaint || drawFullBottom) {
                     path.lineTo(bounds.left + dp(8), bounds.bottom - padding - smallRad - dp(3));
                     rect.set(bounds.left + dp(7) - smallRad * 2, bounds.bottom - padding - smallRad * 2 - dp(9), bounds.left + dp(8), bounds.bottom - padding - dp(1));
                     path.arcTo(rect, 0, 83, false);

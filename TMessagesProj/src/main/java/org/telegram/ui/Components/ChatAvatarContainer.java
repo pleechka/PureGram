@@ -427,8 +427,21 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
         canvas.restore();
     }
 
+    private boolean pureNoTitle; // PURE
+
+    public void pureHide(boolean title, boolean avatar) { // PURE
+        pureNoTitle = title;
+        if (avatar) {
+            avatarImageView.setVisibility(GONE);
+        }
+        invalidate();
+    }
+
     @Override
     protected boolean drawChild(@NonNull Canvas canvas, View child, long drawingTime) {
+        if (pureNoTitle && child != avatarImageView) { // PURE
+            return false;
+        }
         if (child == avatarImageView) {
             final boolean hasTimer = timeItem != null && timeItem.getVisibility() == VISIBLE;
             final boolean hasCommunity = communityItem != null && communityItem.getVisibility() == VISIBLE;

@@ -504,6 +504,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private ViewPage[] viewPages;
     private ActionBarMenuItem passcodeItem;
     private ActionBarMenuItem pureAccountItem; // PURE
+    private org.puregram.look.Backdrop.EdgesView pureEdges; // PURE
+    private org.puregram.look.Backdrop.SnowView pureSnow; // PURE
     private ActionBarMenuItem downloadsItem;
     private DownloadProgressIcon downloadProgressIcon;
     private boolean downloadsItemVisible;
@@ -3993,6 +3995,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             contentView.addView(viewPage, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
             viewPage.dialogsType = initialDialogsType;
             viewPages[a] = viewPage;
+            if (a == pagesCount - 1) { // PURE
+                contentView.addView(pureEdges = new org.puregram.look.Backdrop.EdgesView(context, false, getResourceProvider()), LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
+            }
 
             viewPage.progressView = new FlickerLoadingView(context);
             viewPage.progressView.setViewType(FlickerLoadingView.DIALOG_CELL_TYPE);
@@ -5273,6 +5278,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         //if (!onlySelect || initialDialogsType == DIALOGS_TYPE_FORWARD) {
             final FrameLayout.LayoutParams layoutParams = LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT);
             contentView.addView(actionBar, layoutParams);
+            contentView.addView(pureSnow = new org.puregram.look.Backdrop.SnowView(context), LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT)); // PURE
         //}
         if (!onlySelect) {
             animatedStatusView = new AnimatedStatusView(context, 20, 60);
@@ -7017,6 +7023,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     public void onResume() {
         super.onResume();
         org.puregram.security.Secure.chatList(this, true); // PURE
+        if (pureEdges != null) { // PURE
+            pureEdges.update();
+        }
+        if (pureSnow != null) { // PURE
+            pureSnow.update();
+        }
         org.puregram.security.AccountButton.update(this, pureAccountItem); // PURE
         checkUi_itemPasscodeVisibility(); // PURE
         listViewTick();

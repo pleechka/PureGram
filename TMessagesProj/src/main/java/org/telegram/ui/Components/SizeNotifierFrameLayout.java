@@ -325,6 +325,27 @@ public class SizeNotifierFrameLayout extends FrameLayout implements Theme.Colora
             if (themeAnimationValue != 1f) {
                 backgroundView.invalidate();
             }
+            if (pureBackdrop == null) { // PURE
+                pureBackdrop = new org.puregram.look.Backdrop(this, false);
+                pureBackdrop.attach();
+            }
+            pureBackdrop.draw(canvas, getMeasuredWidth(), getMeasuredHeight() - bottomClip); // PURE
+        }
+
+        @Override
+        protected void onAttachedToWindow() { // PURE
+            super.onAttachedToWindow();
+            if (pureBackdrop != null) {
+                pureBackdrop.attach();
+            }
+        }
+
+        @Override
+        protected void onDetachedFromWindow() { // PURE
+            super.onDetachedFromWindow();
+            if (pureBackdrop != null) {
+                pureBackdrop.detach();
+            }
         }
 
         @Override
@@ -679,12 +700,22 @@ public class SizeNotifierFrameLayout extends FrameLayout implements Theme.Colora
         }
     }
 
+    private org.puregram.look.Backdrop pureBackdrop; // PURE
+    private org.puregram.look.Backdrop.Lightning pureLightning; // PURE
+
     private void checkSnowflake(Canvas canvas) {
-        if (backgroundView != null && Theme.canStartHolidayAnimation() && LiteMode.isEnabled(LiteMode.FLAG_CHAT_BACKGROUND)) {
+        if (backgroundView != null && org.puregram.look.Backdrop.lightningInChats()) { // PURE
+            if (pureLightning == null) {
+                pureLightning = new org.puregram.look.Backdrop.Lightning();
+            }
+            pureLightning.draw(backgroundView, canvas);
+        }
+        if (backgroundView != null && (Theme.canStartHolidayAnimation() || org.puregram.look.Backdrop.snowInChats()) && LiteMode.isEnabled(LiteMode.FLAG_CHAT_BACKGROUND)) {
             if (snowflakesEffect == null) {
                 snowflakesEffect = new SnowflakesEffect(1);
                 snowflakesEffect.setForcedColor(0xFFFFFFFF);
             }
+            snowflakesEffect.pureDensity = org.puregram.look.Backdrop.density(); // PURE
             snowflakesEffect.onDraw(backgroundView, canvas);
         }
     }

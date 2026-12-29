@@ -6569,6 +6569,7 @@ public class ChatActivity extends BaseFragment implements
                             canvas.translate(dp(24) * getSideMenuAlpha(), 0f);
                         }
                         imageReceiver.draw(canvas);
+                        org.puregram.look.Look.drawOnline(canvas, mcell, themeDelegate); // PURE
                         canvas.restore();
 
                         if (!replaceAnimation && child.getTranslationY() != 0) {
@@ -7151,6 +7152,7 @@ public class ChatActivity extends BaseFragment implements
         glassEngine.addScrolledView(chatListView);
 
         contentView.addView(chatListView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
+        contentView.addView(pureEdges = new org.puregram.look.Backdrop.EdgesView(context, true, themeDelegate), LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT)); // PURE
 
         chatActivityFadeView = new ChatActivityFadeView(context);
         chatActivityFadeView.setResourcesProvider(themeDelegate);
@@ -29910,7 +29912,7 @@ public class ChatActivity extends BaseFragment implements
         String callLink = callLink(pinnedMessageObject);
         pinnedMessageButtonShown = botButton != null || !TextUtils.isEmpty(callLink);
         SharedPreferences preferences = MessagesController.getNotificationsSettings(currentAccount);
-        if ((threadMessageObject == null || isTopic) && (chatInfo == null && userInfo == null || pinned_msg_id == 0 || !pinnedMessageIds.isEmpty() && pinnedMessageIds.get(0) == preferences.getInt("pin_" + dialog_id, 0)) || isReport() || actionBar != null && (actionBar.isActionModeShowed() || actionBar.isSearchFieldVisible())) {
+        if (org.puregram.look.Look.hidesPinned() && !isThreadChat() || (threadMessageObject == null || isTopic) && (chatInfo == null && userInfo == null || pinned_msg_id == 0 || !pinnedMessageIds.isEmpty() && pinnedMessageIds.get(0) == preferences.getInt("pin_" + dialog_id, 0)) || isReport() || actionBar != null && (actionBar.isActionModeShowed() || actionBar.isSearchFieldVisible())) {
             changed = hidePinnedMessageView(animated);
         } else {
             if (pinnedMessageView == null) {
@@ -31363,11 +31365,16 @@ public class ChatActivity extends BaseFragment implements
     Bulletin.Delegate bulletinDelegate;
 
     private boolean pureChatOpened; // PURE
+    private org.puregram.look.Backdrop.EdgesView pureEdges; // PURE
 
     @Override
     public void onResume() {
         super.onResume();
         org.puregram.security.ChatLock.onResume(this, dialog_id); // PURE
+        org.puregram.look.Look.header(actionBar, avatarContainer); // PURE
+        if (pureEdges != null) { // PURE
+            pureEdges.update();
+        }
         checkShowBlur(false);
         if (!pureChatOpened && !inPreviewMode) { // PURE
             pureChatOpened = true;

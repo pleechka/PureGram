@@ -77,6 +77,7 @@ public class SnowflakesEffect {
         }
     }
 
+    public float pureDensity = 1f; // PURE
     private final ArrayList<Particle> particles = new ArrayList<>();
     private final ArrayList<Particle> freeParticles = new ArrayList<>();
 
@@ -191,9 +192,9 @@ public class SnowflakesEffect {
         }
 
         int createPerFrame = viewType == 0 ? 1 : 10;
-        if (particles.size() < maxCount) {
+        if (particles.size() < maxCount * pureDensity) { // PURE
             for (int i = 0; i < createPerFrame; i++) {
-                if (particles.size() < maxCount && Utilities.random.nextFloat() > 0.7f) {
+                if (particles.size() < maxCount * pureDensity && Utilities.random.nextFloat() > 0.7f) {
                     int statusBarHeight = AndroidUtilities.statusBarHeight;
                     float cx = Utilities.random.nextFloat() * parent.getMeasuredWidth();
                     float cy;

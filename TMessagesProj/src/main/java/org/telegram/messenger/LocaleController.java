@@ -2634,7 +2634,11 @@ public class LocaleController {
         return text;
     }
 
-    public static String formatDateOnline(long date, boolean[] madeShorter) {
+    public static String formatDateOnline(long date, boolean[] madeShorter) { // PURE
+        return org.puregram.look.Look.exactTime(pureFormatDateOnline(date, madeShorter), date);
+    }
+
+    private static String pureFormatDateOnline(long date, boolean[] madeShorter) {
         try {
             date *= 1000;
             Calendar rightNow = Calendar.getInstance();

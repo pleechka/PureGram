@@ -2521,6 +2521,11 @@ public class AndroidUtilities {
     public static Typeface getTypeface(String assetPath) {
         synchronized (typefaceCache) {
             if (!typefaceCache.containsKey(assetPath)) {
+                final Typeface pureFont = org.puregram.look.Fonts.replace(assetPath); // PURE
+                if (pureFont != null) { // PURE
+                    typefaceCache.put(assetPath, pureFont);
+                    return pureFont;
+                }
                 try {
                     Typeface t;
                     if (Build.VERSION.SDK_INT >= 26) {

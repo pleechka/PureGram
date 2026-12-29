@@ -718,7 +718,7 @@ public class MessageObject {
     }
 
     public boolean shouldDrawReactions() {
-        if (isRepostPreview) {
+        if (isRepostPreview || org.puregram.look.Look.hidesReactions(this)) { // PURE
             return false;
         }
         return true;
@@ -8376,6 +8376,10 @@ public class MessageObject {
             return false;
         }
         text = FormattedDateSpan.restoreFormatedDateEntities(text);
+        if (!photoViewer) { // PURE
+            entities = org.puregram.look.Look.entities(entities, out);
+            org.puregram.look.Look.swatches(text);
+        }
         Spannable spannable = (Spannable) text;
         URLSpan[] spans = spannable.getSpans(0, text.length(), URLSpan.class);
         boolean hasUrls = spans != null && spans.length > 0;
@@ -8829,7 +8833,7 @@ public class MessageObject {
             }
         } else if (maxWidth == 0) {
             final boolean needDrawAvatarInternal = needDrawAvatarInternal();
-            maxWidth = generatedWithMinSize - dp(type == TYPE_ARTICLE ? 40 : 80);
+            maxWidth = generatedWithMinSize - dp(type == TYPE_ARTICLE ? 40 : org.puregram.look.Bubbles.margin(org.puregram.look.Look.isWide(this), 80, generatedWithMinSize)); // PURE
             if (sideMenuEnabled) {
                 // A rich message fills this width: the side menu shifts its bubble as far as the cell
                 // does (ChatMessageCell#getBackgroundDrawableLeft), one dp more as for the avatar.

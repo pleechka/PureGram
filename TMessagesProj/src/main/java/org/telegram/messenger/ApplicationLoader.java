@@ -339,6 +339,7 @@ public class ApplicationLoader extends Application {
         }
 
         NativeLoader.initNativeLibs(ApplicationLoader.applicationContext);
+        org.puregram.look.Fonts.install(); // PURE
 
         try {
             ConnectionsManager.native_setJava(false);

@@ -678,6 +678,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private int userInfoRow;
     private int channelInfoRow;
     private int usernameRow;
+    private int pureRow = -1; // PURE
+    private ArrayList<org.puregram.look.ProfileRows.Item> pureItems = new ArrayList<>(); // PURE
     private int notificationsDividerRow;
     private int notificationsRow;
     private int bizHoursRow;
@@ -1615,6 +1617,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
         private int currentColor;
         private Paint paint = new Paint();
+        private org.puregram.look.Backdrop pureBackdrop; // PURE
 
         public TopView(Context context) {
             super(context);
@@ -1689,12 +1692,18 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         protected void onAttachedToWindow() {
             super.onAttachedToWindow();
             emoji.attach();
+            if (pureBackdrop != null) { // PURE
+                pureBackdrop.attach();
+            }
         }
 
         @Override
         protected void onDetachedFromWindow() {
             super.onDetachedFromWindow();
             emoji.detach();
+            if (pureBackdrop != null) { // PURE
+                pureBackdrop.detach();
+            }
         }
 
         public final AnimatedFloat emojiLoadedT = new AnimatedFloat(this, 0, 440, CubicBezierInterpolator.EASE_OUT_QUINT);
@@ -1814,6 +1823,16 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         backgroundPaint.setAlpha((int) (0xFF * progressToGradient));
                         canvas.drawRect(0, 0, getMeasuredWidth(), y1, backgroundPaint);
                     }
+                }
+                if (userId != 0 && userId == getUserConfig().getClientUserId()) { // PURE
+                    if (pureBackdrop == null) {
+                        pureBackdrop = new org.puregram.look.Backdrop(this, true);
+                        pureBackdrop.attach();
+                    }
+                    canvas.save();
+                    canvas.clipRect(0, 0, getMeasuredWidth(), y1);
+                    pureBackdrop.draw(canvas, getMeasuredWidth(), y1);
+                    canvas.restore();
                 }
                 if (hasEmoji && !capturing) {
                     final float loadedScale = emojiLoadedT.set(isEmojiLoaded());
@@ -4921,6 +4940,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 onMemberClick(participant, false, view);
             } else if (position == addMemberRow) {
                 openAddMember();
+            } else if (pureRow >= 0 && position >= pureRow && position < pureRow + pureItems.size()) { // PURE
+                AndroidUtilities.addToClipboard(pureItems.get(position - pureRow).value);
+                BulletinFactory.of(ProfileActivity.this).createCopyBulletin(org.puregram.core.PureStrings.get("appearance.profile.copied")).show();
             } else if (position == usernameRow) {
                 processOnClickOrPress(position, view, x, y);
             } else if (position == linkedCommunityRow) {
@@ -6063,7 +6085,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         });
         ratingView.setOnClickListener(this::showStarRatingBottomSheet);
         if (userInfo != null) {
-            ratingView.set(userInfo.stars_rating);
+            ratingView.set(org.puregram.look.LookSettings.profileHideRating.get() ? null : userInfo.stars_rating); // PURE
         }
 
         avatarContainer2.addView(ratingView);
@@ -10108,7 +10130,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             if (uid == userId) {
                 userInfo = (TLRPC.UserFull) args[1];
                 if (ratingView != null) {
-                    ratingView.set(userInfo.stars_rating);
+                    ratingView.set(org.puregram.look.LookSettings.profileHideRating.get() ? null : userInfo.stars_rating); // PURE
                 }
                 if (storyView != null) {
                     storyView.setStories(userInfo.stories);
@@ -11404,7 +11426,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     ) {
         userInfo = value;
         if (ratingView != null) {
-            ratingView.set(userInfo.stars_rating);
+            ratingView.set(org.puregram.look.LookSettings.profileHideRating.get() ? null : userInfo.stars_rating); // PURE
         }
         if (storyView != null) {
             storyView.setStories(userInfo.stories);
@@ -11568,6 +11590,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         locationRow = -1;
         channelInfoRow = -1;
         usernameRow = -1;
+        pureRow = -1; // PURE
+        pureItems = org.puregram.look.ProfileRows.build(userId != 0 ? getMessagesController().getUser(userId) : null, currentChat); // PURE
         settingsTimerRow = -1;
         settingsKeyRow = -1;
         notificationsDividerRow = -1;
@@ -11758,7 +11782,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 if (!isBot && (hasPhone || !hasInfo)) {
                     phoneRow = rowCount++;
                 }
-                if (userInfo != null && !TextUtils.isEmpty(userInfo.about)) {
+                if (userInfo != null && !TextUtils.isEmpty(userInfo.about) && !org.puregram.look.LookSettings.profileHideAbout.get()) { // PURE
                     userInfoRow = rowCount++;
                 }
                 if (user != null && username != null) {
@@ -11783,6 +11807,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 }
                 if (isBot && user != null && user.bot_has_main_app) {
                     botAppRow = rowCount++;
+                }
+                if (!pureItems.isEmpty()) { // PURE
+                    pureRow = rowCount;
+                    rowCount += pureItems.size();
                 }
                 infoEndRow = rowCount - 1;
                 infoSectionRow = rowCount++;
@@ -11899,6 +11927,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             if (infoHeaderRowEmpty != -1) {
 //                infoEndRowEmpty = rowCount++;
             }
+            if (!pureItems.isEmpty()) { // PURE
+                pureRow = rowCount;
+                rowCount += pureItems.size();
+            }
             infoSectionRow = rowCount++;
             if (hasMedia) {
                 sharedMediaRow = rowCount++;
@@ -11917,7 +11949,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     infoHeaderRow = rowCount++;
                 }
                 if (chatInfo != null) {
-                    if (!TextUtils.isEmpty(chatInfo.about)) {
+                    if (!TextUtils.isEmpty(chatInfo.about) && !org.puregram.look.LookSettings.profileHideAbout.get()) { // PURE
                         channelInfoRow = rowCount++;
                     }
                     if (chatInfo.location instanceof TLRPC.TL_channelLocation) {
@@ -11940,6 +11972,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     notificationsDividerRow = rowCount++;
                 }
                 notificationsRow = rowCount++;
+            }
+            if (!pureItems.isEmpty()) { // PURE
+                pureRow = rowCount;
+                rowCount += pureItems.size();
             }
             if (rowCount > 0) {
                 infoSectionRow = rowCount++;
@@ -13281,7 +13317,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
         if (actionsView != null) {
             actionsView.beginApplyingActions();
-            actionsView.set(ProfileActionsView.KEY_SHARE, shareAction);
+            actionsView.set(ProfileActionsView.KEY_SHARE, shareAction && !org.puregram.look.LookSettings.profileHideShare.get()); // PURE
             actionsView.set(ProfileActionsView.KEY_CALL, callItemVisible);
             actionsView.set(ProfileActionsView.KEY_VIDEO, videoCallItemVisible);
             actionsView.set(ProfileActionsView.KEY_DISCUSS, discussAction);
@@ -14326,7 +14362,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     TextDetailCell detailCell = (TextDetailCell) holder.itemView;
                     boolean containsQr = false;
                     boolean containsGift = false;
-                    if (position == birthdayRow) {
+                    if (pureRow >= 0 && position >= pureRow && position < pureRow + pureItems.size()) { // PURE
+                        detailCell.setTextAndValue(pureItems.get(position - pureRow).value, pureItems.get(position - pureRow).title, false);
+                    } else if (position == birthdayRow) {
                         TLRPC.UserFull userFull = getMessagesController().getUserFull(userId);
                         if (userFull != null && userFull.birthday != null) {
                             final boolean today = BirthdayController.isToday(userFull);
@@ -15222,7 +15260,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             if (position == infoHeaderRow || position == membersHeaderRow || position == settingsSectionRow2 ||
                     position == numberSectionRow || position == helpHeaderRow || position == debugHeaderRow || position == botPermissionsHeader) {
                 return VIEW_TYPE_HEADER;
-            } else if (position == phoneRow || position == locationRow || position == numberRow || position == birthdayRow) {
+            } else if (position == phoneRow || position == locationRow || position == numberRow || position == birthdayRow || pureRow >= 0 && position >= pureRow && position < pureRow + pureItems.size()) { // PURE
                 return VIEW_TYPE_TEXT_DETAIL;
             } else if (position == usernameRow || position == setUsernameRow) {
                 return VIEW_TYPE_TEXT_DETAIL_MULTILINE;
@@ -16596,6 +16634,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             put(++pointer, userInfoRow, sparseIntArray);
             put(++pointer, channelInfoRow, sparseIntArray);
             put(++pointer, usernameRow, sparseIntArray);
+            for (int i = 0; i < 6; i++) { // PURE
+                put(++pointer, pureRow >= 0 && i < pureItems.size() ? pureRow + i : -1, sparseIntArray);
+            }
             put(++pointer, notificationsDividerRow, sparseIntArray);
             put(++pointer, reportDividerRow, sparseIntArray);
             put(++pointer, notificationsRow, sparseIntArray);
