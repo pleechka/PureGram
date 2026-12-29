@@ -79,6 +79,7 @@ import ImageTransparency
 import StickerPackPreviewUI
 import TextNodeWithEntities
 import PGHooks // PURE: chat screen points
+import PGFeaturesShared // PURE
 import EntityKeyboard
 import ChatTitleView
 import EmojiStatusComponent
@@ -1994,6 +1995,9 @@ extension ChatControllerImpl {
         }, updateForwardOptionsState: { [weak self] f in
             if let strongSelf = self {
                 strongSelf.updateChatPresentationInterfaceState(animated: true, interactive: true, { $0.updatedInterfaceState({ $0.withUpdatedForwardOptionsState(f($0.forwardOptionsState ?? ChatInterfaceForwardOptionsState(hideNames: false, hideCaptions: false, unhideNamesOnCaptionChange: false))) }) })
+                if let options = strongSelf.presentationInterfaceState.interfaceState.forwardOptionsState {
+                    PGForwardOptions.remember(hideNames: options.hideNames, hideCaptions: options.hideCaptions) // PURE
+                }
             }
         }, presentForwardOptions: { [weak self] sourceView in
             guard let self else {

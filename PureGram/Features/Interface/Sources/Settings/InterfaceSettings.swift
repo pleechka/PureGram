@@ -126,6 +126,9 @@ enum InterfaceSettings {
     static let rememberLastFolder = PGSetting<Bool>("interface.folders.rememberLast", default: false)
     /// The folder the list showed last, per account: 0 = «Все чаты», otherwise the filter id.
     static let lastFolder = PGAccountSetting<Int32>("interface.folders.lastFolder", default: 0, flags: [.noExport])
+    /// `PGFolderIcons.key` → `PGFolderIcon.stored`.
+    static let folderIcons = PGSetting<[String: String]>("interface.folders.icons", default: [:], flags: [.noExport])
+    static let folderIconsOnly = PGSetting<Bool>("interface.folders.iconsOnly", default: false)
     /// Extra height of the folder tab strip, pt (0…24).
     static let folderBarHeightOffset = PGSetting<Double>("interface.folders.barHeightOffset", default: 0.0)
 
@@ -242,6 +245,8 @@ enum InterfaceSettings {
         let _ = InterfaceSettings.compactFolderTabs
         let _ = InterfaceSettings.allChatsTitle
         let _ = InterfaceSettings.rememberLastFolder
+        let _ = InterfaceSettings.folderIcons
+        let _ = InterfaceSettings.folderIconsOnly
         let _ = InterfaceSettings.lastFolder
         let _ = InterfaceSettings.folderBarHeightOffset
 

@@ -86,8 +86,14 @@
   "extras.profile.administrators": "Администраторы",
   "extras.profile.recentActions": "Недавние действия",
   "extras.profile.showPinned": "Показать закреп",
+  "extras.selection.betweenFailed": "Не удалось загрузить сообщения между выделенными",
+  "extras.selection.betweenLimit#few": "Выделено {count} сообщения — больше за раз нельзя",
+  "extras.selection.betweenLimit#many": "Выделено {count} сообщений — больше за раз нельзя",
+  "extras.selection.betweenLimit#one": "Выделено {count} сообщение — больше за раз нельзя",
+  "extras.selection.betweenLimit#other": "Выделено {count} сообщения — больше за раз нельзя",
   "extras.selection.forwardWithoutAuthor": "Переслать без автора",
   "extras.selection.forwarded": "Переслано",
   "extras.selection.saveToCloud": "В Избранное",
-  "extras.selection.savedToCloud": "Сохранено в Избранное"
+  "extras.selection.savedToCloud": "Сохранено в Избранное",
+  "extras.selection.selectBetween": "Выделить всё между"
 }

@@ -5559,9 +5559,7 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
         }
         self.historyNode.justSentTextMessage = true
         
-        if let richTextInputNode = textInputPanelNode.richTextInputNode, richTextInputNode.isInputFirstResponder {
-            richTextInputNode.applyAutocorrection()
-        }
+        textInputPanelNode.commitAutocorrection()
         
         var effectivePresentationInterfaceState = self.chatPresentationInterfaceState
         

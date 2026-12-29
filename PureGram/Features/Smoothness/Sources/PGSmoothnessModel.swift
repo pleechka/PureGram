@@ -166,6 +166,13 @@ struct PGSmoothnessHitch: Codable, Equatable {
     var thermal: Int = 0
     var lowPower: Bool = false
     var memory: Int = 0
+    /// Milliseconds the main thread's turns took, and [from the hitch's start, length] of each noticeable one.
+    var busy: Double?
+    var turns: [[Double]]?
+    /// The clock on another thread: its ticks during the hitch and the longest pause between them, milliseconds.
+    var clockTicks: Int?
+    var clockPause: Double?
+    var layers: [String: Int]?
 }
 
 /// One start of the app while the measurement was on.
@@ -356,6 +363,22 @@ enum PGSmoothness {
     /// A pause this long is written down even when nothing moves. Seconds.
     static let pause: Double = 0.05
     static let maximumHitches = 400
+
+    static func gaps(times: [UInt64], from: UInt64, to: UInt64) -> (count: Int, longest: Double) {
+        var last = from
+        var count = 0
+        var longest: UInt64 = 0
+        for time in times where time > from && time < to {
+            count += 1
+            longest = max(longest, time - last)
+            last = time
+        }
+        if to > last {
+            longest = max(longest, to - last)
+        }
+        return (count, Double(longest) / 1_000_000_000.0)
+    }
+
     static let maximumStacks = 4000
 
     static func rateName(_ interval: Double) -> String {

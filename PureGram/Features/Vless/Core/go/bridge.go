@@ -1,4 +1,4 @@
-// Package main is the C bridge of PureGram's VLESS core: a thin wrapper around xray-core that
+// Package main is the C bridge of PureGram's proxy core: a thin wrapper around xray-core that
 // starts one instance from a JSON config. Built as a c-archive and linked into the dynamic
 // framework PGXrayCore by ../build-core.sh; the app opens that framework with dlopen only when
 // the user switches the VPN on, so this runtime does not start otherwise.
@@ -35,8 +35,8 @@ import (
 	"github.com/xtls/xray-core/features/stats"
 	"github.com/xtls/xray-core/infra/conf/serial"
 
-	// What PGXrayConfig.swift can produce: a SOCKS5 inbound, a VLESS outbound over tcp / ws / grpc /
-	// httpupgrade / xhttp with tls or reality, a freedom outbound, stats and policy. The JSON loader
+	// What PGXrayConfig.swift can produce: a SOCKS5 inbound, a VLESS, VMess, Trojan or
+	// Shadowsocks outbound over tcp / ws / grpc / httpupgrade / xhttp with tls or reality, a freedom outbound, stats and policy. The JSON loader
 	// (infra/conf) already pulls these packages in; importing them here keeps their registrations
 	// explicit. main/distro/all is not used: it adds the command-line tools and the TOML / YAML /
 	// remote config loaders, which the app never needs.
@@ -47,8 +47,12 @@ import (
 	_ "github.com/xtls/xray-core/app/proxyman/outbound"
 	_ "github.com/xtls/xray-core/app/stats"
 	_ "github.com/xtls/xray-core/proxy/freedom"
+	_ "github.com/xtls/xray-core/proxy/shadowsocks"
+	_ "github.com/xtls/xray-core/proxy/shadowsocks_2022"
 	_ "github.com/xtls/xray-core/proxy/socks"
+	_ "github.com/xtls/xray-core/proxy/trojan"
 	_ "github.com/xtls/xray-core/proxy/vless/outbound"
+	_ "github.com/xtls/xray-core/proxy/vmess/outbound"
 	_ "github.com/xtls/xray-core/transport/internet/grpc"
 	_ "github.com/xtls/xray-core/transport/internet/headers/http"
 	_ "github.com/xtls/xray-core/transport/internet/headers/noop"

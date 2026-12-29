@@ -33,6 +33,7 @@ public enum PGProfileExportModule {
 
         // Chat export: entry points; temporary trees of old jobs are removed off the main thread.
         PGChatExportMenu.register()
+        PGChatToolsMenu.register()
         PGChatExportManager.shared.removeStaleJobs()
     }
 }

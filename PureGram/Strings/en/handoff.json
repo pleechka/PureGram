@@ -1,0 +1,10 @@
+{
+  "handoff.close": "Close",
+  "handoff.failure.interrupted": "The transfer broke off. Please share again.",
+  "handoff.failure.items": "This could not be read. Save the file to Files and send it from a chat.",
+  "handoff.failure.noAnswer": "PureGram did not answer. Open it, log in if needed, and share again.",
+  "handoff.failure.title": "Could not hand it over",
+  "handoff.progress.text": "You will choose the recipient in the app.",
+  "handoff.progress.title": "Handing over to PureGram…",
+  "handoff.receive.failed": "The files did not arrive. Please share again."
+}

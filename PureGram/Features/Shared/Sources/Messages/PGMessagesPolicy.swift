@@ -36,6 +36,10 @@ public enum PGMessagesPolicy {
         return PGMessagesSettings.hideSendAsButton.value
     }
 
+    public static var hidesAIButton: Bool {
+        return PGMessagesSettings.hideAIButton.value
+    }
+
     /// The channel is in the local creator mode on this account: the composer opens, messages stay
     /// on this device (see PGLocalCreatorMode in PGMessages).
     public static func isLocalCreatorMode(accountId: AccountRecordId, peerId: PeerId) -> Bool {

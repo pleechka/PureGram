@@ -1,4 +1,4 @@
-load("@build_bazel_rules_swift//swift:swift.bzl", "swift_library")
+load("@build_bazel_rules_swift//swift:swift.bzl", "swift_library", "swift_test")
 
 # Feature module PGVless («VPN по подписке»). Owner: W3-5.
 # May depend on everything below TelegramUI; never on TelegramUI or another PG<Feature> module
@@ -32,6 +32,20 @@ swift_library(
     ],
     visibility = [
         "//visibility:public",
+    ],
+)
+
+swift_test(
+    name = "PGVlessTests",
+    srcs = [
+        "Sources/Core/PGXrayConfig.swift",
+        "Sources/Model/PGVlessModel.swift",
+        "Sources/Parsing/PGVlessParsers.swift",
+    ] + glob([
+        "Tests/**/*.swift",
+    ]),
+    copts = [
+        "-warnings-as-errors",
     ],
 )
 

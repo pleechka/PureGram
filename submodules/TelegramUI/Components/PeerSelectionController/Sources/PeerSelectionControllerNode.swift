@@ -30,6 +30,7 @@ import EdgeEffect
 import UndoUI
 import GlassBackgroundComponent
 import ButtonComponent
+import PGFeaturesShared // PURE
 
 final class PeerSelectionControllerNode: ASDisplayNode {
     private let context: AccountContext
@@ -172,6 +173,8 @@ final class PeerSelectionControllerNode: ASDisplayNode {
         self.presentationInterfaceState = self.presentationInterfaceState.updatedInterfaceState { $0.withUpdatedForwardMessageIds(forwardedMessageIds) }
         if pgHidesSenderNames { // PURE: «Переслать без автора» — names hidden from the start, the options menu can show them
             self.presentationInterfaceState = self.presentationInterfaceState.updatedInterfaceState { $0.withUpdatedForwardOptionsState(ChatInterfaceForwardOptionsState(hideNames: true, hideCaptions: false, unhideNamesOnCaptionChange: false)) }
+        } else if !forwardedMessageIds.isEmpty, let options = PGForwardOptions.remembered { // PURE
+            self.presentationInterfaceState = self.presentationInterfaceState.updatedInterfaceState { $0.withUpdatedForwardOptionsState(ChatInterfaceForwardOptionsState(hideNames: options.hideNames, hideCaptions: options.hideCaptions, unhideNamesOnCaptionChange: false)) }
         }
         self.presentationInterfaceStatePromise.set(self.presentationInterfaceState)
 
@@ -438,6 +441,9 @@ final class PeerSelectionControllerNode: ASDisplayNode {
         }, updateForwardOptionsState: { [weak self] f in
             if let strongSelf = self {
                 strongSelf.updateChatPresentationInterfaceState(animated: true, { $0.updatedInterfaceState({ $0.withUpdatedForwardOptionsState(f($0.forwardOptionsState ?? ChatInterfaceForwardOptionsState(hideNames: false, hideCaptions: false, unhideNamesOnCaptionChange: false))) }) })
+                if !pgHidesSenderNames, let options = strongSelf.presentationInterfaceState.interfaceState.forwardOptionsState {
+                    PGForwardOptions.remember(hideNames: options.hideNames, hideCaptions: options.hideCaptions) // PURE
+                }
             }
         }, presentForwardOptions: { [weak self] sourceNode in
             guard let strongSelf = self else  {

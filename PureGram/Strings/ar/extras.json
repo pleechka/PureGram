@@ -88,8 +88,16 @@
   "extras.profile.administrators": "المشرفون",
   "extras.profile.recentActions": "الإجراءات الأخيرة",
   "extras.profile.showPinned": "إظهار المثبّت",
+  "extras.selection.betweenFailed": "تعذّر تحميل الرسائل بين المحددة",
+  "extras.selection.betweenLimit#few": "تم تحديد {count} رسائل، وهو الحد الأقصى في المرة الواحدة",
+  "extras.selection.betweenLimit#many": "تم تحديد {count} رسالة، وهو الحد الأقصى في المرة الواحدة",
+  "extras.selection.betweenLimit#one": "تم تحديد رسالة واحدة، وهو الحد الأقصى في المرة الواحدة",
+  "extras.selection.betweenLimit#other": "تم تحديد {count} رسالة، وهو الحد الأقصى في المرة الواحدة",
+  "extras.selection.betweenLimit#two": "تم تحديد رسالتين، وهو الحد الأقصى في المرة الواحدة",
+  "extras.selection.betweenLimit#zero": "تم تحديد {count} رسالة، وهو الحد الأقصى في المرة الواحدة",
   "extras.selection.forwardWithoutAuthor": "إعادة توجيه دون الكاتب",
   "extras.selection.forwarded": "تمت إعادة التوجيه",
   "extras.selection.saveToCloud": "إلى الرسائل المحفوظة",
-  "extras.selection.savedToCloud": "حُفظت في الرسائل المحفوظة"
+  "extras.selection.savedToCloud": "حُفظت في الرسائل المحفوظة",
+  "extras.selection.selectBetween": "تحديد كل ما بينهما"
 }

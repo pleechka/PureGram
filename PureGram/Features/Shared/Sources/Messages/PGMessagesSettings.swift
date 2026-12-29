@@ -41,6 +41,11 @@ public enum PGMessagesSettings {
     public static let hideSendAsButton = PGSetting<Bool>("sending.hideSendAsButton", default: false)
     /// PureGram: `PGSilentSendingMode`.
     public static let silentSending = PGSetting<String>("sending.silent", default: PGSilentSendingMode.never.rawValue)
+    public static let hideAIButton = PGSetting<Bool>("sending.hideAIButton", default: false)
+    public static let renameFiles = PGSetting<Bool>("sending.renameFiles", default: true)
+    public static let rememberForwardOptions = PGSetting<Bool>("sending.rememberForwardOptions", default: true)
+    static let forwardHideNames = PGSetting<Bool>("sending.forwardHideNames", default: false, flags: [.noExport])
+    static let forwardHideCaptions = PGSetting<Bool>("sending.forwardHideCaptions", default: false, flags: [.noExport])
 
     // MARK: Translation («Перевод»)
     public static let translationService = PGSetting<String>("translation.service", default: PGTranslationServiceKind.telegram.rawValue)
@@ -78,6 +83,9 @@ public enum PGMessagesSettings {
     // state lives in the account's Postbox (PGMessages, `PGPinnedTailStore`).
     public static let unlimitedSearchHistory = PGSetting<Bool>("chats.unlimitedSearchHistory", default: false)
     public static let hideGreetingSticker = PGSetting<Bool>("chats.hideGreetingSticker", default: false)
+    public static let hideJoinedContacts = PGSetting<Bool>("chats.hideJoinedContacts", default: true)
+    /// The state of `hideJoinedContacts` this account's chat list was last brought to.
+    public static let hideJoinedContactsApplied = PGAccountSetting<Bool>("chats.hideJoinedContactsApplied", default: false, flags: [.noExport])
     public static let keywordFilter = PGSetting<Bool>("chats.keywordFilter", default: false)
     public static let keywords = PGSetting<[String]>("chats.keywords", default: [])
     /// PureGram: what the filter matches is left out of groups and channels instead of being dimmed.
@@ -115,6 +123,13 @@ public enum PGMessagesSettings {
         let _ = PGMessagesSettings.sendOnReturn
         let _ = PGMessagesSettings.hideSendAsButton
         let _ = PGMessagesSettings.silentSending
+        let _ = PGMessagesSettings.hideAIButton
+        let _ = PGMessagesSettings.renameFiles
+        let _ = PGMessagesSettings.rememberForwardOptions
+        let _ = PGMessagesSettings.forwardHideNames
+        let _ = PGMessagesSettings.forwardHideCaptions
+        let _ = PGMessagesSettings.hideJoinedContacts
+        let _ = PGMessagesSettings.hideJoinedContactsApplied
         let _ = PGMessagesSettings.translationService
         let _ = PGMessagesSettings.translationThirdPartyAccepted
         let _ = PGMessagesSettings.quickTranslateButton

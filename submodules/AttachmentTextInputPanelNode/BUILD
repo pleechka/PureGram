@@ -13,6 +13,7 @@ swift_library(
         # PURE: PureGram hook points
         "//PureGram/PGCore:PGCore",
         "//PureGram/PGHooks:PGHooks",
+        "//PureGram/Features/Shared:PGFeaturesShared",
         "//submodules/SSignalKit/SwiftSignalKit:SwiftSignalKit",
         "//submodules/AsyncDisplayKit:AsyncDisplayKit",
         "//submodules/Display:Display",

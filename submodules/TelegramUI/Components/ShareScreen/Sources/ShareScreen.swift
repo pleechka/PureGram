@@ -582,7 +582,9 @@ public final class ShareScreen: ViewControllerComponentContainer {
     }
 
     private func updateExternalStatus(_ status: ShareControllerExternalStatus) {
-        guard let configuration = self.externalConfiguration, !self.uploadCompleted else { return }
+        guard !self.uploadCompleted else { return }
+        // PURE: the app itself sends external items too (files of the share extension); upstream only follows the extension's and leaves the sheet open
+        let environment: ShareControllerEnvironment = self.externalConfiguration?.environment ?? ShareControllerAppEnvironment(sharedContext: self.context.sharedContext)
         let data = self.context.sharedContext.currentPresentationData.with { $0 }
         if self.loadingNode == nil { self.caption = self.captureCaption?() ?? self.caption }
         self.endEditing()
@@ -594,7 +596,7 @@ public final class ShareScreen: ViewControllerComponentContainer {
         if let loadingNode = self.loadingNode as? ShareProlongedLoadingContainerNode {
             if displaysProgress { loadingNode.setDisplaysProgress(true, animated: true) }
         } else {
-            self.loadingNode = ShareProlongedLoadingContainerNode(theme: data.theme, strings: data.strings, forceNativeAppearance: true, environment: configuration.environment, displaysProgress: displaysProgress)
+            self.loadingNode = ShareProlongedLoadingContainerNode(theme: data.theme, strings: data.strings, forceNativeAppearance: true, environment: environment, displaysProgress: displaysProgress)
         }
         let loadingState: ShareLoadingState
         switch status {

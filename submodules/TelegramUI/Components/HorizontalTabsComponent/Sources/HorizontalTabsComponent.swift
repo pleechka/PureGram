@@ -226,6 +226,8 @@ public final class HorizontalTabsComponent: Component {
             public let text: String
             public let entities: [MessageTextEntity]
             public let enableAnimations: Bool
+            public var pgIcon: UIImage? // PURE: folder icons
+            public var pgHidesText: Bool = false
             
             public init(text: String, entities: [MessageTextEntity], enableAnimations: Bool) {
                 self.text = text
@@ -1214,6 +1216,7 @@ private final class ItemComponent: Component {
         let containerView: ContextControllerSourceView
         
         var titleContent: ComponentView<Empty>?
+        var pgIconView: UIImageView? // PURE: folder icons
         var customContent: ComponentView<Empty>?
         var badge: ComponentView<Empty>?
         var deleteIcon: (button: HighlightTrackingButton, icon: UIImageView)?
@@ -1355,7 +1358,7 @@ private final class ItemComponent: Component {
                 
                 let font = Font.medium(15.0)
                 
-                let rawAttributedString = ChatTextInputStateText(text: title.text, attributes: title.entities.compactMap { entity -> ChatTextInputStateTextAttribute? in
+                let rawAttributedString = ChatTextInputStateText(text: title.pgHidesText ? "" : title.text, attributes: (title.pgHidesText ? [] : title.entities).compactMap { entity -> ChatTextInputStateTextAttribute? in
                     if case let .CustomEmoji(_, fileId) = entity.type {
                         return ChatTextInputStateTextAttribute(type: .customEmoji(stickerPack: nil, fileId: fileId, enableAnimation: title.enableAnimations), range: entity.range)
                     }
@@ -1385,6 +1388,27 @@ private final class ItemComponent: Component {
             } else if let titleContent = self.titleContent {
                 self.titleContent = nil
                 titleContent.view?.removeFromSuperview()
+            }
+            
+            // PURE: folder icons
+            var pgIconWidth: CGFloat = 0.0
+            if case let .title(title) = component.tab.content, let icon = title.pgIcon {
+                let iconView: UIImageView
+                if let current = self.pgIconView {
+                    iconView = current
+                } else {
+                    iconView = UIImageView()
+                    self.pgIconView = iconView
+                    self.extractedContainerView.contentView.addSubview(iconView)
+                }
+                iconView.image = icon
+                iconView.tintColor = component.theme.chat.inputPanel.panelControlColor
+                transition.setFrame(view: iconView, frame: CGRect(origin: CGPoint(x: sideInset, y: floorToScreenPixels((size.height - icon.size.height) * 0.5)), size: icon.size))
+                pgIconWidth = icon.size.width + (title.pgHidesText ? 0.0 : 5.0)
+                size.width += pgIconWidth
+            } else if let iconView = self.pgIconView {
+                self.pgIconView = nil
+                iconView.removeFromSuperview()
             }
             
             var customContentSize: CGSize?
@@ -1508,7 +1532,7 @@ private final class ItemComponent: Component {
             size.width += sideInset
             
             if let titleView = self.titleContent?.view, let titleContentSize {
-                let titleFrame = CGRect(origin: CGPoint(x: sideInset, y: floorToScreenPixels((size.height - titleContentSize.height) * 0.5)), size: titleContentSize)
+                let titleFrame = CGRect(origin: CGPoint(x: sideInset + pgIconWidth, y: floorToScreenPixels((size.height - titleContentSize.height) * 0.5)), size: titleContentSize)
                 if titleView.superview == nil {
                     titleView.layer.anchorPoint = CGPoint()
                     self.extractedContainerView.contentView.addSubview(titleView)

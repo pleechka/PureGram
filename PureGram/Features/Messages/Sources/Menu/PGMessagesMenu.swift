@@ -89,6 +89,9 @@ enum PGMessagesMenu {
         let input = PGMessagesMenu.sendingInputSection
         PGMenuRegistry.register(toggle("sending.sendOnReturn", section: input, order: 100, setting: PGMessagesSettings.sendOnReturn, title: { PGStrings.Sending.Menu.sendOnReturn }, subtitle: { PGStrings.Sending.Menu.sendOnReturnInfo }))
         PGMenuRegistry.register(toggle("sending.hideSendAs", section: input, order: 200, setting: PGMessagesSettings.hideSendAsButton, title: { PGStrings.Sending.Menu.hideSendAs }))
+        PGMenuRegistry.register(toggle("sending.hideAI", section: input, order: 220, setting: PGMessagesSettings.hideAIButton, title: { PGStrings.Sending.Menu.hideAI }, subtitle: { PGStrings.Sending.Menu.hideAIInfo }))
+        PGMenuRegistry.register(toggle("sending.renameFiles", section: input, order: 240, setting: PGMessagesSettings.renameFiles, title: { PGStrings.Sending.Menu.renameFiles }, subtitle: { PGStrings.Sending.Menu.renameFilesInfo }))
+        PGMenuRegistry.register(toggle("sending.rememberForward", section: input, order: 260, setting: PGMessagesSettings.rememberForwardOptions, title: { PGStrings.Sending.Menu.rememberForward }, subtitle: { PGStrings.Sending.Menu.rememberForwardInfo }))
         PGMenuRegistry.register(PGMenuRow(id: "sending.silent", section: input, order: 300, title: { PGStrings.Sending.Menu.silent }, kind: .choice(.global(PGMessagesSettings.silentSending), options: [
             PGMenuChoiceOption(value: PGSilentSendingMode.never.rawValue, title: { PGStrings.Sending.Menu.silentNever }),
             PGMenuChoiceOption(value: PGSilentSendingMode.ghostMode.rawValue, title: { PGStrings.Sending.Menu.silentGhostMode }),
@@ -148,6 +151,7 @@ enum PGMessagesMenu {
         let section = PGMenuSectionID.messagesChats
         PGMenuRegistry.register(toggle("chats.unlimitedSearch", section: section, order: 200, setting: PGMessagesSettings.unlimitedSearchHistory, title: { PGStrings.Chats.Menu.unlimitedSearch }, subtitle: { PGStrings.Chats.Menu.unlimitedSearchInfo }))
         PGMenuRegistry.register(toggle("chats.hideGreeting", section: section, order: 300, setting: PGMessagesSettings.hideGreetingSticker, title: { PGStrings.Chats.Menu.hideGreeting }, subtitle: { PGStrings.Chats.Menu.hideGreetingInfo }))
+        PGMenuRegistry.register(toggle("chats.hideJoinedContacts", section: section, order: 350, setting: PGMessagesSettings.hideJoinedContacts, title: { PGStrings.Chats.Menu.hideJoined }, subtitle: { PGStrings.Chats.Menu.hideJoinedInfo }))
         PGMenuRegistry.register(toggle("chats.keywordFilter", section: section, order: 400, setting: PGMessagesSettings.keywordFilter, title: { PGStrings.Chats.Menu.keywordFilter }, subtitle: { PGStrings.Chats.Menu.keywordFilterInfo }))
         PGMenuRegistry.register(tab: PGMenuTabDescriptor(id: PGMessagesMenu.keywordsTab, parent: .category(.messages), title: { PGStrings.Chats.Keywords.title }, makeScreen: { context in
             return pgMakeKeywordsScreen(menuContext: context)

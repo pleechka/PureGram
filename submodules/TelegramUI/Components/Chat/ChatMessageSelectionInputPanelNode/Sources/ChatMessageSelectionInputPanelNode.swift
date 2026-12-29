@@ -196,6 +196,7 @@ public final class ChatMessageSelectionInputPanelNode: ChatInputPanelNode {
     // PURE: «В Избранное» / «Переслать без автора» (PGExtrasPolicy.showsSelectionPanelButtons, PGExtrasUIHooks.selectionAction)
     private let pgCloudButton = GlassButtonView()
     private let pgForwardWithoutAuthorButton = GlassButtonView()
+    private let pgSelectBetweenButton = GlassButtonView()
     
     private let reactionOverlayContainer: ChatMessageSelectionInputPanelNodeViewForOverlayContent
     
@@ -647,6 +648,12 @@ extension ChatMessageSelectionInputPanelNode {
         self.pgForwardWithoutAuthorButton.isHidden = true
         self.view.addSubview(self.pgCloudButton)
         self.view.addSubview(self.pgForwardWithoutAuthorButton)
+        self.pgSelectBetweenButton.icon = "Chat/Context Menu/SelectAll"
+        self.pgSelectBetweenButton.isAccessibilityElement = true
+        self.pgSelectBetweenButton.accessibilityLabel = PGStrings.Extras.Selection.selectBetween
+        self.pgSelectBetweenButton.isHidden = true
+        self.view.addSubview(self.pgSelectBetweenButton)
+        self.pgSelectBetweenButton.button.addTarget(self, action: #selector(self.pgSelectBetweenButtonPressed), for: .touchUpInside)
         self.pgCloudButton.button.addTarget(self, action: #selector(self.pgCloudButtonPressed), for: .touchUpInside)
         self.pgForwardWithoutAuthorButton.button.addTarget(self, action: #selector(self.pgForwardWithoutAuthorButtonPressed), for: .touchUpInside)
     }
@@ -657,6 +664,7 @@ extension ChatMessageSelectionInputPanelNode {
         let isShown = PGExtrasPolicy.showsSelectionPanelButtons && !isSecretChat && !self.peerMedia
         self.pgCloudButton.isHidden = !isShown
         self.pgForwardWithoutAuthorButton.isHidden = !isShown
+        self.pgSelectBetweenButton.isHidden = !isShown || self.selectedMessages.count < 2 || self.pgSelectionThread == nil
         if !isShown {
             return buttons
         }
@@ -671,6 +679,10 @@ extension ChatMessageSelectionInputPanelNode {
         result.removeAll(where: { $0 === self.reportButton })
         let index = result.firstIndex(where: { $0 === self.forwardButton }) ?? result.count
         result.insert(contentsOf: [self.pgCloudButton, self.pgForwardWithoutAuthorButton], at: index)
+        if !self.pgSelectBetweenButton.isHidden {
+            self.pgSelectBetweenButton.isEnabled = true
+            result.insert(self.pgSelectBetweenButton, at: index)
+        }
         return result
     }
 
@@ -680,6 +692,36 @@ extension ChatMessageSelectionInputPanelNode {
 
     @objc fileprivate func pgForwardWithoutAuthorButtonPressed() {
         self.pgPerformExtraAction(.forwardWithoutAuthor, sourceView: self.pgForwardWithoutAuthorButton)
+    }
+
+    /// The part of the chat the selection is in: a chat or a forum topic; nil where a range has no meaning.
+    private var pgSelectionThread: (peerId: EnginePeer.Id, threadId: Int64?)? {
+        guard let state = self.presentationInterfaceState else {
+            return nil
+        }
+        switch state.subject {
+        case nil, .message:
+            break
+        default:
+            return nil
+        }
+        switch state.chatLocation {
+        case let .peer(peerId):
+            return (peerId, nil)
+        case let .replyThread(message):
+            return message.isForumPost ? (message.peerId, message.threadId) : nil
+        case .customChatContents:
+            return nil
+        }
+    }
+
+    @objc fileprivate func pgSelectBetweenButtonPressed() {
+        guard let context = self.context, let location = self.pgSelectionThread else {
+            return
+        }
+        PGExtrasUIHooks.selectBetween(PGExtrasSelectionRange(context: context, peerId: location.peerId, threadId: location.threadId, messageIds: Array(self.selectedMessages), completion: { [weak self] messageIds in
+            self?.interfaceInteraction?.beginMessageSelection(messageIds, { _ in })
+        }))
     }
 
     private func pgPerformExtraAction(_ action: PGExtrasSelectionAction, sourceView: UIView) {

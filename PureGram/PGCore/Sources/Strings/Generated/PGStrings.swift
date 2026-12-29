@@ -5799,6 +5799,390 @@ public enum PGStrings {
         }
     }
 
+    public enum ChatTools {
+        public enum Duplicates {
+            /// Delete {count} copies? This can't be undone.
+            public static func confirm(count: Swift.Int) -> Swift.String {
+                return PGLocalization.shared.plural("chatTools.duplicates.confirm", count: count, [])
+            }
+
+            /// {count} copies
+            public static func copies(count: Swift.Int) -> Swift.String {
+                return PGLocalization.shared.plural("chatTools.duplicates.copies", count: count, [])
+            }
+
+            /// Delete {count} copies
+            public static func delete(count: Swift.Int) -> Swift.String {
+                return PGLocalization.shared.plural("chatTools.duplicates.delete", count: count, [])
+            }
+
+            /// Size of the copies: {size}.
+            public static func deleteFooter(size: Swift.String) -> Swift.String {
+                return PGLocalization.shared.format("chatTools.duplicates.deleteFooter", [("size", size)])
+            }
+
+            /// Delete for everyone
+            public static var deleteForEveryone: Swift.String {
+                return PGLocalization.shared.string("chatTools.duplicates.deleteForEveryone")
+            }
+
+            /// Delete for me
+            public static var deleteForMe: Swift.String {
+                return PGLocalization.shared.string("chatTools.duplicates.deleteForMe")
+            }
+
+            /// {count} copies deleted
+            public static func deleted(count: Swift.Int) -> Swift.String {
+                return PGLocalization.shared.plural("chatTools.duplicates.deleted", count: count, [])
+            }
+
+            /// No duplicates found.
+            public static var empty: Swift.String {
+                return PGLocalization.shared.string("chatTools.duplicates.empty")
+            }
+
+            /// {count} repeated files
+            public static func groups(count: Swift.Int) -> Swift.String {
+                return PGLocalization.shared.plural("chatTools.duplicates.groups", count: count, [])
+            }
+
+            /// Tap a row to open the photo or video in the chat or to keep all of its copies.
+            public static var groupsFooter: Swift.String {
+                return PGLocalization.shared.string("chatTools.duplicates.groupsFooter")
+            }
+
+            /// Finds identical photos and videos in the chat and deletes the extra copies. The earliest message stays.
+            public static var info: Swift.String {
+                return PGLocalization.shared.string("chatTools.duplicates.info")
+            }
+
+            /// Keep all copies
+            public static var keepAll: Swift.String {
+                return PGLocalization.shared.string("chatTools.duplicates.keepAll")
+            }
+
+            /// You can't delete these messages
+            public static var noRights: Swift.String {
+                return PGLocalization.shared.string("chatTools.duplicates.noRights")
+            }
+
+            /// Open the copy
+            public static var openCopy: Swift.String {
+                return PGLocalization.shared.string("chatTools.duplicates.openCopy")
+            }
+
+            /// Open the earliest
+            public static var openOriginal: Swift.String {
+                return PGLocalization.shared.string("chatTools.duplicates.openOriginal")
+            }
+
+            /// Photo
+            public static var photo: Swift.String {
+                return PGLocalization.shared.string("chatTools.duplicates.photo")
+            }
+
+            /// {count} photos and videos checked.
+            public static func scanned(count: Swift.Int) -> Swift.String {
+                return PGLocalization.shared.plural("chatTools.duplicates.scanned", count: count, [])
+            }
+
+            /// {count} photos and videos checked…
+            public static func scanning(count: Swift.Int) -> Swift.String {
+                return PGLocalization.shared.plural("chatTools.duplicates.scanning", count: count, [])
+            }
+
+            /// Delete the copies
+            public static var select: Swift.String {
+                return PGLocalization.shared.string("chatTools.duplicates.select")
+            }
+
+            /// Duplicate photos and videos
+            public static var title: Swift.String {
+                return PGLocalization.shared.string("chatTools.duplicates.title")
+            }
+
+            /// Video
+            public static var video: Swift.String {
+                return PGLocalization.shared.string("chatTools.duplicates.video")
+            }
+        }
+
+        public enum Kind {
+            /// Files
+            public static var file: Swift.String {
+                return PGLocalization.shared.string("chatTools.kind.file")
+            }
+
+            /// Locations
+            public static var location: Swift.String {
+                return PGLocalization.shared.string("chatTools.kind.location")
+            }
+
+            /// Music
+            public static var music: Swift.String {
+                return PGLocalization.shared.string("chatTools.kind.music")
+            }
+
+            /// Other
+            public static var other: Swift.String {
+                return PGLocalization.shared.string("chatTools.kind.other")
+            }
+
+            /// Photos
+            public static var photo: Swift.String {
+                return PGLocalization.shared.string("chatTools.kind.photo")
+            }
+
+            /// Polls
+            public static var poll: Swift.String {
+                return PGLocalization.shared.string("chatTools.kind.poll")
+            }
+
+            /// Stickers and GIFs
+            public static var sticker: Swift.String {
+                return PGLocalization.shared.string("chatTools.kind.sticker")
+            }
+
+            /// Text
+            public static var text: Swift.String {
+                return PGLocalization.shared.string("chatTools.kind.text")
+            }
+
+            /// Videos
+            public static var video: Swift.String {
+                return PGLocalization.shared.string("chatTools.kind.video")
+            }
+
+            /// Video messages
+            public static var videoMessage: Swift.String {
+                return PGLocalization.shared.string("chatTools.kind.videoMessage")
+            }
+
+            /// Voice messages
+            public static var voiceMessage: Swift.String {
+                return PGLocalization.shared.string("chatTools.kind.voiceMessage")
+            }
+        }
+
+        public enum Menu {
+            /// Statistics, search by ID, duplicate photos and videos
+            public static var info: Swift.String {
+                return PGLocalization.shared.string("chatTools.menu.info")
+            }
+
+            /// statistics, message id, duplicates, cleanup
+            public static var keywords: Swift.String {
+                return PGLocalization.shared.string("chatTools.menu.keywords")
+            }
+
+            /// Chat tools
+            public static var title: Swift.String {
+                return PGLocalization.shared.string("chatTools.menu.title")
+            }
+        }
+
+        public enum Message {
+            /// Opens a message by its number, which is the last number in a link to the message.
+            public static var info: Swift.String {
+                return PGLocalization.shared.string("chatTools.message.info")
+            }
+
+            /// There is no message with this number here
+            public static var notFound: Swift.String {
+                return PGLocalization.shared.string("chatTools.message.notFound")
+            }
+
+            /// Enter the message number
+            public static var prompt: Swift.String {
+                return PGLocalization.shared.string("chatTools.message.prompt")
+            }
+
+            /// Find a message by ID
+            public static var title: Swift.String {
+                return PGLocalization.shared.string("chatTools.message.title")
+            }
+
+            /// This is not a number of a message of this chat
+            public static var wrong: Swift.String {
+                return PGLocalization.shared.string("chatTools.message.wrong")
+            }
+        }
+
+        public enum Progress {
+            /// {count} messages read…
+            public static func counting(count: Swift.Int) -> Swift.String {
+                return PGLocalization.shared.plural("chatTools.progress.counting", count: count, [])
+            }
+
+            /// The rest of the history could not be loaded. Check the connection and resume.
+            public static var failed: Swift.String {
+                return PGLocalization.shared.string("chatTools.progress.failed")
+            }
+
+            /// Pause
+            public static var pause: Swift.String {
+                return PGLocalization.shared.string("chatTools.progress.pause")
+            }
+
+            /// Counting is paused. Below is what has been read so far.
+            public static var paused: Swift.String {
+                return PGLocalization.shared.string("chatTools.progress.paused")
+            }
+
+            /// Resume
+            public static var resume: Swift.String {
+                return PGLocalization.shared.string("chatTools.progress.resume")
+            }
+        }
+
+        public enum Statistics {
+            /// Afternoon, 12–18
+            public static var afternoon: Swift.String {
+                return PGLocalization.shared.string("chatTools.statistics.afternoon")
+            }
+
+            /// Who writes the most
+            public static var authors: Swift.String {
+                return PGLocalization.shared.string("chatTools.statistics.authors")
+            }
+
+            /// Average per day
+            public static var average: Swift.String {
+                return PGLocalization.shared.string("chatTools.statistics.average")
+            }
+
+            /// Busiest day
+            public static var busiestDay: Swift.String {
+                return PGLocalization.shared.string("chatTools.statistics.busiestDay")
+            }
+
+            /// Busiest hour
+            public static var busiestHour: Swift.String {
+                return PGLocalization.shared.string("chatTools.statistics.busiestHour")
+            }
+
+            /// Busiest weekday
+            public static var busiestWeekday: Swift.String {
+                return PGLocalization.shared.string("chatTools.statistics.busiestWeekday")
+            }
+
+            /// Characters
+            public static var characters: Swift.String {
+                return PGLocalization.shared.string("chatTools.statistics.characters")
+            }
+
+            /// There are no messages in this period.
+            public static var empty: Swift.String {
+                return PGLocalization.shared.string("chatTools.statistics.empty")
+            }
+
+            /// Evening, 18–24
+            public static var evening: Swift.String {
+                return PGLocalization.shared.string("chatTools.statistics.evening")
+            }
+
+            /// First message
+            public static var first: Swift.String {
+                return PGLocalization.shared.string("chatTools.statistics.first")
+            }
+
+            /// Forwarded
+            public static var forwarded: Swift.String {
+                return PGLocalization.shared.string("chatTools.statistics.forwarded")
+            }
+
+            /// Who writes, what and when. Counted on the phone from the chat history, nothing is sent anywhere.
+            public static var info: Swift.String {
+                return PGLocalization.shared.string("chatTools.statistics.info")
+            }
+
+            /// What is sent
+            public static var kinds: Swift.String {
+                return PGLocalization.shared.string("chatTools.statistics.kinds")
+            }
+
+            /// Media size
+            public static var mediaSize: Swift.String {
+                return PGLocalization.shared.string("chatTools.statistics.mediaSize")
+            }
+
+            /// Messages
+            public static var messages: Swift.String {
+                return PGLocalization.shared.string("chatTools.statistics.messages")
+            }
+
+            /// Morning, 6–12
+            public static var morning: Swift.String {
+                return PGLocalization.shared.string("chatTools.statistics.morning")
+            }
+
+            /// Night, 0–6
+            public static var night: Swift.String {
+                return PGLocalization.shared.string("chatTools.statistics.night")
+            }
+
+            /// Period
+            public static var period: Swift.String {
+                return PGLocalization.shared.string("chatTools.statistics.period")
+            }
+
+            /// All time
+            public static var periodAll: Swift.String {
+                return PGLocalization.shared.string("chatTools.statistics.periodAll")
+            }
+
+            /// Month
+            public static var periodMonth: Swift.String {
+                return PGLocalization.shared.string("chatTools.statistics.periodMonth")
+            }
+
+            /// Week
+            public static var periodWeek: Swift.String {
+                return PGLocalization.shared.string("chatTools.statistics.periodWeek")
+            }
+
+            /// Year
+            public static var periodYear: Swift.String {
+                return PGLocalization.shared.string("chatTools.statistics.periodYear")
+            }
+
+            /// Reactions
+            public static var reactions: Swift.String {
+                return PGLocalization.shared.string("chatTools.statistics.reactions")
+            }
+
+            /// Summary
+            public static var summary: Swift.String {
+                return PGLocalization.shared.string("chatTools.statistics.summary")
+            }
+
+            /// When people write
+            public static var times: Swift.String {
+                return PGLocalization.shared.string("chatTools.statistics.times")
+            }
+
+            /// Chat statistics
+            public static var title: Swift.String {
+                return PGLocalization.shared.string("chatTools.statistics.title")
+            }
+
+            /// Unknown author
+            public static var unknownAuthor: Swift.String {
+                return PGLocalization.shared.string("chatTools.statistics.unknownAuthor")
+            }
+
+            /// Video message time
+            public static var videoMessageTime: Swift.String {
+                return PGLocalization.shared.string("chatTools.statistics.videoMessageTime")
+            }
+
+            /// Voice message time
+            public static var voiceTime: Swift.String {
+                return PGLocalization.shared.string("chatTools.statistics.voiceTime")
+            }
+        }
+    }
+
     public enum Chats {
         public enum HiddenAuthors {
             /// Add an author
@@ -5935,6 +6319,16 @@ public enum PGStrings {
             /// An empty private chat without the “Say hello” sticker
             public static var hideGreetingInfo: Swift.String {
                 return PGLocalization.shared.string("chats.menu.hideGreetingInfo")
+            }
+
+            /// No “joined Telegram” chats
+            public static var hideJoined: Swift.String {
+                return PGLocalization.shared.string("chats.menu.hideJoined")
+            }
+
+            /// A chat that has nothing but the message about a contact who signed up does not appear in the list
+            public static var hideJoinedInfo: Swift.String {
+                return PGLocalization.shared.string("chats.menu.hideJoinedInfo")
             }
 
             /// Hide the record button
@@ -6192,6 +6586,36 @@ public enum PGStrings {
             /// Upload boost
             public static var uploadBoost: Swift.String {
                 return PGLocalization.shared.string("downloads.menu.uploadBoost")
+            }
+
+            /// Weak network mode
+            public static var weakNetwork: Swift.String {
+                return PGLocalization.shared.string("downloads.menu.weakNetwork")
+            }
+
+            /// Always on
+            public static var weakNetworkAlways: Swift.String {
+                return PGLocalization.shared.string("downloads.menu.weakNetworkAlways")
+            }
+
+            /// Auto: 2G, 3G, Low Data Mode
+            public static var weakNetworkAuto: Swift.String {
+                return PGLocalization.shared.string("downloads.menu.weakNetworkAuto")
+            }
+
+            /// Fewer downloads at once, media on tap, photos are sent smaller
+            public static var weakNetworkInfo: Swift.String {
+                return PGLocalization.shared.string("downloads.menu.weakNetworkInfo")
+            }
+
+            /// weak network, slow internet, data saving
+            public static var weakNetworkKeywords: Swift.String {
+                return PGLocalization.shared.string("downloads.menu.weakNetworkKeywords")
+            }
+
+            /// Off
+            public static var weakNetworkOff: Swift.String {
+                return PGLocalization.shared.string("downloads.menu.weakNetworkOff")
             }
         }
 
@@ -6671,6 +7095,16 @@ public enum PGStrings {
         }
 
         public enum Selection {
+            /// The messages between the selected ones could not be loaded
+            public static var betweenFailed: Swift.String {
+                return PGLocalization.shared.string("extras.selection.betweenFailed")
+            }
+
+            /// {count} messages selected, no more at once
+            public static func betweenLimit(count: Swift.Int) -> Swift.String {
+                return PGLocalization.shared.plural("extras.selection.betweenLimit", count: count, [])
+            }
+
             /// Forward Without Author
             public static var forwardWithoutAuthor: Swift.String {
                 return PGLocalization.shared.string("extras.selection.forwardWithoutAuthor")
@@ -6689,6 +7123,11 @@ public enum PGStrings {
             /// Saved to Saved Messages
             public static var savedToCloud: Swift.String {
                 return PGLocalization.shared.string("extras.selection.savedToCloud")
+            }
+
+            /// Select everything between
+            public static var selectBetween: Swift.String {
+                return PGLocalization.shared.string("extras.selection.selectBetween")
             }
         }
     }
@@ -8039,6 +8478,54 @@ public enum PGStrings {
         }
     }
 
+    public enum Handoff {
+        /// Close
+        public static var close: Swift.String {
+            return PGLocalization.shared.string("handoff.close")
+        }
+
+        public enum Failure {
+            /// The transfer broke off. Please share again.
+            public static var interrupted: Swift.String {
+                return PGLocalization.shared.string("handoff.failure.interrupted")
+            }
+
+            /// This could not be read. Save the file to Files and send it from a chat.
+            public static var items: Swift.String {
+                return PGLocalization.shared.string("handoff.failure.items")
+            }
+
+            /// PureGram did not answer. Open it, log in if needed, and share again.
+            public static var noAnswer: Swift.String {
+                return PGLocalization.shared.string("handoff.failure.noAnswer")
+            }
+
+            /// Could not hand it over
+            public static var title: Swift.String {
+                return PGLocalization.shared.string("handoff.failure.title")
+            }
+        }
+
+        public enum Progress {
+            /// You will choose the recipient in the app.
+            public static var text: Swift.String {
+                return PGLocalization.shared.string("handoff.progress.text")
+            }
+
+            /// Handing over to PureGram…
+            public static var title: Swift.String {
+                return PGLocalization.shared.string("handoff.progress.title")
+            }
+        }
+
+        public enum Receive {
+            /// The files did not arrive. Please share again.
+            public static var failed: Swift.String {
+                return PGLocalization.shared.string("handoff.receive.failed")
+            }
+        }
+    }
+
     public enum Interface {
         public enum AppIcons {
             /// Aurora
@@ -8617,6 +9104,63 @@ public enum PGStrings {
             /// Show
             public static var show: Swift.String {
                 return PGLocalization.shared.string("interface.common.show")
+            }
+        }
+
+        public enum FolderIcons {
+            /// Emoji
+            public static var emoji: Swift.String {
+                return PGLocalization.shared.string("interface.folderIcons.emoji")
+            }
+
+            /// Enter one or two emoji
+            public static var emojiPrompt: Swift.String {
+                return PGLocalization.shared.string("interface.folderIcons.emojiPrompt")
+            }
+
+            /// The icons are visible on this phone only. A shortcut: hold a folder above the chat list.
+            public static var footer: Swift.String {
+                return PGLocalization.shared.string("interface.folderIcons.footer")
+            }
+
+            /// Icons only
+            public static var iconsOnly: Swift.String {
+                return PGLocalization.shared.string("interface.folderIcons.iconsOnly")
+            }
+
+            /// A symbol, an emoji or your own picture
+            public static var info: Swift.String {
+                return PGLocalization.shared.string("interface.folderIcons.info")
+            }
+
+            /// Folder icon
+            public static var menuItem: Swift.String {
+                return PGLocalization.shared.string("interface.folderIcons.menuItem")
+            }
+
+            /// none
+            public static var none: Swift.String {
+                return PGLocalization.shared.string("interface.folderIcons.none")
+            }
+
+            /// Your own picture
+            public static var picture: Swift.String {
+                return PGLocalization.shared.string("interface.folderIcons.picture")
+            }
+
+            /// Remove the icon
+            public static var remove: Swift.String {
+                return PGLocalization.shared.string("interface.folderIcons.remove")
+            }
+
+            /// Choose a symbol
+            public static var symbol: Swift.String {
+                return PGLocalization.shared.string("interface.folderIcons.symbol")
+            }
+
+            /// Folder icons
+            public static var title: Swift.String {
+                return PGLocalization.shared.string("interface.folderIcons.title")
             }
         }
 
@@ -11730,6 +12274,23 @@ public enum PGStrings {
     }
 
     public enum Sending {
+        public enum Files {
+            /// Tap a file to change its name
+            public static var hint: Swift.String {
+                return PGLocalization.shared.string("sending.files.hint")
+            }
+
+            /// File name
+            public static var prompt: Swift.String {
+                return PGLocalization.shared.string("sending.files.prompt")
+            }
+
+            /// Send {count} files
+            public static func send(count: Swift.Int) -> Swift.String {
+                return PGLocalization.shared.plural("sending.files.send", count: count, [])
+            }
+        }
+
         public enum Hyperlink {
             /// Profile not found. Choose a user this account can see, otherwise the link will not arrive.
             public static var notFound: Swift.String {
@@ -11788,6 +12349,16 @@ public enum PGStrings {
                 return PGLocalization.shared.string("sending.menu.autoQuoteSkipComments")
             }
 
+            /// Hide the AI button
+            public static var hideAI: Swift.String {
+                return PGLocalization.shared.string("sending.menu.hideAI")
+            }
+
+            /// In the message field, attachment captions and story replies
+            public static var hideAIInfo: Swift.String {
+                return PGLocalization.shared.string("sending.menu.hideAIInfo")
+            }
+
             /// Hide “Send as”
             public static var hideSendAs: Swift.String {
                 return PGLocalization.shared.string("sending.menu.hideSendAs")
@@ -11826,6 +12397,26 @@ public enum PGStrings {
             /// text
             public static var keywordText: Swift.String {
                 return PGLocalization.shared.string("sending.menu.keywordText")
+            }
+
+            /// Remember forwarding options
+            public static var rememberForward: Swift.String {
+                return PGLocalization.shared.string("sending.menu.rememberForward")
+            }
+
+            /// “Hide sender” and “Hide caption” stay as you set them last time
+            public static var rememberForwardInfo: Swift.String {
+                return PGLocalization.shared.string("sending.menu.rememberForwardInfo")
+            }
+
+            /// File name before sending
+            public static var renameFiles: Swift.String {
+                return PGLocalization.shared.string("sending.menu.renameFiles")
+            }
+
+            /// Shows the chosen files so that you can change their names
+            public static var renameFilesInfo: Swift.String {
+                return PGLocalization.shared.string("sending.menu.renameFilesInfo")
             }
 
             /// Replies and stickers
@@ -12089,6 +12680,16 @@ public enum PGStrings {
             /// Share the report
             public static var share: Swift.String {
                 return PGLocalization.shared.string("smoothness.report.share")
+            }
+
+            /// Send to a chat
+            public static var toChat: Swift.String {
+                return PGLocalization.shared.string("smoothness.report.toChat")
+            }
+
+            /// Through another app
+            public static var toOtherApp: Swift.String {
+                return PGLocalization.shared.string("smoothness.report.toOtherApp")
             }
         }
 
@@ -12713,7 +13314,7 @@ public enum PGStrings {
                 return PGLocalization.shared.format("vless.add.failed", [("reason", reason)])
             }
 
-            /// A panel's subscription link (3x-ui, Marzban, Remnawave and the like) or one or more vless:// links. Xray and sing-box configs work too.
+            /// A panel's subscription link (3x-ui, Marzban, Remnawave and the like) or one or more vless://, vmess://, trojan://, ss:// links. Xray and sing-box configs wor...
             public static var linkFooter: Swift.String {
                 return PGLocalization.shared.string("vless.add.linkFooter")
             }
@@ -12723,7 +13324,7 @@ public enum PGStrings {
                 return PGLocalization.shared.string("vless.add.linkHeader")
             }
 
-            /// https://… or vless://…
+            /// https://…, vless://…, ss://…
             public static var linkPlaceholder: Swift.String {
                 return PGLocalization.shared.string("vless.add.linkPlaceholder")
             }
@@ -12745,7 +13346,7 @@ public enum PGStrings {
         }
 
         public enum Error {
-            /// the answer has no VLESS servers
+            /// the answer has no suitable servers
             public static var empty: Swift.String {
                 return PGLocalization.shared.string("vless.error.empty")
             }
@@ -12789,7 +13390,7 @@ public enum PGStrings {
                 return PGLocalization.shared.string("vless.menu.bypass")
             }
 
-            /// While a system tunnel is on, Telegram connects without the proxy. Your VLESS server is not affected
+            /// While a system tunnel is on, Telegram connects without the proxy. Internal PROXY is not affected
             public static var bypassInfo: Swift.String {
                 return PGLocalization.shared.string("vless.menu.bypassInfo")
             }
@@ -12799,7 +13400,7 @@ public enum PGStrings {
                 return PGLocalization.shared.string("vless.menu.enable")
             }
 
-            /// Telegram connects through your VLESS server
+            /// Telegram connects through your VLESS, VMess, Trojan or Shadowsocks server
             public static var enableInfo: Swift.String {
                 return PGLocalization.shared.string("vless.menu.enableInfo")
             }
@@ -12819,7 +13420,7 @@ public enum PGStrings {
                 return PGLocalization.shared.string("vless.menu.hwidInfo")
             }
 
-            /// vpn, proxy, vless, reality, subscription, server
+            /// vpn, proxy, vless, vmess, trojan, shadowsocks, reality, subscription, server
             public static var keywords: Swift.String {
                 return PGLocalization.shared.string("vless.menu.keywords")
             }
@@ -12846,7 +13447,7 @@ public enum PGStrings {
                 return PGLocalization.shared.string("vless.servers.add")
             }
 
-            /// No subscriptions yet. Add your provider's subscription link or vless:// links.
+            /// No subscriptions yet. Add your provider's subscription link or vless://, vmess://, trojan://, ss:// links.
             public static var empty: Swift.String {
                 return PGLocalization.shared.string("vless.servers.empty")
             }

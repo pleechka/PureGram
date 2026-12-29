@@ -41,6 +41,7 @@ swift_library(
         "//submodules/UndoUI",
         "//submodules/TelegramUI/Components/GlassBackgroundComponent",
         "//submodules/TelegramUI/Components/ButtonComponent",
+        "//PureGram/Features/Shared:PGFeaturesShared",
     ],
     visibility = [
         "//visibility:public",

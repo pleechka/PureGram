@@ -36,12 +36,21 @@ class ShareRootController: UIViewController {
             let languagesCategory = "ios"
             
             let appGroupName = "group.\(baseAppBundleId)"
-            try! PasscodeEnvironment.shared.configure(PasscodeConfiguration(appGroupIdentifier: appGroupName, processRole: .appExtension))
             let maybeAppGroupUrl = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupName)
             
-            guard let appGroupUrl = maybeAppGroupUrl else {
+            // PURE: a copy signed again by its user may have no App Group (upstream leaves an empty window here): the app takes over
+            guard let appGroupUrl = maybeAppGroupUrl, pgShareExtensionHoldsAccounts(appGroupPath: appGroupUrl.path) else {
+                let handoff = PGShareExtensionHandoffController(extensionContext: { [weak self] in
+                    return self?.extensionContext
+                })
+                self.addChild(handoff)
+                handoff.view.frame = self.view.bounds
+                handoff.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+                self.view.addSubview(handoff.view)
+                handoff.didMove(toParent: self)
                 return
             }
+            try! PasscodeEnvironment.shared.configure(PasscodeConfiguration(appGroupIdentifier: appGroupName, processRole: .appExtension))
             
             let rootPath = appGroupUrl.path + "/telegram-data"
             

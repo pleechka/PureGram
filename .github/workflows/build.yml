@@ -143,6 +143,25 @@ jobs:
           done
           /usr/bin/python3 build-system/Make/ImportCertificates.py --path build-system/fake-codesigning/certs
 
+      - name: Restore the proxy core
+        id: core
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: PureGram/Features/Vless/Core/build
+          key: proxy-core-${{ hashFiles('PureGram/Features/Vless/Core/go/**', 'PureGram/Features/Vless/Core/build-core.sh', 'versions.json') }}
+
+      - name: Set up Go
+        if: ${{ steps.core.outputs.cache-hit != 'true' }}
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: PureGram/Features/Vless/Core/go/go.mod
+          cache: false
+
+      - name: Build the proxy core
+        run: |
+          [ -f PureGram/Features/Vless/Core/build/ios_arm64/PGXrayCore.framework.zip ] || PureGram/Features/Vless/Core/build-core.sh
+          ls -l PureGram/Features/Vless/Core/build/ios_arm64
+
       - name: Compile (placeholder keys)
         id: compile
         timeout-minutes: 295
@@ -180,6 +199,8 @@ jobs:
             echo "::error::The IPA does not contain the api_hash from the secrets."
             exit 1
           fi
+          PureGram/Features/Vless/Core/verify-core.sh "$app"
+          [ -f "$app/Frameworks/PGXrayCore.framework/PGXrayCore" ] || { echo "::error::The proxy core is not in the IPA."; exit 1; }
           shasum -a 256 "$ipa"
 
           # Names of functions for the reports of «Замер плавности»: they hold no keys, but stay in the draft too.

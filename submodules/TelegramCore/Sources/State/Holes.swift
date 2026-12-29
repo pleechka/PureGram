@@ -1811,6 +1811,8 @@ func writeFetchedChatListPage(transaction: Transaction, accountPeerId: PeerId, g
         }
     }
     
+    pgExcludeJoinedChats(transaction: transaction, peerIds: pagePeerIds) // PURE
+
     for (peerId, pts) in fetchedChats.channelStates where writesChannelStates {
         if let current = transaction.getPeerChatState(peerId) as? ChannelState {
             // A page that moves a channel's pts forward also raises its invalidatedPts, so the messages stored

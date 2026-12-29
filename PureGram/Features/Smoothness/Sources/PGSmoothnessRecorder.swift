@@ -61,6 +61,9 @@ final class PGSmoothnessRecorder: NSObject {
     private var lastProcessCPU: UInt64 = 0
     private var turnStart: UInt64 = 0
     private var sawTimers = false
+    private var turns: [(start: UInt64, end: UInt64)] = []
+    private var secondClock: PGSmoothnessSecondClock?
+    private var layersCountedAt: UInt64 = 0
 
     private var counter = PGSmoothnessFrameCounter()
     private var stats: [PGSmoothnessStats] = []
@@ -275,6 +278,9 @@ final class PGSmoothnessRecorder: NSObject {
         link.preferredFrameRateRange = CAFrameRateRange(minimum: 80.0, maximum: 120.0, preferred: 120.0)
         link.add(to: .main, forMode: .common)
         self.link = link
+        let secondClock = PGSmoothnessSecondClock()
+        secondClock.start()
+        self.secondClock = secondClock
         self.activeUntil = now
         self.extendActivity(now, by: atLaunch ? 10.0 : PGSmoothnessRecorder.afterReturn)
 
@@ -296,6 +302,9 @@ final class PGSmoothnessRecorder: NSObject {
         self.writer = nil
         self.link?.invalidate()
         self.link = nil
+        self.secondClock?.stop()
+        self.secondClock = nil
+        self.turns = []
         for observer in self.observers {
             CFRunLoopRemoveObserver(CFRunLoopGetMain(), observer, .commonModes)
         }
@@ -402,6 +411,9 @@ final class PGSmoothnessRecorder: NSObject {
         guard start != 0 else {
             return
         }
+        if self.link?.isPaused == false && now - start >= 200_000 && self.turns.count < 256 {
+            self.turns.append((start, now))
+        }
         if self.link?.isPaused == true && self.isAppActive && seconds(now, since: start) >= PGSmoothness.pause && UIApplication.shared.applicationState != .background {
             self.recordPause(from: start, to: now)
         }
@@ -427,12 +439,15 @@ final class PGSmoothnessRecorder: NSObject {
         self.activeUntil = max(self.activeUntil, now + nanoseconds(duration))
         if let link = self.link, link.isPaused, self.isAppActive {
             self.counter.reset()
+            self.turns = []
             link.isPaused = false
+            self.secondClock?.setPaused(false)
         }
     }
 
     private func pauseLink() {
         self.link?.isPaused = true
+        self.secondClock?.setPaused(true)
         self.counter.reset()
         self.counterView?.pause()
     }
@@ -460,6 +475,7 @@ final class PGSmoothnessRecorder: NSObject {
             self.counterView?.add(step)
         }
         self.lastTick = now
+        self.turns = []
         self.lastMainCPU = mainCPU
         self.lastProcessCPU = processCPU
 
@@ -505,7 +521,31 @@ final class PGSmoothnessRecorder: NSObject {
         )
         hitch.thermal = ProcessInfo.processInfo.thermalState.rawValue
         hitch.lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
+        if interval > 0.0 {
+            self.addDetails(&hitch, from: from, to: to)
+        }
         self.writer?.add(hitch, from: from, to: to)
+    }
+
+    private func addDetails(_ hitch: inout PGSmoothnessHitch, from: UInt64, to: UInt64) {
+        var turns = self.turns
+        if self.turnStart != 0 && self.turnStart < to {
+            turns.append((self.turnStart, to))
+        }
+        let parts = turns.map { (start: max($0.start, from), end: min($0.end, to)) }.filter { $0.end > $0.start }
+        hitch.busy = rounded(parts.reduce(0.0) { $0 + seconds($1.end, since: $1.start) } * 1000.0)
+        hitch.turns = parts.filter { $0.end - $0.start >= 1_000_000 }.prefix(24).map { part in
+            return [rounded(seconds(part.start, since: from) * 1000.0), rounded(seconds(part.end, since: part.start) * 1000.0)]
+        }
+        if let clock = self.secondClock?.ticks(from: from, to: to) {
+            hitch.clockTicks = clock.count
+            hitch.clockPause = rounded(clock.longest * 1000.0)
+        }
+        // Counting takes milliseconds itself.
+        if hitch.length >= 80.0, seconds(to, since: self.layersCountedAt) > 3.0, let window = self.window {
+            self.layersCountedAt = to
+            hitch.layers = PGSmoothnessLayers.count(in: window.hostView.containerView.layer)
+        }
     }
 
     private func withStats(motion: PGSmoothnessMotion, _ update: (inout PGSmoothnessStats) -> Void) {

@@ -23,6 +23,8 @@
   "smoothness.report.failed": "تعذّر إعداد التقرير.",
   "smoothness.report.footer": "يحتوي التقرير فقط على وقت التقطعات ومدتها وأسماء شاشات التطبيق ودواله وطراز الهاتف وإصدار iOS. لا أسماء فيه ولا أرقام ولا دردشات ولا رسائل. ويبقى على الهاتف حتى ترسله بنفسك.",
   "smoothness.report.share": "مشاركة التقرير",
+  "smoothness.report.toChat": "إرسال إلى دردشة",
+  "smoothness.report.toOtherApp": "عبر تطبيق آخر",
   "smoothness.screen.attachments": "المرفقات",
   "smoothness.screen.browser": "المتصفح المدمج",
   "smoothness.screen.calls": "المكالمات",

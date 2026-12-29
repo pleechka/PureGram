@@ -25,6 +25,8 @@
   "chats.menu.hideChannelButtonInfo": "Кнопка «Выключить звук» внизу канала, на который вы подписаны",
   "chats.menu.hideGreeting": "Без приветственного стикера",
   "chats.menu.hideGreetingInfo": "Пустой личный чат без стикера «Поздоровайтесь»",
+  "chats.menu.hideJoined": "Без чатов «теперь в Telegram»",
+  "chats.menu.hideJoinedInfo": "Чат, в котором есть только сообщение о том, что контакт зарегистрировался, не появляется в списке",
   "chats.menu.hideRecordButton": "Скрыть кнопку записи",
   "chats.menu.hideRecordButtonInfo": "Кнопка голосовых и видеосообщений в поле ввода",
   "chats.menu.keywordFilter": "Фильтр сообщений",

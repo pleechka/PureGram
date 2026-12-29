@@ -23,6 +23,7 @@ extension ReplayContext {
     }
 
     func applyUpdatePeerChatInclusion(_ peerId: PeerId, _ groupId: PeerGroupId, _ changedGroup: Bool) {
+        self.pgIncludedPeerIds.insert(peerId) // PURE
         if shouldExcludePeerFromChatList(transaction: transaction, peerId: peerId) {
             transaction.updatePeerChatListInclusion(peerId, inclusion: .notIncluded)
         } else {

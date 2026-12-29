@@ -1,0 +1,10 @@
+{
+  "handoff.close": "إغلاق",
+  "handoff.failure.interrupted": "انقطع النقل. شارك مرة أخرى.",
+  "handoff.failure.items": "تعذّرت قراءة هذا. احفظ الملف في «الملفات» وأرسله من الدردشة.",
+  "handoff.failure.noAnswer": "لم يستجب PureGram. افتحه وسجّل الدخول إن لزم، ثم شارك مرة أخرى.",
+  "handoff.failure.title": "تعذّر النقل",
+  "handoff.progress.text": "ستختار المستلم داخل التطبيق.",
+  "handoff.progress.title": "جارٍ النقل إلى PureGram…",
+  "handoff.receive.failed": "لم تصل الملفات. شارك مرة أخرى."
+}

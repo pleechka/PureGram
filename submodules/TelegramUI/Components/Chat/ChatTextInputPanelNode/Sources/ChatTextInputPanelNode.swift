@@ -66,6 +66,7 @@ import RasterizedCompositionComponent
 import RichTextEditorUIKit
 import RichTextEditorCore
 import PGHooks // PURE: input panel points
+import PGFeaturesShared
 
 /// The chat composer's inline custom-emoji view already exposes `dynamicColor` (forwarding to its backing
 /// `InlineStickerItemLayer`), so it satisfies the editor's emoji-view contract as-is. Declared here (the one
@@ -1137,6 +1138,7 @@ public class ChatTextInputPanelNode: ChatInputPanelNode, ASEditableTextNodeDeleg
             }
         }
         self.sendActionButtons.sendButton.addTarget(self, action: #selector(self.sendButtonPressed), forControlEvents: .touchUpInside)
+        self.sendActionButtons.sendButton.addTarget(self, action: #selector(self.sendButtonTouched), forControlEvents: .touchDown) // PURE
         self.sendActionButtons.sendContainerNode.alpha = 0.0
         self.sendActionButtons.updateAccessibility()
         self.mediaActionButtons.updateAccessibility()
@@ -4296,7 +4298,7 @@ public class ChatTextInputPanelNode: ChatInputPanelNode, ASEditableTextNodeDeleg
         var isAIButtonVisible = false
         var attachmentPillHeight: CGFloat = 40.0
         let inputHasNonWhitespaceText = !(self.richTextInputNode?.inputContentIsEmptyWhitespaceTrimmed ?? true)
-        if self.isAIEnabled, inputHasNonWhitespaceText, !isDictating, !(self.dictationStorage?.hidesAttachmentAIButton ?? false), let node = self.richTextInputNode {
+        if self.isAIEnabled, !PGMessagesPolicy.hidesAIButton, inputHasNonWhitespaceText, !isDictating, !(self.dictationStorage?.hidesAttachmentAIButton ?? false), let node = self.richTextInputNode {
             let threeLineHeight = self.threeLineFieldHeight(forWidth: baseWidth, node: node, metrics: metrics, bottomInset: bottomInset, textFieldInsets: textFieldInsets)
             if textInputHeight >= threeLineHeight - 0.5 {
                 isAIButtonVisible = true
@@ -4886,7 +4888,10 @@ public class ChatTextInputPanelNode: ChatInputPanelNode, ASEditableTextNodeDeleg
         parentController.present(tooltipController, in: .current)
     }
     
+    private var isAutocorrectionCommitted = false // PURE
+
     public func chatInputTextNodeDidUpdateText() {
+        self.isAutocorrectionCommitted = false
         if self.ignoreChatInputTextNodeDidUpdateText {
             return
         }
@@ -5803,6 +5808,7 @@ public class ChatTextInputPanelNode: ChatInputPanelNode, ASEditableTextNodeDeleg
     }
     
     public func chatInputTextNodeDidChangeSelection(dueToEditing: Bool) {
+        self.isAutocorrectionCommitted = false
         if !dueToEditing && !self.updatingInputState {
             let inputTextState = self.inputTextState
             self.interfaceInteraction?.updateTextInputStateAndMode({ _, inputMode in return (inputTextState, inputMode) })
@@ -6735,6 +6741,19 @@ public class ChatTextInputPanelNode: ChatInputPanelNode, ASEditableTextNodeDeleg
         return self.chatInputTextNodeShouldPaste()
     }
     
+    // PURE: the wait for the keyboard happens under the finger, not at the start of the send animation.
+    @objc private func sendButtonTouched() {
+        self.commitAutocorrection()
+    }
+
+    public func commitAutocorrection() {
+        guard let richTextInputNode = self.richTextInputNode, richTextInputNode.isInputFirstResponder, !self.isAutocorrectionCommitted else {
+            return
+        }
+        richTextInputNode.applyAutocorrection()
+        self.isAutocorrectionCommitted = true
+    }
+
     @objc func sendButtonPressed() {
         if self.dictationStorage?.sendTapped() == true {
             return
@@ -7532,7 +7551,7 @@ public class ChatTextInputPanelNode: ChatInputPanelNode, ASEditableTextNodeDeleg
         let caretColor = richTextInputNode.inputCaretColor
         richTextInputNode.inputCaretColor = .clear
 
-        guard let contentView = richTextInputNode.inputView.snapshotView(afterScreenUpdates: true) else {
+        guard let contentView = self.plainInputSnapshot(richTextInputNode) ?? richTextInputNode.inputView.snapshotView(afterScreenUpdates: true) else {
             richTextInputNode.inputCaretColor = caretColor
             return nil
         }
@@ -7552,6 +7571,33 @@ public class ChatTextInputPanelNode: ChatInputPanelNode, ASEditableTextNodeDeleg
         )
     }
     
+    // PURE: a screen snapshot waits for the render server; plain text is drawn here instead.
+    private func plainInputSnapshot(_ richTextInputNode: ChatRichTextInputNode) -> UIView? {
+        guard !richTextInputNode.usesNativeRichTextEngine else {
+            return nil
+        }
+        let text = self.inputTextState.inputText
+        var isPlain = text.length != 0
+        text.enumerateAttributes(in: NSRange(location: 0, length: text.length), options: []) { attributes, _, stop in
+            if !attributes.isEmpty {
+                isPlain = false
+                stop.pointee = true
+            }
+        }
+        let view = richTextInputNode.inputView
+        guard isPlain, view.bounds.width >= 1.0, view.bounds.height >= 1.0 else {
+            return nil
+        }
+        view.layoutIfNeeded()
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = UIScreenScale
+        format.opaque = false
+        let image = UIGraphicsImageRenderer(bounds: view.bounds, format: format).image { context in
+            view.layer.render(in: context.cgContext)
+        }
+        return UIImageView(image: image)
+    }
+
     public final class AttachmentInputPanelTransition {
         public let inputNode: ASDisplayNode
         public let accessoryPanelNode: ASDisplayNode?

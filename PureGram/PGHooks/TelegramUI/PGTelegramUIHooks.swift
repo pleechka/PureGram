@@ -57,6 +57,11 @@ func pgApplicationDidLaunch(appGroupPath: String) {
         guard let scheme = url.scheme?.lowercased(), scheme == "puregram" || scheme == "pg" else {
             return false
         }
+        // «Поделиться» → PureGram, when the share extension can not reach the accounts itself.
+        if let link = PGShareHandoffLink(url: url) {
+            PGShareHandoffReceiver.receive(link: link, context: context)
+            return true
+        }
         if url.host?.lowercased() == "settings" {
             navigationController.pushViewController(pgMakeSettingsController(context: context))
             return true

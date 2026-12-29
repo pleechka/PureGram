@@ -22,6 +22,8 @@ struct PGInterfaceSnapshot: Equatable {
     var compactFolderTabs: Bool
     var folderBarHeightOffset: CGFloat
     var foldersAtBottom: Bool
+    var folderIcons: [String: String]
+    var folderIconsOnly: Bool
     var hideAllChats: Bool
     var tabOrder: [String]
     var hiddenTabs: [String]
@@ -39,7 +41,14 @@ struct PGInterfaceSnapshot: Equatable {
     /// What the published theme depends on: a change re-emits PresentationData with a new theme
     /// instance, which recreates ChatListPresentationData (row style) and redraws avatars.
     var themeKey: PGInterfaceThemeKey {
-        return PGInterfaceThemeKey(rowStyle: self.rowStyle, avatarShape: self.avatarShape, storyRingColor: self.storyRingColor, titleStyle: self.titleStyle, hideSearchField: self.hideSearchField, folderKey: "\(self.folderAllChatsTitle)|\(self.compactFolderTabs)|\(self.folderBarHeightOffset)|\(self.foldersAtBottom)", rowContentKey: self.rowContentKey)
+        return PGInterfaceThemeKey(rowStyle: self.rowStyle, avatarShape: self.avatarShape, storyRingColor: self.storyRingColor, titleStyle: self.titleStyle, hideSearchField: self.hideSearchField, folderKey: "\(self.folderAllChatsTitle)|\(self.compactFolderTabs)|\(self.folderBarHeightOffset)|\(self.foldersAtBottom)" + self.folderIconsKey, rowContentKey: self.rowContentKey)
+    }
+
+    private var folderIconsKey: String {
+        if self.folderIcons.isEmpty {
+            return ""
+        }
+        return "|\(self.folderIconsOnly)|" + self.folderIcons.sorted(by: { $0.key < $1.key }).map { "\($0.key)=\($0.value)" }.joined(separator: ",")
     }
 
     static func rowContentKey(hidePreview: Bool, hidePreviewScope: String, swipeActions: String) -> String {
@@ -125,6 +134,8 @@ struct PGInterfaceSnapshot: Equatable {
             compactFolderTabs: InterfaceSettings.compactFolderTabs.value,
             folderBarHeightOffset: CGFloat(min(24.0, max(0.0, InterfaceSettings.folderBarHeightOffset.value))),
             foldersAtBottom: InterfaceSettings.foldersAtBottom.value,
+            folderIcons: InterfaceSettings.folderIcons.value,
+            folderIconsOnly: InterfaceSettings.folderIconsOnly.value,
             hideAllChats: InterfaceSettings.hideAllChats.value,
             tabOrder: PGTabBarLayout.normalizedOrder(InterfaceSettings.tabOrder.value),
             hiddenTabs: InterfaceSettings.hiddenTabs.value.filter { PGTabBarLayout.hideableIds.contains($0) },

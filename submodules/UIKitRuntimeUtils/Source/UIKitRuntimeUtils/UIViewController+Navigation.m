@@ -1014,13 +1014,36 @@ static NSMutableDictionary<NSString *, TrustedWebRecord *> *trustedWebRecords() 
 
 @end
 
+// PURE: the correction makes the main thread wait for the keyboard; after a finished word there is none.
+static bool mayHavePendingCorrection(UITextView *textView, NSRange selectedRange) {
+    if (textView.markedTextRange != nil || selectedRange.length != 0) {
+        return true;
+    }
+    NSString *text = textView.textStorage.string;
+    if (selectedRange.location == 0 || selectedRange.location > text.length) {
+        return false;
+    }
+    NSString *last = [text substringWithRange:[text rangeOfComposedCharacterSequenceAtIndex:selectedRange.location - 1]];
+    if (last.length > 1) {
+        return [last rangeOfCharacterFromSet:[NSCharacterSet alphanumericCharacterSet]].location != NSNotFound;
+    }
+    NSMutableCharacterSet *finishing = [NSMutableCharacterSet whitespaceAndNewlineCharacterSet];
+    [finishing addCharactersInString:@".,!?\u2026"];
+    return [last rangeOfCharacterFromSet:finishing].location == NSNotFound;
+}
+
 void applyKeyboardAutocorrection(UITextView * _Nonnull textView) {
     NSRange rangeCopy = textView.selectedRange;
+    if (!mayHavePendingCorrection(textView, rangeCopy)) {
+        return;
+    }
     NSRange fakeRange = rangeCopy;
     if (fakeRange.location != 0) {
         fakeRange.location--;
     }
-    [textView unmarkText];
+    if (textView.markedTextRange != nil) {
+        [textView unmarkText];
+    }
     [textView setSelectedRange:fakeRange];
     [textView setSelectedRange:rangeCopy];
 }

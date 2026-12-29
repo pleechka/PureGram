@@ -497,6 +497,8 @@ private func writeAccountReset(postbox: Postbox, network: Network, accountPeerId
                 }
             }
             
+            pgExcludeJoinedChats(transaction: transaction, peerIds: Set(fetchedChats.chatPeerIds).union(fetchedChats.peerGroupIds.keys)) // PURE
+
             var movedChannels = Set<PeerId>()
             // The listed channels whose stored pts is at or below the answer's: what lies above their tops is newer
             // than the answer, and their difference delivers it in order.

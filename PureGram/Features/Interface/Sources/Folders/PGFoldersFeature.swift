@@ -54,9 +54,11 @@ enum PGFoldersFeature {
             default:
                 title = nil
             }
-            let strip = PGChatListFolderStrip(allChatsTitle: title, compactTabs: snapshot.compactFolderTabs, heightOffset: snapshot.folderBarHeightOffset, atBottom: snapshot.foldersAtBottom)
+            let strip = PGChatListFolderStrip(allChatsTitle: title, compactTabs: snapshot.compactFolderTabs, heightOffset: snapshot.folderBarHeightOffset, atBottom: snapshot.foldersAtBottom, icons: PGFolderIcons.images(snapshot.folderIcons, account: context.account.id), iconsOnly: snapshot.folderIconsOnly)
             return strip == .upstream ? nil : strip
         })
+
+        PGFolderIconScreens.register()
 
         // SG-A9: remember the folder per account.
         PGLifecycleHooks.applicationWillResignActive.register({

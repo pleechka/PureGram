@@ -23,6 +23,8 @@
   "smoothness.report.failed": "The report could not be made.",
   "smoothness.report.footer": "The report holds only the time and length of hitches, names of screens and functions of the app, the phone model and the iOS version. There are no names, numbers, chats or messages in it. It stays on the phone until you send it yourself.",
   "smoothness.report.share": "Share the report",
+  "smoothness.report.toChat": "Send to a chat",
+  "smoothness.report.toOtherApp": "Through another app",
   "smoothness.screen.attachments": "Attachments",
   "smoothness.screen.browser": "In-app browser",
   "smoothness.screen.calls": "Calls",

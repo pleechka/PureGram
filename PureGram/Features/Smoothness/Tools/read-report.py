@@ -147,6 +147,13 @@ def main():
     for hitch, recording in longest[:options.stacks]:
         origin = f" (from {hitch['from']})" if hitch.get("from") else ""
         waiting = f", waiting in {hitch['waiting']} of {hitch['samples']} samples" if hitch["samples"] else ""
+        if hitch.get("busy") is not None:
+            waiting += f", turns {hitch['busy']:.0f} ms"
+        if hitch.get("clockPause") is not None:
+            held = "the system held the picture" if hitch["clockPause"] > hitch["length"] * 0.6 else "only the main loop was late"
+            waiting += f", second clock paused {hitch['clockPause']:.0f} ms: {held}"
+        if hitch.get("layers"):
+            waiting += ", " + " ".join(f"{key} {value}" for key, value in sorted(hitch["layers"].items()))
         print(f"\n  {hitch['length']:.0f} ms at {hitch['at']:.1f} s · {hitch['screen']}{origin} · {hitch['motion']} · main {hitch['mainCPU']:.0f} ms{waiting} · heat {hitch['thermal']}{' · low power' if hitch['lowPower'] else ''} · {hitch['memory']} MB")
         for index, count in hitch["stacks"][:2]:
             print(f"    {count}×")

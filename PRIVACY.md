@@ -21,7 +21,7 @@ Other services are contacted only for these features:
 | Camera masks | ghostpixel.win (a third-party catalog) | a request for the catalog and for the masks you download |
 | PureGram badges beside names, on by default | raw.githubusercontent.com (this repository) | a request for the badge list, at most twice a day |
 | TikTok downloads, off by default | tiktok.com | the link |
-| VPN by subscription, not in the GitHub build | the subscription address and server you enter | the subscription request, then Telegram's traffic |
+| Built-in proxies (VLESS, VMess, Trojan, Shadowsocks), off by default | the server and subscription address you enter | the subscription request, then Telegram's traffic |
 
 Every such service also sees your IP address. Links, bots and mini apps you open are contacted as in the official app.
 
@@ -46,7 +46,7 @@ Every such service also sees your IP address. Links, bots and mini apps you open
 | Маски для камеры | ghostpixel.win (сторонний каталог) | запрос каталога и масок, которые вы скачиваете |
 | Значки PureGram у имён, по умолчанию включены | raw.githubusercontent.com (этот репозиторий) | запрос списка значков, не чаще двух раз в день |
 | Загрузка из TikTok, по умолчанию выключена | tiktok.com | ссылка |
-| VPN по подписке, в сборке с GitHub его нет | адрес подписки и сервер, которые вы укажете | запрос подписки, затем трафик Telegram |
+| Встроенные прокси (VLESS, VMess, Trojan, Shadowsocks), по умолчанию выключены | сервер и адрес подписки, которые вы укажете | запрос подписки, затем трафик Telegram |
 
 Каждый такой сервис видит и ваш IP-адрес. Ссылки, боты и мини-приложения открываются так же, как в официальном
 приложении.

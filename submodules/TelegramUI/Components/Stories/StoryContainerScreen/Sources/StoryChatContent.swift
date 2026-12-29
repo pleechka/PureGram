@@ -5,6 +5,7 @@ import ComponentFlow
 import SwiftSignalKit
 import AccountContext
 import TelegramCore
+import PGCore
 import Postbox
 import MediaResources
 import RangeSet
@@ -1837,6 +1838,9 @@ public final class PeerStoryListContentContextImpl: StoryContentContext {
 }
 
 public func preloadStoryMedia(context: AccountContext, info: StoryPreloadInfo) -> Signal<Never, NoError> {
+    if PGWeakNetwork.isActive { // PURE
+        return .complete()
+    }
     var signals: [Signal<Never, NoError>] = []
     
     let selectedMedia: EngineMedia = info.media

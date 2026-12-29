@@ -14,6 +14,11 @@ enum PGTransferTuning {
 
     static func register() {
         PGNetworkHooks.uploadParameters.register({ parameters in
+            if PGWeakNetwork.isActive {
+                parameters.useLargerParts = false
+                parameters.increaseParallelParts = false
+                return
+            }
             guard PGCallsMediaSettings.uploadBoost.value else {
                 return
             }
@@ -24,6 +29,11 @@ enum PGTransferTuning {
         })
 
         PGNetworkHooks.downloadParameters.register({ parameters in
+            if PGWeakNetwork.isActive {
+                parameters.partSize = min(parameters.partSize, 128 * 1024)
+                parameters.pendingParts = min(parameters.pendingParts, 2)
+                return
+            }
             guard let mode = PGDownloadBoostMode(rawValue: PGCallsMediaSettings.downloadBoost.value), mode != .off else {
                 return
             }
@@ -45,6 +55,10 @@ enum PGTransferTuning {
         // The share extension registers the same handler (`pgShareExtensionDidStart`).
         PGOutgoingImageHooks.parameters.register({ parameters in
             PGOutgoingPhotoSettings.apply(maxSide: &parameters.maxSide, jpegQuality: &parameters.jpegQuality, isHd: parameters.isHd)
+            if PGWeakNetwork.isActive && !parameters.isHd {
+                parameters.maxSide = min(parameters.maxSide, 960.0)
+                parameters.jpegQuality = min(parameters.jpegQuality, 0.45)
+            }
         })
     }
 }

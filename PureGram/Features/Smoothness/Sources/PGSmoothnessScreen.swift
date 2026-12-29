@@ -2,6 +2,7 @@ import Foundation
 import UIKit
 import Display
 import SwiftSignalKit
+import TelegramCore
 import TelegramPresentationData
 import AccountContext
 import ItemListUI
@@ -99,9 +100,40 @@ func pgMakeSmoothnessScreen(context: AccountContext) -> ViewController {
         let strings = context.sharedContext.currentPresentationData.with({ $0 }).strings
         switch id {
         case SmoothnessRowID.share:
-            shareReport(controller: { currentController }, failed: {
+            let failed: () -> Void = {
                 alert(nil, PGStrings.Smoothness.Report.failed, [TextAlertAction(type: .defaultAction, title: strings.Common_OK, action: {})])
-            })
+            }
+            let actionSheet = ActionSheetController(presentationData: context.sharedContext.currentPresentationData.with({ $0 }))
+            actionSheet.setItemGroups([
+                ActionSheetItemGroup(items: [
+                    ActionSheetButtonItem(title: PGStrings.Smoothness.Report.toChat, color: .accent, action: { [weak actionSheet] in
+                        actionSheet?.dismissAnimated()
+                        makeReport(completion: { url in
+                            guard let url, let controller = chatShareController(context: context, report: url) else {
+                                failed()
+                                return
+                            }
+                            currentController?.present(controller, in: .window(.root))
+                        })
+                    }),
+                    ActionSheetButtonItem(title: PGStrings.Smoothness.Report.toOtherApp, color: .accent, action: { [weak actionSheet] in
+                        actionSheet?.dismissAnimated()
+                        makeReport(completion: { url in
+                            guard let url else {
+                                failed()
+                                return
+                            }
+                            presentSystemShare(controller: currentController, report: url)
+                        })
+                    })
+                ]),
+                ActionSheetItemGroup(items: [
+                    ActionSheetButtonItem(title: strings.Common_Cancel, color: .accent, font: .bold, action: { [weak actionSheet] in
+                        actionSheet?.dismissAnimated()
+                    })
+                ])
+            ])
+            currentController?.present(actionSheet, in: .window(.root))
         case SmoothnessRowID.clear:
             alert(PGStrings.Smoothness.Report.clear, PGStrings.Smoothness.Report.clearText, [
                 TextAlertAction(type: .genericAction, title: strings.Common_Cancel, action: {}),
@@ -147,34 +179,47 @@ func pgMakeSmoothnessScreen(context: AccountContext) -> ViewController {
     return controller
 }
 
-private func shareReport(controller: @escaping () -> ViewController?, failed: @escaping () -> Void) {
+/// What is being recorded now is written first. Nil when there is nothing to report.
+private func makeReport(completion: @escaping (URL?) -> Void) {
     PGSmoothnessRecorder.shared.write(completion: {
         Queue.concurrentDefaultQueue().async {
             let url = PGSmoothnessStore.makeReport()
             Queue.mainQueue().async {
-                guard let url else {
-                    failed()
-                    return
-                }
-                guard var presenter = controller()?.view.window?.rootViewController else {
-                    return
-                }
-                while let presented = presenter.presentedViewController {
-                    presenter = presented
-                }
-                let activity = UIActivityViewController(activityItems: [url], applicationActivities: nil)
-                activity.completionWithItemsHandler = { _, _, _, _ in
-                    try? FileManager.default.removeItem(at: url)
-                }
-                if let popover = activity.popoverPresentationController {
-                    popover.sourceView = presenter.view
-                    popover.sourceRect = CGRect(x: presenter.view.bounds.midX, y: presenter.view.bounds.midY, width: 0.0, height: 0.0)
-                    popover.permittedArrowDirections = []
-                }
-                presenter.present(activity, animated: true)
+                completion(url)
             }
         }
     })
+}
+
+/// Telegram's own choice of recipients with the report as a file.
+private func chatShareController(context: AccountContext, report: URL) -> ViewController? {
+    guard let size = ((try? FileManager.default.attributesOfItem(atPath: report.path))?[.size] as? NSNumber)?.int64Value else {
+        return nil
+    }
+    let id = Int64.random(in: Int64.min ... Int64.max)
+    // The file stays where it is until it is sent; the next report replaces it.
+    let resource = LocalFileReferenceMediaResource(localFilePath: report.path, randomId: id, isUniquelyReferencedTemporaryFile: false, size: size)
+    let file = TelegramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.LocalFile, id: id), partialReference: nil, resource: resource, previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: "application/json", size: size, attributes: [.FileName(fileName: report.lastPathComponent)], alternativeRepresentations: [])
+    return context.sharedContext.makeShareScreen(context: context, params: ShareControllerParams(subject: .media(.standalone(media: file), nil), externalShare: false))
+}
+
+private func presentSystemShare(controller: ViewController?, report: URL) {
+    guard var presenter = controller?.view.window?.rootViewController else {
+        return
+    }
+    while let presented = presenter.presentedViewController {
+        presenter = presented
+    }
+    let activity = UIActivityViewController(activityItems: [report], applicationActivities: nil)
+    activity.completionWithItemsHandler = { _, _, _, _ in
+        try? FileManager.default.removeItem(at: report)
+    }
+    if let popover = activity.popoverPresentationController {
+        popover.sourceView = presenter.view
+        popover.sourceRect = CGRect(x: presenter.view.bounds.midX, y: presenter.view.bounds.midY, width: 0.0, height: 0.0)
+        popover.permittedArrowDirections = []
+    }
+    presenter.present(activity, animated: true)
 }
 
 // MARK: - Rows

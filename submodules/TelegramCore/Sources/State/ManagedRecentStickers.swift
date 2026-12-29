@@ -31,6 +31,11 @@ private func uniqueOrderedListItems(_ sourceItems: [OrderedItemListEntry]) -> [O
 private func managedRecentMedia(postbox: Postbox, network: Network, collectionId: Int32, extractItemId: @escaping (MemoryBuffer) -> Int64?, reverseHashOrder: Bool, forceFetch: Bool, fetch: @escaping (Int64) -> Signal<[OrderedItemListEntry]?, NoError>) -> Signal<Void, NoError> {
     return postbox.transaction { transaction -> Signal<Void, NoError> in
         var itemIds = transaction.getOrderedListItemIds(collectionId: collectionId).compactMap(extractItemId)
+        let isSavedStickers = collectionId == Namespaces.OrderedItemList.CloudSavedStickers // PURE
+        if isSavedStickers {
+            let tail = pgSavedStickersTail(transaction: transaction)
+            itemIds.removeAll(where: { tail.contains($0) })
+        }
         if reverseHashOrder {
             itemIds.reverse()
         }
@@ -39,7 +44,7 @@ private func managedRecentMedia(postbox: Postbox, network: Network, collectionId
                 if let sourceItems = sourceItems {
                     let items = uniqueOrderedListItems(sourceItems)
                     return postbox.transaction { transaction -> Void in
-                        transaction.replaceOrderedItemListItems(collectionId: collectionId, items: items)
+                        transaction.replaceOrderedItemListItems(collectionId: collectionId, items: isSavedStickers ? pgSavedStickersFromServer(items, transaction: transaction) : items)
                     }
                 } else {
                     return .complete()

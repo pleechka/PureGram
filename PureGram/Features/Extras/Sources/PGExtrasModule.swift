@@ -12,6 +12,7 @@ public enum PGExtrasModule {
         PGExtrasMenu.register()
         PGExtrasProfileMenu.register()
         PGExtrasSelection.register()
+        PGExtrasSelectionRanges.register()
         PGExtrasLinks.register()
         PGExtrasAutolock.register()
         PGExtrasRoutes.register()

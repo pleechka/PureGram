@@ -9,6 +9,7 @@ public enum PGCallsMediaModule {
         PGCallsMediaSettings.declare()
 
         PGTransferTuning.register()
+        PGWeakNetworkMonitor.register()
         PGGalleryTweaks.register()
         PGSubtitlesFeature.register()
         PGDownloadStatusViews.register()

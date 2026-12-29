@@ -78,12 +78,19 @@ public struct PGChatListFolderStrip: Equatable {
     /// «Папки внизу»: the strip sits above the tab bar instead of in the header
     /// (ChatListControllerNode → PGChatListBottomFolderStrip, PGHooks/ChatListUI).
     public var atBottom: Bool
+    /// By folder id; `allChatsId` is «Все чаты». A template image takes the color of the title.
+    public var icons: [Int32: UIImage]
+    public var iconsOnly: Bool
 
-    public init(allChatsTitle: String?, compactTabs: Bool, heightOffset: CGFloat, atBottom: Bool) {
+    public static let allChatsId = Int32.min
+
+    public init(allChatsTitle: String?, compactTabs: Bool, heightOffset: CGFloat, atBottom: Bool, icons: [Int32: UIImage] = [:], iconsOnly: Bool = false) {
         self.allChatsTitle = allChatsTitle
         self.compactTabs = compactTabs
         self.heightOffset = heightOffset
         self.atBottom = atBottom
+        self.icons = icons
+        self.iconsOnly = iconsOnly
     }
 
     public static let upstream = PGChatListFolderStrip(allChatsTitle: nil, compactTabs: false, heightOffset: 0.0, atBottom: false)

@@ -16,6 +16,7 @@ enum InterfaceMenu {
     private static let chatListPreviews = PGMenuSectionID("appearance.chatList.previews")
     private static let chatListAvatars = PGMenuSectionID("appearance.chatList.avatars")
     private static let chatListFolders = PGMenuSectionID("appearance.chatList.folders")
+    private static let folderIconsTab = PGMenuTabID("appearance.chatList.folderIcons")
     private static let panelsTabBarPreview = PGMenuSectionID("appearance.panels.tabBarPreview")
     private static let panelsTabBar = PGMenuSectionID("appearance.panels.tabBar")
     private static let panelsInput = PGMenuSectionID("appearance.panels.input")
@@ -146,6 +147,10 @@ enum InterfaceMenu {
             PGMenuChoiceOption(value: "long", title: { PGStrings.Interface.Menu.allChatsTitleLong })
         ]), isVisible: { _ in !InterfaceSettings.hideAllChats.value }))
         PGMenuRegistry.register(PGMenuRow(id: "interface.folders.compactTabs", section: InterfaceMenu.chatListFolders, order: 300, title: { PGStrings.Interface.Menu.compactFolderTabs }, kind: .toggle(.global(InterfaceSettings.compactFolderTabs))))
+        PGMenuRegistry.register(tab: PGMenuTabDescriptor(id: InterfaceMenu.folderIconsTab, parent: .tab(tab), title: { PGStrings.Interface.FolderIcons.title }, makeScreen: { context in
+            return PGFolderIconScreens.makeScreen(context: context.context)
+        }))
+        PGMenuRegistry.register(PGMenuRow(id: "interface.folders.icons", section: InterfaceMenu.chatListFolders, order: 350, title: { PGStrings.Interface.FolderIcons.title }, subtitle: { PGStrings.Interface.FolderIcons.info }, kind: .tab(InterfaceMenu.folderIconsTab)))
         PGMenuRegistry.register(PGMenuRow(id: "interface.folders.atBottom", section: InterfaceMenu.chatListFolders, order: 400, title: { PGStrings.Interface.Menu.foldersAtBottom }, subtitle: { PGStrings.Interface.Menu.foldersAtBottomInfo }, kind: .toggle(.global(InterfaceSettings.foldersAtBottom))))
         PGMenuRegistry.register(PGMenuRow(id: "interface.folders.barHeightOffset", section: InterfaceMenu.chatListFolders, order: 500, title: { PGStrings.Interface.Menu.folderBarHeight }, kind: .slider(.global(InterfaceSettings.folderBarHeightOffset), range: 0.0 ... 24.0, step: 1.0, format: InterfaceMenu.points)))
         PGMenuRegistry.register(PGMenuRow(id: "interface.folders.rememberLast", section: InterfaceMenu.chatListFolders, order: 600, title: { PGStrings.Interface.Menu.rememberLastFolder }, subtitle: { PGStrings.Interface.Menu.rememberLastFolderInfo }, kind: .toggle(.global(InterfaceSettings.rememberLastFolder))))

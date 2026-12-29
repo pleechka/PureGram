@@ -506,7 +506,7 @@ public final class PGVlessController {
 
     // MARK: - Subscriptions
 
-    /// Adds a subscription from a URL or from pasted `vless://` links / a config.
+    /// Adds a subscription from a URL or from pasted links / a config.
     func addSubscription(input: String, name: String) -> Signal<PGVlessSubscription, PGVlessFetchError> {
         let trimmed = input.trimmingCharacters(in: .whitespacesAndNewlines)
         let customName = name.trimmingCharacters(in: .whitespacesAndNewlines)

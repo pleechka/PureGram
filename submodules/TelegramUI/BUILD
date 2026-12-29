@@ -95,6 +95,8 @@ swift_library(
         "//PureGram/Features/Appearance:PGAppearanceSettings",
         # PURE: Swiftgram-parity points imported by OpenUrl and the link menu (W5-SG)
         "//PureGram/Features/Extras:PGExtrasHooks",
+        # PURE: the photo watermark, for photos handed over by the share extension (PGShareHandoffReceiver.swift)
+        "//PureGram/Features/CameraMasks:PGCameraPipeline",
         "//submodules/CrashReporting:CrashReporting",
         "//third-party/recaptcha:RecaptchaEnterprise",
         "//submodules/SSignalKit/SwiftSignalKit:SwiftSignalKit",

@@ -29,6 +29,7 @@ public enum PGMessagesModule {
         PGAutoQuote.register()
         PGOutgoingLanguageMenu.register()
         PGChatsHandlers.register()
+        PGJoinedContacts.register()
         PGPinnedChats.register()
         PGLocalCreatorMode.register()
 

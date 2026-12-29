@@ -9,6 +9,12 @@ import AppBundle
 import GZip
 import GenerateStickerPlaceholderImage
 
+private let appBundleAnimations: NSCache<NSString, NSData> = {
+    let cache = NSCache<NSString, NSData>()
+    cache.totalCostLimit = 4 * 1024 * 1024
+    return cache
+}()
+
 public final class LottieComponent: Component {
     public typealias EnvironmentType = Empty
     
@@ -72,9 +78,15 @@ public final class LottieComponent: Component {
         }
         
         override public func load(_ f: @escaping (LottieComponent.ContentData) -> Void) -> Disposable {
-            if let url = getAppBundle().url(forResource: self.name, withExtension: "json"), let data = try? Data(contentsOf: url) {
+            // PURE: button icons are loaded while a message is being sent.
+            let key = self.name as NSString
+            if let data = appBundleAnimations.object(forKey: key) {
+                f(.animation(data: data as Data))
+            } else if let url = getAppBundle().url(forResource: self.name, withExtension: "json"), let data = try? Data(contentsOf: url) {
+                appBundleAnimations.setObject(data as NSData, forKey: key, cost: data.count)
                 f(.animation(data: data))
             } else if let url = getAppBundle().url(forResource: self.name, withExtension: "tgs"), let data = try? Data(contentsOf: URL(fileURLWithPath: url.path)), let unpackedData = TGGUnzipData(data, 5 * 1024 * 1024) {
+                appBundleAnimations.setObject(unpackedData as NSData, forKey: key, cost: unpackedData.count)
                 f(.animation(data: unpackedData))
             }
             

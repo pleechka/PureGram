@@ -23,6 +23,8 @@
   "smoothness.report.failed": "Не удалось собрать отчёт.",
   "smoothness.report.footer": "В отчёте только время и длина рывков, названия экранов и функций программы, модель телефона и версия iOS. Имён, номеров, чатов и сообщений там нет. Отчёт остаётся на телефоне, пока вы сами его не отправите.",
   "smoothness.report.share": "Поделиться отчётом",
+  "smoothness.report.toChat": "Отправить в чат",
+  "smoothness.report.toOtherApp": "Через другое приложение",
   "smoothness.screen.attachments": "Вложения",
   "smoothness.screen.browser": "Встроенный браузер",
   "smoothness.screen.calls": "Звонки",

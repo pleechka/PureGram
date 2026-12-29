@@ -1,0 +1,10 @@
+{
+  "handoff.close": "Закрити",
+  "handoff.failure.interrupted": "Передавання перервалося. Поділіться ще раз.",
+  "handoff.failure.items": "Це не вдалося прочитати. Збережіть файл у «Файли» й надішліть його з чату.",
+  "handoff.failure.noAnswer": "PureGram не відповів. Відкрийте його, увійдіть в акаунт, якщо потрібно, і поділіться ще раз.",
+  "handoff.failure.title": "Не вдалося передати",
+  "handoff.progress.text": "Отримувача можна буде вибрати в застосунку.",
+  "handoff.progress.title": "Передаю в PureGram…",
+  "handoff.receive.failed": "Файли не дійшли. Поділіться ще раз."
+}

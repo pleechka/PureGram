@@ -47,7 +47,30 @@ public struct PGExtrasLinkAction {
     }
 }
 
+/// «Выделить всё между»: the messages from the first selected one to the last.
+public struct PGExtrasSelectionRange {
+    public let context: AccountContext
+    public let peerId: EnginePeer.Id
+    public let threadId: Int64?
+    public let messageIds: [EngineMessage.Id]
+    public let completion: ([EngineMessage.Id]) -> Void
+
+    public init(context: AccountContext, peerId: EnginePeer.Id, threadId: Int64?, messageIds: [EngineMessage.Id], completion: @escaping ([EngineMessage.Id]) -> Void) {
+        self.context = context
+        self.peerId = peerId
+        self.threadId = threadId
+        self.messageIds = messageIds
+        self.completion = completion
+    }
+}
+
 public enum PGExtrasUIHooks {
+    public static let selectionRange = PGHookPoint<(PGExtrasSelectionRange) -> Void>("extras.selectionRange")
+
+    public static func selectBetween(_ range: PGExtrasSelectionRange) {
+        PGExtrasUIHooks.selectionRange.handlers.first?(range)
+    }
+
     /// Policy: perform a selection-panel action for these messages (main thread). `true` = handled.
     public static let selectionAction = PGHookPoint<(PGExtrasSelectionAction, AccountContext, [EngineMessage.Id]) -> Bool>("extras.selectionAction")
 

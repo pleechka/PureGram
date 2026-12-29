@@ -25,6 +25,8 @@
   "chats.menu.hideChannelButtonInfo": "زر «كتم» أسفل القناة التي تتابعها",
   "chats.menu.hideGreeting": "بدون ملصق الترحيب",
   "chats.menu.hideGreetingInfo": "محادثة خاصة فارغة دون ملصق «قل مرحبًا»",
+  "chats.menu.hideJoined": "دون دردشات «انضمّ إلى تيليجرام»",
+  "chats.menu.hideJoinedInfo": "الدردشة التي لا تحوي سوى رسالة انضمام جهة اتصال لا تظهر في القائمة",
   "chats.menu.hideRecordButton": "إخفاء زر التسجيل",
   "chats.menu.hideRecordButtonInfo": "زر الرسائل الصوتية ورسائل الفيديو في حقل الإدخال",
   "chats.menu.keywordFilter": "تصفية الرسائل",

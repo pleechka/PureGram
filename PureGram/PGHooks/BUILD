@@ -1,4 +1,4 @@
-load("@build_bazel_rules_swift//swift:swift.bzl", "swift_library")
+load("@build_bazel_rules_swift//swift:swift.bzl", "swift_library", "swift_test")
 
 # PureGram extension points (owner: W1-2; frozen after wave 1, changes via the orchestrator).
 # The point containers (PGHookPoint) live in PGCore. Each point lives in the lowest module that
@@ -120,5 +120,17 @@ swift_library(
     ],
     visibility = [
         "//visibility:public",
+    ],
+)
+
+swift_test(
+    name = "PGSavedStickersTests",
+    srcs = [
+        "Core/PGSavedStickersModel.swift",
+    ] + glob([
+        "Tests/**/*.swift",
+    ]),
+    copts = [
+        "-warnings-as-errors",
     ],
 )

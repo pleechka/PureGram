@@ -10,6 +10,7 @@ swift_library(
         "-warnings-as-errors",
     ],
     deps = [
+        "//PureGram/Features/Shared:PGFeaturesShared",
         "//submodules/Display",
         "//submodules/ComponentFlow",
         "//submodules/AppBundle",

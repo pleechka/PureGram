@@ -108,6 +108,12 @@ enum PGCallsMediaMenu {
         PGMenuRegistry.register(toggle("downloads.statusInChatList", section: status, order: 100, setting: PGCallsMediaSettings.statusInChatList, title: { PGStrings.Downloads.Menu.statusInChatList }))
         PGMenuRegistry.register(toggle("downloads.statusInChat", section: status, order: 200, setting: PGCallsMediaSettings.statusInChat, title: { PGStrings.Downloads.Menu.statusInChat }))
 
+        PGMenuRegistry.register(PGMenuRow(id: "downloads.weakNetwork", section: boost, order: 50, title: { PGStrings.Downloads.Menu.weakNetwork }, subtitle: { PGStrings.Downloads.Menu.weakNetworkInfo }, kind: .choice(.global(PGWeakNetwork.mode), options: [
+            PGMenuChoiceOption(value: PGWeakNetworkMode.off.rawValue, title: { PGStrings.Downloads.Menu.weakNetworkOff }),
+            PGMenuChoiceOption(value: PGWeakNetworkMode.auto.rawValue, title: { PGStrings.Downloads.Menu.weakNetworkAuto }),
+            PGMenuChoiceOption(value: PGWeakNetworkMode.always.rawValue, title: { PGStrings.Downloads.Menu.weakNetworkAlways })
+        ]), searchKeywords: { [PGStrings.Downloads.Menu.weakNetworkKeywords] }))
+
         // Both boosts ask once before they switch on: the server may answer with flood waits.
         PGMenuRegistry.register(PGMenuRow(id: "downloads.uploadBoost", section: boost, order: 100, title: { PGStrings.Downloads.Menu.uploadBoost }, kind: .custom({ context in
             return ItemListSwitchItem(presentationData: context.itemListPresentationData, systemStyle: .glass, title: PGStrings.Downloads.Menu.uploadBoost, value: PGCallsMediaSettings.uploadBoost.value, enableInteractiveChanges: false, maximumNumberOfLines: 2, sectionId: context.sectionId, style: .blocks, updated: { value in

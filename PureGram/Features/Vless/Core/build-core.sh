@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds PGXrayCore.framework — the VLESS core of «VPN по подписке» — as a DYNAMIC framework that
+# Builds PGXrayCore.framework — the proxy core of «Внутренние PROXY» — as a DYNAMIC framework that
 # the app never links against: PGVless opens it with dlopen when the user switches the VPN on, so
 # the Go runtime inside it does not start for anyone else.
 #
@@ -12,7 +12,7 @@
 # Telegram.app/Frameworks before signing. Without the outputs the app builds and the VPN screen
 # says that the core is not bundled.
 #
-# Needs: Go >= 1.26 and Xcode command line tools. The first run needs network access once to fetch
+# Needs: Go >= 1.27 and Xcode command line tools. The first run needs network access once to fetch
 # github.com/xtls/xray-core into the Go module cache and to write go/go.sum (commit it).
 
 set -euo pipefail
@@ -50,8 +50,8 @@ command -v xcrun >/dev/null || { echo "error: xcrun is not available" >&2; exit 
 go_version="$(go env GOVERSION | sed -e 's/^go//')"
 go_major="${go_version%%.*}"
 go_minor="$(echo "$go_version" | cut -d. -f2)"
-if [ "$go_major" -lt 1 ] || { [ "$go_major" -eq 1 ] && [ "$go_minor" -lt 26 ]; }; then
-    echo "error: Go 1.26 or newer is required (found $go_version)" >&2
+if [ "$go_major" -lt 1 ] || { [ "$go_major" -eq 1 ] && [ "$go_minor" -lt 27 ]; }; then
+    echo "error: Go 1.27 or newer is required (found $go_version)" >&2
     exit 1
 fi
 

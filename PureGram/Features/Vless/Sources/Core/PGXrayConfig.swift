@@ -2,7 +2,7 @@ import Foundation
 import Security
 
 // Builds the Xray JSON config for one server: a SOCKS5 inbound on loopback (password protected —
-// any app on the device can reach 127.0.0.1) and a single VLESS outbound. Logs are off. Traffic
+// any app on the device can reach 127.0.0.1) and a single outbound. Logs are off. Traffic
 // counters of the outbound are enabled for the status screen.
 
 struct PGXrayInboundCredentials: Equatable {
@@ -18,10 +18,6 @@ enum PGXrayConfig {
     static let outboundTag = "proxy"
 
     static func make(server: PGVlessServer, port: Int, credentials: PGXrayInboundCredentials) -> String? {
-        var user: [String: Any] = ["id": server.uuid, "encryption": "none"]
-        if !server.flow.isEmpty {
-            user["flow"] = server.flow
-        }
         var stream: [String: Any] = [:]
         switch server.transport {
         case .tcp:
@@ -66,7 +62,11 @@ enum PGXrayConfig {
             stream["security"] = "none"
         case .tls:
             stream["security"] = "tls"
-            var tls: [String: Any] = ["allowInsecure": server.allowInsecure]
+            // No `allowInsecure`: the core refuses it since June 2026, `pinnedPeerCertSha256` took its place.
+            var tls: [String: Any] = [:]
+            if let pin = server.pinnedCertificate {
+                tls["pinnedPeerCertSha256"] = pin
+            }
             if !server.serverName.isEmpty {
                 tls["serverName"] = server.serverName
             }
@@ -107,11 +107,10 @@ enum PGXrayConfig {
             "protocol": "socks",
             "settings": inboundSettings
         ]
-        let endpoint: [String: Any] = ["address": server.address, "port": server.port, "users": [user]]
         let outbound: [String: Any] = [
             "tag": PGXrayConfig.outboundTag,
-            "protocol": "vless",
-            "settings": ["vnext": [endpoint]],
+            "protocol": server.proto.rawValue,
+            "settings": PGXrayConfig.outboundSettings(server),
             "streamSettings": stream
         ]
         let direct: [String: Any] = ["tag": "direct", "protocol": "freedom"]
@@ -126,6 +125,29 @@ enum PGXrayConfig {
             return nil
         }
         return String(data: data, encoding: .utf8)
+    }
+
+    private static func outboundSettings(_ server: PGVlessServer) -> [String: Any] {
+        var target: [String: Any] = ["address": server.address, "port": server.port]
+        switch server.proto {
+        case .vless:
+            var user = ["id": server.uuid, "encryption": "none"]
+            if !server.flow.isEmpty {
+                user["flow"] = server.flow
+            }
+            target["users"] = [user]
+            return ["vnext": [target]]
+        case .vmess:
+            target["users"] = [["id": server.uuid, "security": server.method ?? "auto"]]
+            return ["vnext": [target]]
+        case .trojan:
+            target["password"] = server.password ?? ""
+            return ["servers": [target]]
+        case .shadowsocks:
+            target["method"] = server.method ?? ""
+            target["password"] = server.password ?? ""
+            return ["servers": [target]]
+        }
     }
 }
 

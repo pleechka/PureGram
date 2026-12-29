@@ -4,6 +4,8 @@
 
 import Foundation
 import ChatListFilterTabContainerNode
+import ChatListTitleView
+import HorizontalTabsComponent
 
 /// PURE hook target: the folder pages without «All chats» when a `filterTabs` handler hid its tab, nil
 /// when it is shown (or no handler hid anything). The caller applies it only once the list no longer
@@ -25,4 +27,14 @@ func pgChatListFiltersWithoutHiddenAll(_ filters: [ChatListContainerNodeFilter],
     }
     // Never leave the container without a page.
     return result.isEmpty ? nil : result
+}
+
+func pgFolderTabTitle(_ title: HorizontalTabsComponent.Tab.Title, id: Int32, strip: PGChatListFolderStrip) -> HorizontalTabsComponent.Tab.Title {
+    guard let icon = strip.icons[id] else {
+        return title
+    }
+    var title = title
+    title.pgIcon = icon
+    title.pgHidesText = strip.iconsOnly
+    return title
 }

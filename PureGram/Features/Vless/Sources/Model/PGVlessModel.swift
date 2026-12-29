@@ -1,7 +1,27 @@
 import Foundation
 
-// The data model of «VPN по подписке»: one VLESS server, a subscription that groups servers, and the
+// The data model of «VPN по подписке»: one server, a subscription that groups servers, and the
 // usage metadata a panel reports. Everything is plain Codable; storage is PGVlessStore (a file).
+
+public enum PGVlessProtocol: String, Codable, Equatable {
+    case vless
+    case vmess
+    case trojan
+    case shadowsocks
+
+    public var title: String {
+        switch self {
+        case .vless:
+            return "VLESS"
+        case .vmess:
+            return "VMess"
+        case .trojan:
+            return "Trojan"
+        case .shadowsocks:
+            return "Shadowsocks"
+        }
+    }
+}
 
 public enum PGVlessTransport: String, Codable, Equatable {
     case tcp
@@ -45,6 +65,18 @@ public struct PGVlessServer: Codable, Equatable {
     public var publicKey: String
     public var shortId: String
     public var spiderX: String
+    /// nil in servers saved before the other protocols were added: VLESS.
+    public var kind: PGVlessProtocol?
+    /// Trojan, Shadowsocks.
+    public var password: String?
+    /// Cipher of Shadowsocks and VMess.
+    public var method: String?
+    /// SHA-256 of the server's certificate, hex, several through a comma.
+    public var pinnedCertificate: String?
+
+    public var proto: PGVlessProtocol {
+        return self.kind ?? .vless
+    }
 
     public init(name: String, address: String, port: Int, uuid: String) {
         self.id = ""
@@ -71,11 +103,14 @@ public struct PGVlessServer: Codable, Equatable {
 
     /// Fills `id` from the parameters that define where and how the server is reached.
     public mutating func assignIdentity() {
-        let parts: [String] = [
+        var parts: [String] = [
             self.address.lowercased(), String(self.port), self.uuid.lowercased(), self.flow,
             self.transport.rawValue, self.path, self.host, self.serviceName, self.headerType, self.mode,
             self.security.rawValue, self.serverName, self.publicKey, self.shortId
         ]
+        if self.proto != .vless {
+            parts.append(contentsOf: [self.proto.rawValue, self.password ?? "", self.method ?? ""])
+        }
         self.id = pgVlessStableHash(parts.joined(separator: "\u{1f}"))
     }
 
@@ -132,7 +167,7 @@ public enum PGVlessUpdateInterval: String, Codable, Equatable, CaseIterable {
 public struct PGVlessSubscription: Codable, Equatable {
     public var id: String
     public var name: String
-    /// nil for a group of servers added by hand from `vless://` links.
+    /// nil for a group of servers added by hand from links.
     public var url: String?
     public var servers: [PGVlessServer]
     public var usage: PGVlessUsage?

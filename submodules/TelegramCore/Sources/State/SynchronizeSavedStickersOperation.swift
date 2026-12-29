@@ -37,11 +37,11 @@ public func getIsStickerSaved(transaction: Transaction, fileId: MediaId) -> Bool
     }
 }
 
-public func addSavedSticker(postbox: Postbox, network: Network, file: TelegramMediaFile, limit: Int = 5) -> Signal<Void, AddSavedStickerError> {
+public func addSavedSticker(postbox: Postbox, network: Network, file: TelegramMediaFile, limit: Int = pgSavedStickersLimit) -> Signal<Void, AddSavedStickerError> {
     return addSavedSticker(postbox: postbox, network: network, file: file, limit: limit, locallyApplied: nil)
 }
 
-func addSavedStickerWithResult(postbox: Postbox, network: Network, file: TelegramMediaFile, limit: Int = 5) -> Signal<Bool, AddSavedStickerError> {
+func addSavedStickerWithResult(postbox: Postbox, network: Network, file: TelegramMediaFile, limit: Int = pgSavedStickersLimit) -> Signal<Bool, AddSavedStickerError> {
     return Signal { subscriber in
         let locallyApplied = Atomic<Bool>(value: false)
         return addSavedSticker(postbox: postbox, network: network, file: file, limit: limit, locallyApplied: { applied in
@@ -136,11 +136,11 @@ private func addSavedSticker(postbox: Postbox, network: Network, file: TelegramM
     } |> mapError { _ -> AddSavedStickerError in } |> switchToLatest
 }
 
-public func addSavedSticker(transaction: Transaction, file: TelegramMediaFile, stringRepresentations: [String], limit: Int = 5) {
+public func addSavedSticker(transaction: Transaction, file: TelegramMediaFile, stringRepresentations: [String], limit: Int = pgSavedStickersLimit) {
     let _ = addSavedStickerWithResult(transaction: transaction, file: file, stringRepresentations: stringRepresentations, limit: limit)
 }
 
-func addSavedStickerWithResult(transaction: Transaction, file: TelegramMediaFile, stringRepresentations: [String], limit: Int = 5) -> Bool {
+func addSavedStickerWithResult(transaction: Transaction, file: TelegramMediaFile, stringRepresentations: [String], limit: Int = pgSavedStickersLimit) -> Bool {
     var locallyApplied = false
     if let resource = file.resource as? CloudDocumentMediaResource {
         if let entry = CodableEntry(SavedStickerItem(file: file, stringRepresentations: stringRepresentations)) {

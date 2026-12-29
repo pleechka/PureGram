@@ -1,5 +1,5 @@
 #!/bin/bash
-# Checks a built app that the VLESS core can not start the Go runtime unless the VPN is switched on:
+# Checks a built app that the proxy core can not start the Go runtime unless the VPN is switched on:
 #   1. PGXrayCore.framework is in Frameworks/ and exports the bridge;
 #   2. no binary of the app (main executable, frameworks, extensions) has a load command for it;
 #   3. no binary other than the core carries Go runtime or bridge symbols (nothing linked it statically).

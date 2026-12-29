@@ -1,4 +1,4 @@
-load("@build_bazel_rules_swift//swift:swift.bzl", "swift_library")
+load("@build_bazel_rules_swift//swift:swift.bzl", "swift_library", "swift_test")
 
 # Feature module PGProfileExport: PureGram's nick badge, fake gifts, chat export. Owner: W4-1.
 # May depend on everything below TelegramUI; never on TelegramUI or another PG<Feature> module
@@ -48,6 +48,7 @@ swift_library(
         "//submodules/TelegramUI/Components/Gifts/GiftItemComponent:GiftItemComponent",
         # Chat export: the archive.
         "//third-party/ZipArchive:ZipArchive",
+        "//submodules/TinyThumbnail:TinyThumbnail",
     ],
     visibility = [
         "//visibility:public",
@@ -86,5 +87,17 @@ filegroup(
     ]),
     visibility = [
         "//submodules/TelegramUI/Components/Gifts/GiftViewScreen:__pkg__",
+    ],
+)
+
+swift_test(
+    name = "PGChatToolsTests",
+    srcs = [
+        "Sources/ChatTools/PGChatToolsModel.swift",
+    ] + glob([
+        "Tests/**/*.swift",
+    ]),
+    copts = [
+        "-warnings-as-errors",
     ],
 )

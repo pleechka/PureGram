@@ -203,6 +203,10 @@ final class PGChatExportFormat {
         return self.dayFormatter.string(from: PGChatExportFormat.date(timestamp))
     }
 
+    func fileDay(_ timestamp: Int32) -> String {
+        return DateFormatter.localizedString(from: PGChatExportFormat.date(timestamp), dateStyle: .short, timeStyle: .none)
+    }
+
     func fileDate(_ timestamp: Int32) -> String {
         return self.fileFormatter.string(from: PGChatExportFormat.date(timestamp))
     }

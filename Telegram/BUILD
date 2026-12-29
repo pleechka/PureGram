@@ -2173,7 +2173,7 @@ ios_application(
         ":embedWatchAppSetting": ":TelegramWatchApp",
         "//conditions:default": None,
     }),
-    # PURE: the VLESS core framework, opened with dlopen only when the VPN is on (PureGram/Features/Vless/README.md); runs before signing
+    # PURE: the proxy core framework (PureGram/Features/Vless/Core/build-core.sh), opened with dlopen only when the proxy is on
     ipa_post_processor = "//PureGram/Features/Vless:EmbedXrayCore",
     deps = [
         ":Main",

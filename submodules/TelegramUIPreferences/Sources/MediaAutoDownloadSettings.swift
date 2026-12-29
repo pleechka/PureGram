@@ -2,6 +2,7 @@ import Foundation
 import UIKit
 import SwiftSignalKit
 import TelegramCore
+import PGCore
 
 public enum MediaAutoDownloadNetworkType {
     case wifi
@@ -574,6 +575,12 @@ public func shouldDownloadMediaAutomatically(settings: MediaAutoDownloadSettings
     if case let .file(file)? = media, file.isSticker {
         return true
     }
+    if PGWeakNetwork.isActive { // PURE
+        if case let .file(file)? = media, file.isVoice {
+            return (file.size ?? 0) <= 1024 * 1024
+        }
+        return media?.id?.namespace == Namespaces.Media.LocalFile
+    }
     
     var peerType = peerType
     if case .group = peerType, let authorPeerId = authorPeerId, contactsPeerIds.contains(authorPeerId) {
@@ -602,6 +609,9 @@ public func shouldDownloadMediaAutomatically(settings: MediaAutoDownloadSettings
 }
 
 public func shouldPredownloadMedia(settings: MediaAutoDownloadSettings, peerType: MediaAutoDownloadPeerType, networkType: MediaAutoDownloadNetworkType, media: EngineMedia) -> Bool {
+    if PGWeakNetwork.isActive { // PURE
+        return false
+    }
     if #available(iOSApplicationExtension 10.3, *) {
         if (networkType == .cellular && !settings.cellular.enabled) || (networkType == .wifi && !settings.wifi.enabled) {
             return false

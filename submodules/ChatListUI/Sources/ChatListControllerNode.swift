@@ -1758,11 +1758,11 @@ final class ChatListControllerNode: ASDisplayNode, ASGestureRecognizerDelegate {
                         switch entry {
                         case .all:
                             id = Int32.min
-                            title = HorizontalTabsComponent.Tab.Title(text: pgStrip.allChatsTitle ?? self.presentationData.strings.ChatList_Tabs_All, entities: [], enableAnimations: false) // PURE: see pgStrip
+                            title = pgFolderTabTitle(HorizontalTabsComponent.Tab.Title(text: pgStrip.allChatsTitle ?? self.presentationData.strings.ChatList_Tabs_All, entities: [], enableAnimations: false), id: PGChatListFolderStrip.allChatsId, strip: pgStrip) // PURE: see pgStrip
                             isMainTab = true
                         case let .filter(idValue, text, unread):
                             id = AnyHashable(idValue)
-                            title = HorizontalTabsComponent.Tab.Title(text: text.text, entities: text.entities, enableAnimations: text.enableAnimations)
+                            title = pgFolderTabTitle(HorizontalTabsComponent.Tab.Title(text: text.text, entities: text.entities, enableAnimations: text.enableAnimations), id: idValue, strip: pgStrip) // PURE
                             if unread.value != 0 {
                                 badge = HorizontalTabsComponent.Tab.Badge(
                                     title: "\(unread.value)",

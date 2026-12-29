@@ -84,8 +84,12 @@
   "extras.profile.administrators": "Administrators",
   "extras.profile.recentActions": "Recent Actions",
   "extras.profile.showPinned": "Show Pinned",
+  "extras.selection.betweenFailed": "The messages between the selected ones could not be loaded",
+  "extras.selection.betweenLimit#one": "{count} message selected, no more at once",
+  "extras.selection.betweenLimit#other": "{count} messages selected, no more at once",
   "extras.selection.forwardWithoutAuthor": "Forward Without Author",
   "extras.selection.forwarded": "Forwarded",
   "extras.selection.saveToCloud": "Save to Saved Messages",
-  "extras.selection.savedToCloud": "Saved to Saved Messages"
+  "extras.selection.savedToCloud": "Saved to Saved Messages",
+  "extras.selection.selectBetween": "Select everything between"
 }

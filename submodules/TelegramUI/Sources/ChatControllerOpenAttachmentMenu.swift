@@ -1497,11 +1497,17 @@ extension ChatControllerImpl {
                                 }
                             }
 
-                            var groupingKey: Int64?
-                            var fileTypes: (music: Bool, other: Bool) = (false, false)
-                            if results.count > 1 {
-                                for item in results {
-                                    if let item = item {
+                            let results = results.compactMap { $0 }
+                            pgConfirmFileNames(results.map { $0.fileName }, context: strongSelf.context, present: { [weak strongSelf] c in
+                                strongSelf?.present(c, in: .window(.root))
+                            }, completion: { [weak self] fileNames in // PURE
+                                guard let strongSelf = self else {
+                                    return
+                                }
+                                var groupingKey: Int64?
+                                var fileTypes: (music: Bool, other: Bool) = (false, false)
+                                if results.count > 1 {
+                                    for item in results {
                                         let pathExtension = (item.fileName as NSString).pathExtension.lowercased()
                                         if ["mp3", "m4a"].contains(pathExtension) {
                                             fileTypes.music = true
@@ -1510,22 +1516,20 @@ extension ChatControllerImpl {
                                         }
                                     }
                                 }
-                            }
-                            if fileTypes.music != fileTypes.other {
-                                groupingKey = Int64.random(in: Int64.min ... Int64.max)
-                            }
+                                if fileTypes.music != fileTypes.other {
+                                    groupingKey = Int64.random(in: Int64.min ... Int64.max)
+                                }
 
-                            var messages: [EnqueueMessage] = []
-                            for item in results {
-                                if let item = item {
+                                var messages: [EnqueueMessage] = []
+                                for (item, fileName) in zip(results, fileNames) {
                                     let fileId = Int64.random(in: Int64.min ... Int64.max)
-                                    let mimeType = guessMimeTypeByFileExtension((item.fileName as NSString).pathExtension)
+                                    let mimeType = guessMimeTypeByFileExtension((fileName as NSString).pathExtension)
                                     var previewRepresentations: [TelegramMediaImageRepresentation] = []
                                     if mimeType.hasPrefix("image/") || mimeType == "application/pdf" || item.audioMetadata?.hasAudioArtwork == true {
                                         previewRepresentations.append(TelegramMediaImageRepresentation(dimensions: PixelDimensions(width: 320, height: 320), resource: ICloudFileResource(urlData: item.urlData, thumbnail: true), progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: false))
                                     }
                                     var attributes: [TelegramMediaFileAttribute] = []
-                                    attributes.append(.FileName(fileName: item.fileName))
+                                    attributes.append(.FileName(fileName: fileName))
                                     if let audioMetadata = item.audioMetadata {
                                         attributes.append(.Audio(isVoice: false, duration: audioMetadata.duration, title: audioMetadata.title, performer: audioMetadata.performer, waveform: nil))
                                     }
@@ -1533,33 +1537,33 @@ extension ChatControllerImpl {
                                     let file = TelegramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.LocalFile, id: fileId), partialReference: nil, resource: ICloudFileResource(urlData: item.urlData, thumbnail: false), previewRepresentations: previewRepresentations, videoThumbnails: [], immediateThumbnailData: nil, mimeType: mimeType, size: Int64(item.fileSize), attributes: attributes, alternativeRepresentations: [])
                                     let message: EnqueueMessage = .message(text: "", attributes: [], inlineStickers: [:], mediaReference: .standalone(media: file), threadId: strongSelf.chatLocation.threadId, replyToMessageId: replyMessageSubject?.subjectModel, replyToStoryId: nil, localGroupingKey: groupingKey, correlationId: nil, bubbleUpEmojiOrStickersets: [])
                                     messages.append(message)
+                                    if let _ = groupingKey, messages.count % 10 == 0 {
+                                        groupingKey = Int64.random(in: Int64.min ... Int64.max)
+                                    }
                                 }
-                                if let _ = groupingKey, messages.count % 10 == 0 {
-                                    groupingKey = Int64.random(in: Int64.min ... Int64.max)
-                                }
-                            }
 
-                            if !messages.isEmpty {
-                                if editingMessage {
-                                    strongSelf.editMessageMediaWithMessages(messages)
-                                } else {
-                                    strongSelf.chatDisplayNode.setupSendActionOnViewUpdate({
-                                        if let strongSelf = self {
-                                            strongSelf.chatDisplayNode.collapseInput()
+                                if !messages.isEmpty {
+                                    if editingMessage {
+                                        strongSelf.editMessageMediaWithMessages(messages)
+                                    } else {
+                                        strongSelf.chatDisplayNode.setupSendActionOnViewUpdate({
+                                            if let strongSelf = self {
+                                                strongSelf.chatDisplayNode.collapseInput()
 
-                                            strongSelf.updateChatPresentationInterfaceState(animated: true, interactive: false, {
-                                                $0.updatedInterfaceState { $0.withUpdatedReplyMessageSubject(nil).withUpdatedSendMessageEffect(nil).withUpdatedPostSuggestionState(nil) }
-                                            })
-                                        }
-                                    }, nil)
-                                    strongSelf.presentPaidMessageAlertIfNeeded(completion: { [weak self] postpone in
-                                        guard let strongSelf = self else {
-                                            return
-                                        }
-                                        strongSelf.sendMessages(messages, postpone: postpone)
-                                    })
+                                                strongSelf.updateChatPresentationInterfaceState(animated: true, interactive: false, {
+                                                    $0.updatedInterfaceState { $0.withUpdatedReplyMessageSubject(nil).withUpdatedSendMessageEffect(nil).withUpdatedPostSuggestionState(nil) }
+                                                })
+                                            }
+                                        }, nil)
+                                        strongSelf.presentPaidMessageAlertIfNeeded(completion: { [weak self] postpone in
+                                            guard let strongSelf = self else {
+                                                return
+                                            }
+                                            strongSelf.sendMessages(messages, postpone: postpone)
+                                        })
+                                    }
                                 }
-                            }
+                            })
                         }
                     }))
                 }

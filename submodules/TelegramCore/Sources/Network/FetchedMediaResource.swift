@@ -980,6 +980,12 @@ func revalidateMediaResourceReference(accountPeerId: PeerId, postbox: Postbox, n
                         return .fail(.generic)
                     }
                 case let .savedSticker(media):
+                    return pgKeptStickerPack(postbox: postbox, media: media) // PURE
+                    |> castError(RevalidateMediaReferenceError.self)
+                    |> mapToSignal { keptPack -> Signal<RevalidatedMediaResource, RevalidateMediaReferenceError> in
+                    if let keptPack {
+                        return revalidateMediaResourceReference(accountPeerId: accountPeerId, postbox: postbox, network: network, revalidationContext: revalidationContext, info: TelegramCloudMediaResourceFetchInfo(reference: AnyMediaReference.stickerPack(stickerPack: keptPack, media: media).resourceReference(resource), preferBackgroundReferenceRevalidation: info.preferBackgroundReferenceRevalidation, continueInBackground: info.continueInBackground), resource: resource)
+                    }
                     return revalidationContext.savedStickers(postbox: postbox, network: network, background: info.preferBackgroundReferenceRevalidation)
                     |> mapToSignal { result -> Signal<RevalidatedMediaResource, RevalidateMediaReferenceError> in
                         for file in result {
@@ -990,6 +996,7 @@ func revalidateMediaResourceReference(accountPeerId: PeerId, postbox: Postbox, n
                             }
                         }
                         return .fail(.generic)
+                    }
                     }
                 case let .recentSticker(media):
                     return revalidationContext.recentStickers(postbox: postbox, network: network, background: info.preferBackgroundReferenceRevalidation)

@@ -1105,6 +1105,10 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController,
                 }
             }
             
+            for handler in PGChatListHooks.folderMenuItems.handlers { // PURE
+                items.append(contentsOf: handler(self.context, id, self))
+            }
+
             if filters.count > 1 {
                 if id != nil {
                     items.append(.separator)

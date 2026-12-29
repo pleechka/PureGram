@@ -26,6 +26,7 @@ import PlainButtonComponent
 import GlassBackgroundComponent
 import ChatTextInputPanelNode
 import StoryLiveChatMessageComponent
+import PGFeaturesShared
 
 private var sharedIsReduceTransparencyEnabled = UIAccessibility.isReduceTransparencyEnabled
 
@@ -1775,7 +1776,7 @@ public final class MessageInputPanelComponent: Component {
                 let _ = aiButtonMinTextLength
 
                 let showCorner = isTallPanel && hasText
-                let shouldShow = showCorner && component.aiCompose != nil
+                let shouldShow = showCorner && component.aiCompose != nil && !PGMessagesPolicy.hidesAIButton // PURE
 
                 if shouldShow {
                     let aiButton: ComponentView<Empty>

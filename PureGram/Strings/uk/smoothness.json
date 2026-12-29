@@ -23,6 +23,8 @@
   "smoothness.report.failed": "Не вдалося зібрати звіт.",
   "smoothness.report.footer": "У звіті лише час і тривалість ривків, назви екранів і функцій програми, модель телефона та версія iOS. Імен, номерів, чатів і повідомлень там немає. Звіт залишається на телефоні, доки ви самі його не надішлете.",
   "smoothness.report.share": "Поділитися звітом",
+  "smoothness.report.toChat": "Надіслати в чат",
+  "smoothness.report.toOtherApp": "Через інший застосунок",
   "smoothness.screen.attachments": "Вкладення",
   "smoothness.screen.browser": "Вбудований браузер",
   "smoothness.screen.calls": "Дзвінки",

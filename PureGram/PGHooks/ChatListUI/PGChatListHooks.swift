@@ -15,6 +15,7 @@ import ChatListHeaderComponent
 import NavigationBarComponent
 import ChatListFilterTabContainerNode
 import ItemListUI
+import ContextUI
 import PGCore
 import PGHooks
 
@@ -110,6 +111,9 @@ public enum PGChatListHooks {
     /// (a download starts or ends), never on a progress tick — progress is drawn by the feature's own
     /// view (`rowDidLayout`). Subscribed once per root chat list (`.chatList` location).
     public static let accessoryPeers = PGHookPoint<(AccountContext) -> Signal<Set<EnginePeer.Id>, NoError>>("chatList.accessoryPeers")
+
+    /// Providers of items in the long-press menu of a folder tab (nil = «Все чаты»). Main thread.
+    public static let folderMenuItems = PGHookPoint<(AccountContext, Int32?, ViewController) -> [ContextMenuItem]>("chatList.folderMenuItems")
 }
 
 // MARK: - Call-site helpers (ChatListUI internal)

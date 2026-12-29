@@ -128,6 +128,28 @@ final class PGSmoothnessModelTests: XCTestCase {
         XCTAssertEqual(decoded.stacks.profile, result.profile)
     }
 
+    func testGaps() {
+        let millisecond: UInt64 = 1_000_000
+        let times = [5, 13, 21, 100, 108].map { UInt64($0) * millisecond }
+        let steady = PGSmoothness.gaps(times: times, from: 5 * millisecond, to: 25 * millisecond)
+        XCTAssertEqual(steady.count, 2)
+        XCTAssertEqual(steady.longest, 0.008, accuracy: 0.0001)
+        let held = PGSmoothness.gaps(times: times, from: 13 * millisecond, to: 108 * millisecond)
+        XCTAssertEqual(held.count, 2)
+        XCTAssertEqual(held.longest, 0.079, accuracy: 0.0001)
+        XCTAssertEqual(PGSmoothness.gaps(times: [], from: 0, to: 50 * millisecond).longest, 0.05, accuracy: 0.0001)
+    }
+
+    func testOldRecordingIsRead() throws {
+        let hitch = PGSmoothnessHitch(at: 1.0, screen: "List", from: nil, motion: .scroll, length: 100.0, interval: 8.33, lost: 11, mainCPU: 1.0, processCPU: 1.0)
+        var object = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(hitch)) as? [String: Any])
+        for key in ["busy", "turns", "clockTicks", "clockPause", "layers"] {
+            object[key] = nil
+        }
+        let decoded = try JSONDecoder().decode(PGSmoothnessHitch.self, from: JSONSerialization.data(withJSONObject: object))
+        XCTAssertEqual(decoded, hitch)
+    }
+
     func testNoRecordings() {
         XCTAssertEqual(PGSmoothness.total([]).time, 0.0)
         XCTAssertEqual(PGSmoothness.ratio(PGSmoothness.total([])), 0.0)

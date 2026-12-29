@@ -211,6 +211,8 @@ final class ReplayContext {
     /// Prepass. Persisted by `finalize`: the pending wallet transfers to reconcile.
     let mappedWalletMessageIds: [MessageId]
 
+    var pgIncludedPeerIds = Set<PeerId>() // PURE: pgExcludeJoinedChats
+
     // MARK: - Accumulators
     /// Persisted by `finalize`: the secret chats whose queued encrypted messages it decrypts.
     var peerIdsWithAddedSecretMessages = Set<PeerId>()
@@ -648,6 +650,7 @@ final class ReplayContext {
         self.applyWebBrowserSettingsUpdates()
         self.applyUpdatedWallpapers()
         self.addSecretMessagesToIncomingIds()
+        pgExcludeJoinedChats(transaction: transaction, peerIds: self.pgIncludedPeerIds) // PURE
         self.reconcileWalletTransferMessages()
         self.deletePossiblyDeliveredMessages()
         self.applySentMessagesCloudIds()

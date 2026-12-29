@@ -72,7 +72,17 @@ public final class MediaAssetsContext: NSObject, PHPhotoLibraryChangeObserver {
         )
     }
     
+    // PURE: the library is asked off the main thread, which used to wait for it while the attachment menu opened.
     public func recentAssets() -> Signal<PHFetchResult<PHAsset>?, NoError> {
+        return deferred { [weak self] () -> Signal<PHFetchResult<PHAsset>?, NoError> in
+            return self?.recentAssetsSynchronously() ?? .complete()
+        }
+        |> runOn(MediaAssetsContext.fetchQueue)
+    }
+
+    private static let fetchQueue = Queue(name: "MediaAssetsContext.fetch", qos: .userInitiated)
+
+    private func recentAssetsSynchronously() -> Signal<PHFetchResult<PHAsset>?, NoError> {
         let collections = PHAssetCollection.fetchAssetCollections(with: .smartAlbum, subtype: .smartAlbumUserLibrary, options: nil)
         if let collection = collections.firstObject {
             return fetchAssets(collection)

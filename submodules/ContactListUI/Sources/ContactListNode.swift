@@ -2286,7 +2286,6 @@ public final class ContactListNode: ASDisplayNode {
                     options.insert(.Synchronous)
                     options.insert(.LowLatency)
                     options.insert(.PreferSynchronousDrawing)
-                    options.insert(.PreferSynchronousResourceLoading)
                 } else if transition.animation != .none {
                     if transition.animation == .insertion {
                         options.insert(.AnimateInsertion)

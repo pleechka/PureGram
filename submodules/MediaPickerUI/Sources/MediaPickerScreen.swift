@@ -483,6 +483,7 @@ public final class MediaPickerScreenImpl: ViewController, MediaPickerScreen, Att
         fileprivate var isModernCameraHandedOff = false
         fileprivate var chatCameraCaptureState: Bool?
         private var isChatCameraCaptureUpdateScheduled = false
+        private var pendingCameraStart: (() -> Void)? // PURE
         
         fileprivate var avatarEditorPreviewView: AvatarEditorPreviewView?
         
@@ -936,6 +937,7 @@ public final class MediaPickerScreenImpl: ViewController, MediaPickerScreen, Att
                 cameraView.pressed = { [weak self, weak cameraView] in
                     if let strongSelf = self, !strongSelf.openingMedia {
                         strongSelf.dismissInput()
+                        strongSelf.startPendingCamera()
                         strongSelf.controller?.openCamera?(strongSelf.cameraView)
                         
                         if !enableAnimations {
@@ -945,8 +947,10 @@ public final class MediaPickerScreenImpl: ViewController, MediaPickerScreen, Att
                 }
                 self.cameraView = cameraView
                 
-                if enableAnimations {
-                    cameraView.startPreview()
+                self.startCameraAfterOpening { [weak cameraView] in
+                    if enableAnimations {
+                        cameraView?.startPreview()
+                    }
                 }
                 
                 self.gridHost.cameraHostView.addSubview(cameraView)
@@ -987,20 +991,24 @@ public final class MediaPickerScreenImpl: ViewController, MediaPickerScreen, Att
                 }
                 self.gridHost.headerHostNode.addSubnode(self.cameraActivateAreaNode)
                 
-                let camera = cameraImpl.makeCamera(
-                    configuration: Camera.Configuration(
-                        preset: .hd1920x1080,
-                        position: .back,
-                        isDualEnabled: false,
-                        audio: false,
-                        photo: true,
-                        metadata: true,
-                        captureMode: .photo
-                    ),
-                    previewView: cameraPreviewView,
-                    secondaryPreviewView: nil
-                )
-                self.modernCamera = camera
+                self.startCameraAfterOpening { [weak self, weak cameraPreviewView] in
+                    guard let self, let cameraPreviewView else {
+                        return
+                    }
+                    self.modernCamera = cameraImpl.makeCamera(
+                        configuration: Camera.Configuration(
+                            preset: .hd1920x1080,
+                            position: .back,
+                            isDualEnabled: false,
+                            audio: false,
+                            photo: true,
+                            metadata: true,
+                            captureMode: .photo
+                        ),
+                        previewView: cameraPreviewView,
+                        secondaryPreviewView: nil
+                    )
+                }
             case .editorCamera:
                 let cameraImpl = LegacyCameraImpl.shared
                 var cameraPosition: Camera.Position = .back
@@ -1144,7 +1152,28 @@ public final class MediaPickerScreenImpl: ViewController, MediaPickerScreen, Att
             self.selectionGesture = selectionGesture
         }
         
+        // PURE: a starting capture session holds up the main thread, so it waits for the menu's animation.
+        private func startCameraAfterOpening(_ start: @escaping () -> Void) {
+            self.pendingCameraStart = start
+            Queue.mainQueue().after(0.4, { [weak self] in
+                self?.startPendingCamera()
+            })
+        }
+
+        private func startPendingCamera() {
+            guard let start = self.pendingCameraStart else {
+                return
+            }
+            self.pendingCameraStart = nil
+            if self.isModernCameraInvalidated {
+                return
+            }
+            start()
+            self.updateIsCameraActive()
+        }
+
         @objc private func cameraTapped() {
+            self.startPendingCamera()
             guard let camera = self.modernCamera, let previewView = self.modernCameraView else {
                 return
             }
@@ -1203,6 +1232,9 @@ public final class MediaPickerScreenImpl: ViewController, MediaPickerScreen, Att
         }
         
         func updateIsCameraActive() {
+            if self.pendingCameraStart != nil {
+                return
+            }
             let isCameraActive = !self.isSuspended && !self.hasGallery && self.isCameraPreviewVisible
             if let cameraView = self.cameraView {
                 // PURE: SG-F5 — a tile without a live feed never starts the camera by itself.
@@ -3716,11 +3748,11 @@ public final class MediaPickerScreenImpl: ViewController, MediaPickerScreen, Att
             }
         }
         
+        self.controllerNode.isModernCameraInvalidated = true // PURE: also for a camera that has not started yet
         if let camera = self.controllerNode.modernCamera {
             if let cameraView = self.controllerNode.modernCameraView {
                 cameraView.isEnabled = false
             }
-            self.controllerNode.isModernCameraInvalidated = true
             self.controllerNode.chatCameraCaptureState = false
             camera.stopCapture(invalidate: true)
         }

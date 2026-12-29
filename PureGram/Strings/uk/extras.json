@@ -86,8 +86,14 @@
   "extras.profile.administrators": "Адміністратори",
   "extras.profile.recentActions": "Останні дії",
   "extras.profile.showPinned": "Показати закріп",
+  "extras.selection.betweenFailed": "Не вдалося завантажити повідомлення між виділеними",
+  "extras.selection.betweenLimit#few": "Виділено {count} повідомлення — більше за раз не можна",
+  "extras.selection.betweenLimit#many": "Виділено {count} повідомлень — більше за раз не можна",
+  "extras.selection.betweenLimit#one": "Виділено {count} повідомлення — більше за раз не можна",
+  "extras.selection.betweenLimit#other": "Виділено {count} повідомлення — більше за раз не можна",
   "extras.selection.forwardWithoutAuthor": "Переслати без автора",
   "extras.selection.forwarded": "Переслано",
   "extras.selection.saveToCloud": "В Обране",
-  "extras.selection.savedToCloud": "Збережено в Обране"
+  "extras.selection.savedToCloud": "Збережено в Обране",
+  "extras.selection.selectBetween": "Виділити все між"
 }

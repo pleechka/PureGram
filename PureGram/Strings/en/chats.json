@@ -25,6 +25,8 @@
   "chats.menu.hideChannelButtonInfo": "The Mute button at the bottom of a channel you follow",
   "chats.menu.hideGreeting": "No greeting sticker",
   "chats.menu.hideGreetingInfo": "An empty private chat without the “Say hello” sticker",
+  "chats.menu.hideJoined": "No “joined Telegram” chats",
+  "chats.menu.hideJoinedInfo": "A chat that has nothing but the message about a contact who signed up does not appear in the list",
   "chats.menu.hideRecordButton": "Hide the record button",
   "chats.menu.hideRecordButtonInfo": "The voice and video message button in the input field",
   "chats.menu.keywordFilter": "Message filter",

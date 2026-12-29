@@ -175,7 +175,7 @@ func pgVlessMakeServersController(context: AccountContext) -> ViewController {
             var rows: [PGVlessRow] = [PGVlessRow(id: "sub.\(subscription.id).header", kind: .header(subscription.name.isEmpty ? PGStrings.Vless.Subscription.title : subscription.name))]
             for server in subscription.servers {
                 let rowId = "server.\(subscription.id).\(server.id)"
-                var label = ""
+                var label = server.proto.title
                 if let ping = pings[server.id] {
                     label = ping >= 0 ? PGStrings.Vless.Servers.pingMs(ms: String(ping)) : PGStrings.Vless.Servers.pingFailed
                 }
