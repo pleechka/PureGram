@@ -126,6 +126,43 @@ public final class Translation {
         }));
     }
 
+    public static void translateAll(int account, ArrayList<String> texts, String language, Utilities.Callback<ArrayList<String>> done) {
+        final int size = usesGoogle() ? 1 : 20;
+        final ArrayList<String> result = new ArrayList<>(Collections.nCopies(texts.size(), (String) null));
+        final int[] left = {(texts.size() + size - 1) / size};
+        final boolean[] translated = {false};
+        for (int i = 0; i < texts.size(); i += size) {
+            final int start = i;
+            final Utilities.Callback<ArrayList<TLRPC.TL_textWithEntities>> part = values -> {
+                for (int a = 0; values != null && a < values.size() && start + a < result.size(); a++) {
+                    final TLRPC.TL_textWithEntities value = values.get(a);
+                    if (value != null && value.text != null && !value.text.isEmpty()) {
+                        result.set(start + a, value.text);
+                        translated[0] = true;
+                    }
+                }
+                if (--left[0] == 0) {
+                    done.run(translated[0] ? result : null);
+                }
+            };
+            if (size == 1) {
+                final TLRPC.TL_textWithEntities source = new TLRPC.TL_textWithEntities();
+                source.text = texts.get(i);
+                translate(account, source, language, value -> part.run(new ArrayList<>(Collections.singletonList(value))));
+                continue;
+            }
+            final TLRPC.TL_messages_translateText request = new TLRPC.TL_messages_translateText();
+            request.flags |= 2;
+            request.to_lang = language;
+            for (int a = i; a < Math.min(texts.size(), i + size); a++) {
+                final TLRPC.TL_textWithEntities source = new TLRPC.TL_textWithEntities();
+                source.text = texts.get(a);
+                request.text.add(source);
+            }
+            ConnectionsManager.getInstance(account).sendRequest(request, (response, error) -> AndroidUtilities.runOnUIThread(() -> part.run(response instanceof TLRPC.TL_messages_translateResult ? ((TLRPC.TL_messages_translateResult) response).result : null)));
+        }
+    }
+
     public static boolean beforeSending(ChatActivityEnterView view, int account, long dialogId, EditTextCaption field, Runnable send) {
         if (field == null || !MessagesSettings.translateBeforeSending.get() || dialogId == 0 || DialogObject.isEncryptedDialog(dialogId)) {
             ready = null;

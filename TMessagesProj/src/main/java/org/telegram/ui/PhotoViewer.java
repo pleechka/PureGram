@@ -2153,6 +2153,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
     private final static int gallery_menu_create_sticker = 25;
     private final static int gallery_menu_live_captions = 126;
     private final static int gallery_menu_pure_copy = 127; // PURE
+    private final static int gallery_menu_pure_translate = 128; // PURE
 
     // Live captions of the video being watched (VideoPlayerCaptions): their item in the player's menu, as in calls
     private org.telegram.ui.Components.VideoPlayerCaptions playerCaptions;
@@ -5828,6 +5829,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                     }
                 } else if (id == gallery_menu_pure_copy) { // PURE
                     org.puregram.media.PhotoCopy.copy(currentMessageObject, containerView, resourcesProvider);
+                } else if (id == gallery_menu_pure_translate) { // PURE
+                    org.puregram.media.PhotoTranslation.start(parentActivity, currentMessageObject, containerView, resourcesProvider);
                 } else if (id == gallery_menu_loop) {
                     playerLooping = !playerLooping;
                     VideoPlayer.saveLooping(playerLooping, currentMessageObject);
@@ -6038,6 +6041,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         menuItem.addSubItem(gallery_menu_create_sticker, R.drawable.msg_sticker, getString(R.string.CreateSticker)).setColors(0xfffafafa, 0xfffafafa);
         menuItem.addSubItem(gallery_menu_pure_copy, R.drawable.msg_copy, org.puregram.core.PureStrings.get("gallery.copyPhoto")).setColors(0xfffafafa, 0xfffafafa); // PURE
         menuItem.hideSubItem(gallery_menu_pure_copy);
+        menuItem.addSubItem(gallery_menu_pure_translate, R.drawable.msg_translate, org.puregram.core.PureStrings.get("translation.menu.photo")).setColors(0xfffafafa, 0xfffafafa); // PURE
+        menuItem.hideSubItem(gallery_menu_pure_translate);
         menuItem.addSubItem(gallery_menu_reply, R.drawable.menu_reply, getString(R.string.Reply)).setColors(0xfffafafa, 0xfffafafa);
         menuItem.addSubItem(gallery_menu_report, R.drawable.msg_report, getString(R.string.ReportProfilePhoto)).setColors(0xfffafafa, 0xfffafafa);
         menuItem.addSubItem(gallery_menu_share, R.drawable.msg_shareout, getString(R.string.ShareFile)).setColors(0xfffafafa, 0xfffafafa);
@@ -15791,6 +15796,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
 
         editState.reset();
         menuItem.setSubItemShown(gallery_menu_pure_copy, false); // PURE
+        menuItem.setSubItemShown(gallery_menu_pure_translate, false); // PURE
 
         if (!imagesArr.isEmpty()) {
             if (currentIndex < 0 || currentIndex >= imagesArr.size()) {
@@ -15830,6 +15836,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                 newMessageObject.openedInViewer = true;
             }
             menuItem.setSubItemShown(gallery_menu_pure_copy, org.puregram.media.PhotoCopy.available(newMessageObject, noforwards)); // PURE
+            menuItem.setSubItemShown(gallery_menu_pure_translate, org.puregram.media.PhotoTranslation.available(newMessageObject, noforwards)); // PURE
             isLivePhoto = newMessageObject.isLivePhoto();
             isVideo = newMessageObject.isVideo();
             if (newMessageObject.isSponsored()) {

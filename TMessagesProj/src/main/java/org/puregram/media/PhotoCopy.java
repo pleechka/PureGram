@@ -29,7 +29,11 @@ public final class PhotoCopy {
     }
 
     public static boolean available(MessageObject message, boolean noForwards) {
-        return MediaSettings.copyPhoto.get() && !noForwards && message != null && message.isPhoto() && !message.isLivePhoto() && !message.needDrawBluredPreview() && !DialogObject.isEncryptedDialog(message.getDialogId());
+        return MediaSettings.copyPhoto.get() && readable(message, noForwards);
+    }
+
+    static boolean readable(MessageObject message, boolean noForwards) {
+        return !noForwards && message != null && message.isPhoto() && !message.isLivePhoto() && !message.needDrawBluredPreview() && !DialogObject.isEncryptedDialog(message.getDialogId());
     }
 
     public static void copy(MessageObject message, FrameLayout container, Theme.ResourcesProvider resourcesProvider) {
@@ -42,13 +46,18 @@ public final class PhotoCopy {
         });
     }
 
+    static File file(MessageObject message) {
+        File file = message.messageOwner.attachPath == null || message.messageOwner.attachPath.isEmpty() ? null : new File(message.messageOwner.attachPath);
+        if (file == null || !file.exists()) {
+            file = FileLoader.getInstance(message.currentAccount).getPathToMessage(message.messageOwner);
+        }
+        return file == null || !file.exists() ? null : file;
+    }
+
     private static boolean put(MessageObject message) {
         try {
-            File file = message.messageOwner.attachPath == null || message.messageOwner.attachPath.isEmpty() ? null : new File(message.messageOwner.attachPath);
-            if (file == null || !file.exists()) {
-                file = FileLoader.getInstance(message.currentAccount).getPathToMessage(message.messageOwner);
-            }
-            if (file == null || !file.exists()) {
+            final File file = file(message);
+            if (file == null) {
                 return false;
             }
             final Context context = ApplicationLoader.applicationContext;

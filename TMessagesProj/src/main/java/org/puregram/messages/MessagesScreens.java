@@ -228,6 +228,7 @@ public final class MessagesScreens {
             }).keywords(get("translation.menu.keyword"));
             rows.footer(get("translation.menu.serviceFooter"));
 
+            rows.toggle(MessagesSettings.photoTranslation, get("translation.menu.photo"), get("android.translation.photoInfo"));
             rows.toggle(MessagesSettings.quickTranslate, get("translation.menu.quickButton"), get("translation.menu.quickButtonInfo"));
             rows.toggle(MessagesSettings.translateBeforeSending, get("translation.menu.beforeSending"), get("translation.menu.beforeSendingInfo"));
             if (MessagesSettings.translateBeforeSending.get()) {

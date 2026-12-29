@@ -27,6 +27,7 @@ public final class MessagesSettings {
 
     public static final Setting.Str translationService = new Setting.Str("translation.service", "telegram");
     public static final Setting.Bool googleAccepted = new Setting.Bool("translation.thirdPartyAccepted", false);
+    public static final Setting.Bool photoTranslation = new Setting.Bool("translation.photo", false);
     public static final Setting.Bool quickTranslate = new Setting.Bool("translation.quickButton", false);
     public static final Setting.Bool translateBeforeSending = new Setting.Bool("translation.beforeSending", false);
     public static final Setting.Str sendingLanguage = new Setting.Str("translation.beforeSendingLanguage", "en");
