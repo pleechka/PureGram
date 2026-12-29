@@ -64,6 +64,48 @@ public class ChatInputViewsContainer extends FrameLayout implements Theme.Colora
         };
     }
 
+    private View pureToolbar; // PURE
+    private int pureLift;
+    private int pureLeft;
+    private int pureRight;
+    private float pureShown;
+    private org.puregram.shell.TypingAnimation pureTyping;
+
+    public void pureSetup(View toolbar) {
+        pureToolbar = toolbar;
+        pureLift = org.puregram.shell.Input.lift();
+        pureLeft = org.puregram.shell.Input.left();
+        pureRight = org.puregram.shell.Input.right();
+        inputIslandBubbleContainer.setPadding(pureLeft, 0, pureRight, 0);
+        if (toolbar != null) {
+            addView(toolbar, 0, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 40, Gravity.BOTTOM, 7, 0, 7, 0));
+        }
+    }
+
+    public void pureShow(float factor) {
+        if (pureShown != factor) {
+            pureShown = factor;
+            checkBlurredHeight(false);
+        }
+    }
+
+    public int pureBottom() {
+        if (pureLift == 0 && pureToolbar == null) {
+            return dp(INPUT_BUBBLE_BOTTOM);
+        }
+        final float open = org.puregram.shell.Input.toolbarFactor(imeBottomInset);
+        return dp(INPUT_BUBBLE_BOTTOM) + Math.round(pureShown * (pureLift * (1f - open) + (pureToolbar != null ? org.puregram.shell.Input.toolbarHeight() * open : 0)));
+    }
+
+    public void pureTyped() {
+        if (org.puregram.shell.TypingAnimation.enabled()) {
+            if (pureTyping == null) {
+                pureTyping = new org.puregram.shell.TypingAnimation(this);
+            }
+            pureTyping.typed();
+        }
+    }
+
     public View getFadeView() {
         return fadeView;
     }
@@ -150,7 +192,7 @@ public class ChatInputViewsContainer extends FrameLayout implements Theme.Colora
     private void checkBlurredHeight(boolean force) {
         checkViewsPositions();
 
-        final int blurredHeight = inputBubbleHeightRound + dp(INPUT_BUBBLE_BOTTOM) + Math.round(maxBottomInset);
+        final int blurredHeight = inputBubbleHeightRound + pureBottom() + Math.round(maxBottomInset); // PURE
         if (currentBlurredHeight != blurredHeight || force) {
             currentBlurredHeight = blurredHeight;
 
@@ -198,7 +240,13 @@ public class ChatInputViewsContainer extends FrameLayout implements Theme.Colora
     }
 
     private void checkViewsPositions() {
-        inputIslandBubbleContainer.setTranslationY(-maxBottomInset - dp(INPUT_BUBBLE_BOTTOM));
+        inputIslandBubbleContainer.setTranslationY(-maxBottomInset - pureBottom()); // PURE
+        if (pureToolbar != null) { // PURE
+            final float alpha = pureShown * org.puregram.shell.Input.toolbarFactor(imeBottomInset);
+            pureToolbar.setAlpha(alpha);
+            pureToolbar.setVisibility(alpha > 0 ? VISIBLE : INVISIBLE);
+            pureToolbar.setTranslationY(-maxBottomInset - dp(6));
+        }
         inAppKeyboardBubbleContainer.setTranslationY(inAppKeyboardBubbleContainer.getMeasuredHeight() - imeBottomInset);
     }
 
@@ -247,7 +295,7 @@ public class ChatInputViewsContainer extends FrameLayout implements Theme.Colora
     }
 
     public float getInputBubbleBottom() {
-        return getMeasuredHeight() - maxBottomInset - dp(INPUT_BUBBLE_BOTTOM);
+        return getMeasuredHeight() - maxBottomInset - pureBottom(); // PURE
     }
 
     @Override
@@ -276,15 +324,19 @@ public class ChatInputViewsContainer extends FrameLayout implements Theme.Colora
         final int blurTop = getMeasuredHeight() - currentBlurredHeight;
 
         tmpRect.set(
-            Math.round(inputBubbleOffsetLeft),
+            Math.round(inputBubbleOffsetLeft) + pureLeft, // PURE
             0,
-            getMeasuredWidth() - Math.round(inputBubbleOffsetRight),
+            getMeasuredWidth() - Math.round(inputBubbleOffsetRight) - pureRight, // PURE
             inputBubbleHeightRound
         );
         tmpRect.inset(0, -dp(7));
         tmpRect.offset(0, blurTop + (int) bubbleInputTranlationY);
 
         blurredBackgroundDrawable.setBounds(tmpRect);
+        final int pureSave = pureTyping != null && pureTyping.running() ? canvas.save() : -1; // PURE
+        if (pureSave >= 0) {
+            pureTyping.transform(canvas, tmpRect.exactCenterX(), tmpRect.exactCenterY(), true);
+        }
         if (drawInputBackground)
             blurredBackgroundDrawable.draw(canvas);
         if (dictationDrawer != null && drawInputBackground) { // [DICTATION] glow above the island's glass, under its content
@@ -295,6 +347,10 @@ public class ChatInputViewsContainer extends FrameLayout implements Theme.Colora
         }
         if (aiGlowDrawer != null && drawInputBackground) { // [AI-ALWAYS]
             aiGlowDrawer.draw(canvas, blurredBackgroundDrawable.getPaddedBounds());
+        }
+        if (pureSave >= 0) { // PURE
+            pureTyping.glow(canvas, blurredBackgroundDrawable.getPaddedBounds(), dp(INPUT_BUBBLE_RADIUS), null);
+            canvas.restoreToCount(pureSave);
         }
 
         if (needDrawInAppKeyboard) {
@@ -312,7 +368,14 @@ public class ChatInputViewsContainer extends FrameLayout implements Theme.Colora
             canvas.clipPath(underKeyboardBackgroundDrawable.getPath());
         }
 
+        final int pureSave = child == inputIslandBubbleContainer && pureTyping != null && pureTyping.running() ? canvas.save() : -1; // PURE
+        if (pureSave >= 0) {
+            pureTyping.transform(canvas, tmpRect.exactCenterX(), tmpRect.exactCenterY(), false);
+        }
         final boolean result = super.drawChild(canvas, child, drawingTime);
+        if (pureSave >= 0) { // PURE
+            canvas.restoreToCount(pureSave);
+        }
         if (needClip) {
             canvas.restore();
         }

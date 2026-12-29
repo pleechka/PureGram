@@ -177,7 +177,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
 
             final float gap = dpf2(1.33f);
             final float cx = viewWidth / 2f + dpf2(11);
-            final float cy = dpf2(10);
+            final float cy = dpf2(10 + pureShift); // PURE
             final float height = dpf2(16);
             final float width = Math.max(height, counter.getCurrentWidth() + dp(8));
             final float rOuter = dpf2(9.333f);
@@ -503,6 +503,29 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
         return tab;
     }
 
+    private float pureShift; // PURE
+
+    public void pureTab(String title) {
+        if (!TextUtils.isEmpty(title)) {
+            textView.setText(title);
+        }
+        final int inner = org.puregram.shell.Tabs.HEIGHT - 8;
+        if (org.puregram.shell.Tabs.titlesHidden()) {
+            textView.setVisibility(GONE);
+            pureShift = (inner - 24) / 2f - 4;
+        } else {
+            pureShift = (inner - 48) / 2f;
+        }
+        if (pureShift == 0) {
+            return;
+        }
+        for (android.view.View view : new android.view.View[]{textView, imageView, backupImageView}) {
+            if (view != null) {
+                view.setTranslationY(dpf2(pureShift));
+            }
+        }
+    }
+
     public void updateUserAvatar(int currentAccount) {
         TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(UserConfig.getInstance(currentAccount).getClientUserId());
         AvatarDrawable avatarDrawable = new AvatarDrawable(user);
@@ -586,6 +609,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
 
     @Override
     public float measureTextWidth() {
+        if (textView.getVisibility() == GONE) return dp(24); // PURE
         return defaultTextPaint.measureText(textView.getText().toString());
     }
 
@@ -593,6 +617,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
 
     @Override
     public float measureTextWidth(float textSizeDp) {
+        if (textView.getVisibility() == GONE) return dp(24); // PURE
         if (scaledTextPaint == null) {
             scaledTextPaint = new TextPaint(defaultTextPaint);
         }

@@ -9,6 +9,9 @@ import org.puregram.messages.ChatHooks;
 import org.puregram.messages.MessagesSettings;
 import org.puregram.security.Security;
 import org.puregram.security.SecuritySettings;
+import org.puregram.shell.SettingsItems;
+import org.puregram.shell.Shell;
+import org.puregram.shell.ShellSettings;
 import org.puregram.spy.FeedScreen;
 import org.puregram.spy.SpyClean;
 import org.puregram.spy.SpySettings;
@@ -46,11 +49,12 @@ public final class PureGram {
             items.add(PureCell.Factory.of(FEED_ROW, feed));
         }
         items.add(UItem.asShadow(SETTINGS_ROW, null));
+        SettingsItems.addShortcuts(account, items);
     }
 
     public static boolean onSettingsClick(BaseFragment fragment, UItem item, Utilities.Callback<BaseFragment> present) {
         if (!(item.object instanceof Row)) {
-            return false;
+            return SettingsItems.onClick(fragment, item);
         }
         final Row row = (Row) item.object;
         if (row.kind == Row.TOGGLE) {
@@ -67,6 +71,7 @@ public final class PureGram {
         MessagesSettings.removeAds.get();
         SecuritySettings.chatLock.get();
         LookSettings.bubbles.get();
+        ShellSettings.compactList.get();
         PureStrings.language.get();
     }
 
@@ -78,6 +83,7 @@ public final class PureGram {
             ChatHooks.start();
             Security.start();
             Look.start();
+            Shell.start();
         }
         GhostPeek.recover(account);
         SpyClean.start(account);

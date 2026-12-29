@@ -247,7 +247,7 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
 
     public int fixScrollGap(RecyclerListView animationSupportListView, int p, int offset, boolean hasHiddenArchive, boolean hasStories, boolean hasTabs, boolean oppened) {
 //        int itemsToEnd = getItemCount() - p;
-        int cellHeight = AndroidUtilities.dp(SharedConfig.useThreeLinesLayout ? 76 : 70);
+        int cellHeight = org.puregram.shell.ChatList.height(AndroidUtilities.dp(SharedConfig.useThreeLinesLayout ? 76 : 70)); // PURE
 //        int bottom = offset + animationSupportListView.getPaddingTop() + itemsToEnd * cellHeight + itemsToEnd - 1;
         //fix height changed
         int top = offset + animationSupportListView.getPaddingTop() - p * cellHeight - p;
@@ -1551,7 +1551,7 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
                     height = AndroidUtilities.displaySize.y - ActionBar.getCurrentActionBarHeight() - AndroidUtilities.statusBarHeight;
                 }
                 height -= blurOffset;
-                int cellHeight = AndroidUtilities.dp(SharedConfig.useThreeLinesLayout ? 76 : 70);
+                int cellHeight = org.puregram.shell.ChatList.height(AndroidUtilities.dp(SharedConfig.useThreeLinesLayout ? 76 : 70)); // PURE
                 int dialogsHeight = 0;
                 for (int i = 0; i < size; i++) {
                     if (itemInternals.get(i).viewType == VIEW_TYPE_DIALOG) {
@@ -1568,7 +1568,7 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
                 if (onlineContacts != null) {
                     dialogsHeight += onlineContacts.size() * AndroidUtilities.dp(58) + (onlineContacts.size() - 1) + AndroidUtilities.dp(52);
                 }
-                int archiveHeight = (hasArchive ? cellHeight + 1 : 0);
+                int archiveHeight = (hasArchive ? AndroidUtilities.dp(SharedConfig.useThreeLinesLayout ? 76 : 70) + 1 : 0); // PURE
                 if (dialogsHeight < height) {
                     height = height - dialogsHeight + archiveHeight - paddingBottom;
                     if (paddingTop != 0) {
@@ -1881,7 +1881,7 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
             if (itemInternals.get(position).isForumCell && !collapsedView) {
                 return AndroidUtilities.dp(SharedConfig.useThreeLinesLayout ? 86 : 91) + 1;
             } else {
-                return AndroidUtilities.dp(SharedConfig.useThreeLinesLayout ? 76 : 70) + 1;
+                return org.puregram.shell.ChatList.height(AndroidUtilities.dp(SharedConfig.useThreeLinesLayout ? 76 : 70)) + 1; // PURE
             }
         }
         return 0;

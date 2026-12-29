@@ -129,6 +129,7 @@ public class FilterTabsView extends FrameLayout {
         public boolean isDefault;
         public boolean isLocked;
         public boolean noanimate;
+        public boolean pureTitle; // PURE
 
         public Tab(int i, CharSequence title, boolean noanimate) {
             this.id = i;
@@ -178,7 +179,7 @@ public class FilterTabsView extends FrameLayout {
         }
     }
 
-    private static final float TAB_PADDING_WIDTH = 24;
+    private static final float TAB_PADDING_WIDTH = org.puregram.shell.Folders.TAB_PADDING; // PURE
     private static final float TAB_INTERNAL_PADDING = 12.5f;
     private static final float TAB_COUNTER_HEIGHT = 17.333f;
 
@@ -1159,7 +1160,7 @@ public class FilterTabsView extends FrameLayout {
     }
 
     // "Show All Chats" banner under the tabs, in the same glass pill, while a tab shows only unread chats
-    public static final int TABS_HEIGHT_DP = 36;
+    public static final int TABS_HEIGHT_DP = org.puregram.shell.Folders.HEIGHT; // PURE
     public static final int UNREAD_ONLY_BANNER_HEIGHT_DP = 48;
 
     private UnreadOnlyBanner unreadOnlyBanner;
@@ -1431,6 +1432,7 @@ public class FilterTabsView extends FrameLayout {
         }
 
         Tab tab = new Tab(id, text, noanimate);
+        tab.pureTitle = true; // PURE
         tab.isDefault = isDefault;
         tab.isLocked = isLocked;
         allTabsWidth += tab.getWidth(true) + dp(TAB_PADDING_WIDTH);
@@ -1880,7 +1882,7 @@ public class FilterTabsView extends FrameLayout {
                 requestLayout();
                 allTabsWidth = 0;
                 final FilterTabsView.Tab defaultTab = findDefaultTab();
-                if (defaultTab != null) {
+                if (defaultTab != null && !defaultTab.pureTitle) { // PURE
                     defaultTab.setTitle(LocaleController.getString(R.string.FilterAllChats), null, false);
                 }
                 for (int b = 0; b < N; b++) {
@@ -1916,7 +1918,7 @@ public class FilterTabsView extends FrameLayout {
             }
             allTabsWidth = 0;
             final FilterTabsView.Tab defaultTab = findDefaultTab();
-            if (defaultTab != null) {
+            if (defaultTab != null && !defaultTab.pureTitle) { // PURE
                 defaultTab.setTitle(LocaleController.getString(R.string.FilterAllChats), null, false);
             }
             for (int b = 0, N = tabs.size(); b < N; b++) {

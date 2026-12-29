@@ -1443,6 +1443,9 @@ public class ReactionsContainerLayout extends FrameLayout implements Notificatio
             return;
         }
 
+        if (type != TYPE_TAGS && org.puregram.shell.Reactions.fill(currentAccount, visibleReactions, hashSet)) { // PURE
+            return;
+        }
         ArrayList<TLRPC.Reaction> topReactions;
         if (type == TYPE_TAGS) {
             topReactions = MediaDataController.getInstance(currentAccount).getSavedReactions();

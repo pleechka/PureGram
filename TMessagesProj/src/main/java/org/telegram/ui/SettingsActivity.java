@@ -217,7 +217,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             hasMainTabs = arguments.getBoolean("hasMainTabs", false);
         }
 
-        additionNavigationBarHeight = hasMainTabs ? dp(DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS) : 0;
+        additionNavigationBarHeight = hasMainTabs ? dp(org.puregram.shell.Tabs.FULL) : 0; // PURE
         return super.onFragmentCreate();
     }
 
@@ -850,6 +850,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         }
 
         items.add(UItem.asCustomShadow(versionView));
+        org.puregram.shell.SettingsItems.arrange(items); // PURE
     }
 
     private void presentSettingFragment(BaseFragment fragment) {

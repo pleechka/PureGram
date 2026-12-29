@@ -8532,6 +8532,11 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                 presentFragment(new ProxyListActivity());
             };
         }
+        if (org.puregram.shell.ChatList.hidesConnection()) { // PURE
+            title = null;
+            titleId = 0;
+            action = null;
+        }
         actionBarLayout.setTitleOverlayText(title, titleId, action);
     }
 

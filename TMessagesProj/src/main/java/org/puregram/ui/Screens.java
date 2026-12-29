@@ -6,6 +6,7 @@ import org.puregram.ghost.GhostScreens;
 import org.puregram.look.LookScreens;
 import org.puregram.messages.MessagesScreens;
 import org.puregram.security.SecurityScreens;
+import org.puregram.shell.ShellScreens;
 import org.puregram.spy.SpyScreens;
 import org.telegram.messenger.R;
 
@@ -50,6 +51,14 @@ public final class Screens {
         list.add(new Entry(appearance, LookScreens.Main::new));
         list.add(new Entry(appearance + " › " + get("menu.tab.appearance.messages"), LookScreens.Messages::new));
         list.add(new Entry(appearance + " › " + get("menu.tab.appearance.messages") + " › " + get("appearance.bubbles.title"), LookScreens.BubblesScreen::new));
+        final String chats = appearance + " › " + get("menu.tab.appearance.chatList");
+        list.add(new Entry(chats, ShellScreens.Chats::new));
+        list.add(new Entry(chats + " › " + get("interface.folderIcons.title"), ShellScreens.FolderIcons::new));
+        final String panels = appearance + " › " + get("menu.tab.appearance.panels");
+        list.add(new Entry(panels, ShellScreens.Panels::new));
+        list.add(new Entry(panels + " › " + get("interface.tabBar.organizerTitle"), ShellScreens.TabsScreen::new));
+        list.add(new Entry(panels + " › " + get("interface.menu.inputEditor"), ShellScreens.InputPlace::new));
+        list.add(new Entry(appearance + " › " + get("menu.tab.appearance.icons"), ShellScreens.Icons::new));
         list.add(new Entry(appearance + " › " + get("menu.tab.appearance.themeBackground"), LookScreens.Background::new));
         list.add(new Entry(appearance + " › " + get("menu.tab.appearance.profileSettings"), LookScreens.Profile::new));
         final String security = get("menu.category.security");

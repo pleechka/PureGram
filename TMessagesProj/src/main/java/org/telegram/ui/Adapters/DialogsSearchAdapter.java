@@ -983,6 +983,9 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
             ArrayList<ContactsController.Contact> contacts = new ArrayList<>();
 
             MessagesStorage.getInstance(currentAccount).localSearch(dialogsType, q, resultArray, resultArrayNames, encUsers, filterDialogIds, -1);
+            if (filterDialogIds == null && (dialogsType == 0 || dialogsType == 3)) { // PURE
+                org.puregram.shell.ChatList.findById(currentAccount, q, resultArray, resultArrayNames);
+            }
             updateSearchResults(resultArray, resultArrayNames, encUsers, contacts, searchId);
             FiltersView.fillTipDates(q, localTipDates);
             localTipArchive = false;

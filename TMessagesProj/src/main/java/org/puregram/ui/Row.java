@@ -97,7 +97,7 @@ public final class Row {
     }
 
     boolean sameRow(Row other) {
-        return kind == other.kind && dialogId == other.dialogId && setting == other.setting && view == other.view && TextUtils.equals(title, other.title);
+        return kind == other.kind && dialogId == other.dialogId && setting == other.setting && view == other.view && TextUtils.equals(title, other.title) && TextUtils.equals(keywords, other.keywords);
     }
 
     boolean sameContent(Row other) {

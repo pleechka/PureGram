@@ -35,6 +35,28 @@ public class LauncherIconController {
 
     public enum LauncherIcon {
         DEFAULT("DefaultIcon", R.drawable.puregram_icon_background, R.drawable.puregram_icon_foreground, R.string.AppIconDefault),
+        PURE_GRAM("PureGramIcon", R.drawable.pure_icon_gram_full, "pureGram"),
+        PURE_AURORA("PureAuroraIcon", R.drawable.pure_icon_aurora_full, "aurora"),
+        PURE_BLACK("PureBlackIcon", R.drawable.pure_icon_black_full, "black"),
+        PURE_BLUE("PureBlueIcon", R.drawable.pure_icon_blue_full, "blue"),
+        PURE_CHROME("PureChromeIcon", R.drawable.pure_icon_chrome_full, "chrome"),
+        PURE_COPPER("PureCopperIcon", R.drawable.pure_icon_copper_full, "copper"),
+        PURE_CORAL("PureCoralIcon", R.drawable.pure_icon_coral_full, "coral"),
+        PURE_CREAM("PureCreamIcon", R.drawable.pure_icon_cream_full, "cream"),
+        PURE_FROST("PureFrostIcon", R.drawable.pure_icon_frost_full, "frost"),
+        PURE_GOLD("PureGoldIcon", R.drawable.pure_icon_gold_full, "gold"),
+        PURE_GRADIENT("PureGradientIcon", R.drawable.pure_icon_gradient_full, "gradient"),
+        PURE_GREEN("PureGreenIcon", R.drawable.pure_icon_green_full, "green"),
+        PURE_JADE("PureJadeIcon", R.drawable.pure_icon_jade_full, "jade"),
+        PURE_LIME("PureLimeIcon", R.drawable.pure_icon_lime_full, "lime"),
+        PURE_NEON("PureNeonIcon", R.drawable.pure_icon_neon_full, "neon"),
+        PURE_ONYX("PureOnyxIcon", R.drawable.pure_icon_onyx_full, "onyx"),
+        PURE_PORCELAIN("PurePorcelainIcon", R.drawable.pure_icon_porcelain_full, "porcelain"),
+        PURE_ROSE("PureRoseIcon", R.drawable.pure_icon_rose_full, "rose"),
+        PURE_SKY("PureSkyIcon", R.drawable.pure_icon_sky_full, "sky"),
+        PURE_STEEL("PureSteelIcon", R.drawable.pure_icon_steel_full, "steel"),
+        PURE_VIOLET("PureVioletIcon", R.drawable.pure_icon_violet_full, "violet"),
+        PURE_WHITE("PureWhiteIcon", R.drawable.pure_icon_white_full, "white"),
         VINTAGE("VintageIcon", R.drawable.icon_6_background_sa, R.mipmap.icon_6_foreground_sa, R.string.AppIconVintage),
         AQUA("AquaIcon", R.drawable.icon_4_background_sa, R.mipmap.icon_foreground_sa, R.string.AppIconAqua),
         PREMIUM("PremiumIcon", R.drawable.icon_3_background_sa, R.mipmap.icon_3_foreground_sa, R.string.AppIconPremium, true),
@@ -66,6 +88,17 @@ public class LauncherIconController {
             this.foreground = foreground;
             this.title = title;
             this.premium = premium;
+        }
+
+        LauncherIcon(String key, int background, String pureName) { // PURE
+            this(key, background, R.drawable.pure_icon_empty, 0, false);
+            this.pureName = pureName;
+        }
+
+        private String pureName;
+
+        public String getTitle() { // PURE
+            return pureName != null ? org.puregram.core.PureStrings.get("interface.appIcons." + pureName) : org.telegram.messenger.LocaleController.getString(title);
         }
     }
 }

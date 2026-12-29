@@ -13,6 +13,7 @@ import android.text.SpannableString;
 import android.text.Spanned;
 
 import org.puregram.core.Setting;
+import org.puregram.shell.ShellScreens;
 import org.puregram.ui.ColorPrompt;
 import org.puregram.ui.PureScreen;
 import org.puregram.ui.Row;
@@ -71,7 +72,10 @@ public final class LookScreens {
         @Override
         public void build(Rows rows) {
             rows.link(get("menu.tab.appearance.messages"), get("menu.tab.appearance.messagesInfo"), Messages::new).icon(R.drawable.msg_message);
+            rows.link(get("menu.tab.appearance.chatList"), get("menu.tab.appearance.chatListInfo"), ShellScreens.Chats::new).icon(R.drawable.msg_discussion);
+            rows.link(get("menu.tab.appearance.panels"), get("menu.tab.appearance.panelsInfo"), ShellScreens.Panels::new).icon(R.drawable.msg_folders);
             rows.link(get("menu.tab.appearance.themeBackground"), get("menu.tab.appearance.themeBackgroundInfo"), Background::new).icon(R.drawable.msg_theme);
+            rows.link(get("menu.tab.appearance.icons"), get("menu.tab.appearance.iconsInfo"), ShellScreens.Icons::new).icon(R.drawable.msg_home);
             rows.link(get("menu.tab.appearance.profileSettings"), get("menu.tab.appearance.profileSettingsInfo"), Profile::new).icon(R.drawable.msg_openprofile);
         }
     }
@@ -419,6 +423,7 @@ public final class LookScreens {
             rows.toggle(LookSettings.profileHideShare, get("appearance.profile.hideShareButton"), null);
             rows.toggle(LookSettings.profileHideRating, get("appearance.profile.hideStarRating"), null);
             rows.gap();
+            ShellScreens.buildSettingsTab(rows);
             background(rows, true);
         }
     }

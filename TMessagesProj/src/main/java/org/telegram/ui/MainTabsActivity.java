@@ -101,14 +101,14 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
      * when it doesn't. The app starts at Chats either way ({@link #getStartPosition}).
      */
     private int positionChats() {
-        return newsTabShown ? 1 : 0;
+        return org.puregram.shell.Tabs.custom() ? org.puregram.shell.Tabs.position(org.puregram.shell.Tabs.CHATS) : newsTabShown ? 1 : 0; // PURE
     }
     private int positionNewsOrContacts() {
-        return newsTabShown ? 0 : 1;
+        return org.puregram.shell.Tabs.custom() ? org.puregram.shell.Tabs.position(org.puregram.shell.Tabs.CONTACTS) : newsTabShown ? 0 : 1; // PURE
     }
     /** Settings, or Calls when the user asked for that tab; with News there is no Calls tab. */
-    private static final int POSITION_CALLS_OR_SETTINGS = 2;
-    private static final int POSITION_PROFILE = 3;
+    private static final int POSITION_CALLS_OR_SETTINGS = org.puregram.shell.Tabs.custom() ? org.puregram.shell.Tabs.position(org.puregram.shell.Tabs.SETTINGS) : 2; // PURE
+    private static final int POSITION_PROFILE = org.puregram.shell.Tabs.custom() ? org.puregram.shell.Tabs.position(org.puregram.shell.Tabs.PROFILE) : 3; // PURE
 
     private static final int INDEX_CHATS = 0;
     private static final int INDEX_NEWS = 1;
@@ -118,7 +118,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     private static final int INDEX_PROFILE = 5;
 
     /** The tabs left to right: News before Chats, Contacts after it (only one of the two is shown). */
-    private static final int[] TABS_ORDER = {INDEX_NEWS, INDEX_CHATS, INDEX_CONTACTS, INDEX_SETTINGS, INDEX_CALLS, INDEX_PROFILE};
+    private static final int[] TABS_ORDER = org.puregram.shell.Tabs.indexes(new int[]{INDEX_NEWS, INDEX_CHATS, INDEX_CONTACTS, INDEX_SETTINGS, INDEX_CALLS, INDEX_PROFILE}, new int[][]{{INDEX_CHATS}, {INDEX_NEWS, INDEX_CONTACTS}, {INDEX_SETTINGS, INDEX_CALLS}, {INDEX_PROFILE}}); // PURE
 
     private int indexToPosition(int index) {
         switch (index) {
@@ -173,7 +173,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         Bulletin.Delegate delegate = new Bulletin.Delegate() {
             @Override
             public int getBottomOffset(int tag) {
-                return navigationBarHeight + dp(DialogsActivity.MAIN_TABS_HEIGHT + DialogsActivity.MAIN_TABS_MARGIN);
+                return navigationBarHeight + dp(org.puregram.shell.Tabs.HEIGHT + org.puregram.shell.Tabs.BOTTOM); // PURE
             }
         };
 
@@ -371,7 +371,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         tabsView = new MainTabsLayout(context, resourceProvider);
         tabsView.setClipChildren(false);
         tabsView.setPadding(dp(DialogsActivity.MAIN_TABS_MARGIN + 4), dp(DialogsActivity.MAIN_TABS_MARGIN + 4), dp(DialogsActivity.MAIN_TABS_MARGIN + 4), dp(DialogsActivity.MAIN_TABS_MARGIN + 4));
-        tabsView.setMaxWidth(dp(328 + DialogsActivity.MAIN_TABS_MARGIN * 2));
+        tabsView.setMaxWidth(dp(org.puregram.shell.Tabs.WIDTH)); // PURE
 
         tabs = new GlassTabView[INDEX_PROFILE + 1];
         tabs[INDEX_CHATS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CHATS, R.string.MainTabsChats);
@@ -380,6 +380,12 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         tabs[INDEX_SETTINGS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.SETTINGS, R.string.Settings);
         tabs[INDEX_CALLS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CALLS, R.string.MainTabsCalls);
         tabs[INDEX_PROFILE] = GlassTabView.createAvatar(context, resourceProvider, currentAccount, R.string.MainTabsProfile);
+        tabs[INDEX_CHATS].pureTab(org.puregram.shell.Tabs.title(org.puregram.shell.Tabs.CHATS)); // PURE
+        tabs[INDEX_NEWS].pureTab(org.puregram.shell.Tabs.title(org.puregram.shell.Tabs.CONTACTS));
+        tabs[INDEX_CONTACTS].pureTab(org.puregram.shell.Tabs.title(org.puregram.shell.Tabs.CONTACTS));
+        tabs[INDEX_SETTINGS].pureTab(org.puregram.shell.Tabs.title(org.puregram.shell.Tabs.SETTINGS));
+        tabs[INDEX_CALLS].pureTab(org.puregram.shell.Tabs.title(org.puregram.shell.Tabs.SETTINGS));
+        tabs[INDEX_PROFILE].pureTab(org.puregram.shell.Tabs.title(org.puregram.shell.Tabs.PROFILE));
         tabs[INDEX_CHATS].setOnLongClickListener(this::openFoldersSelector);
         tabs[INDEX_NEWS].setOnLongClickListener(this::openNewsSettings);
         tabs[INDEX_CONTACTS].setOnLongClickListener(this::openContactsSelector);
@@ -433,7 +439,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         iBlur3FactoryGlass.setLiquidGlassEffectAllowed(true);
 
         tabsViewBackground = iBlur3FactoryGlass.create(tabsView, BlurredBackgroundProviderImpl.mainTabs(resourceProvider));
-        tabsViewBackground.setRadius(dp(DialogsActivity.MAIN_TABS_HEIGHT / 2f));
+        tabsViewBackground.setRadius(dp(org.puregram.shell.Tabs.HEIGHT / 2f)); // PURE
         tabsViewBackground.setPadding(dp(DialogsActivity.MAIN_TABS_MARGIN - 0.334f));
         tabsView.setBackground(tabsViewBackground);
 
@@ -449,7 +455,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
         tabsViewWrapper = new FrameLayout(context);
         tabsViewWrapper.setOnClickListener(v -> {});
-        tabsViewWrapper.addView(tabsView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
+        tabsViewWrapper.addView(tabsView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, org.puregram.shell.Tabs.BAR, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL, 0, 0, 0, org.puregram.shell.Tabs.LIFT)); // PURE
         tabsViewWrapper.setClipToPadding(false);
         contentView.addView(tabsViewWrapper, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM));
 
@@ -543,12 +549,12 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         final ItemOptions o = ItemOptions.makeOptions(this, anchor);
         for (int i = 0; i < filters.size(); i++) {
             final MessagesController.DialogFilter folder = filters.get(i);
-            if (org.puregram.security.SecretFolder.hides(currentAccount, folder)) { // PURE
+            if (org.puregram.security.SecretFolder.hides(currentAccount, folder) || org.puregram.shell.Folders.hides(currentAccount, folder, filters)) { // PURE
                 continue;
             }
             final ActionBarMenuSubItem folderItem = new ActionBarMenuSubItem(getParentActivity(), 2, false, false, getResourceProvider());
             folderItem.setPadding(dp(18), 0, dp(18), 0);
-            CharSequence title = folder.isDefault() ? getString(R.string.FilterAllChats) : folder.name;
+            CharSequence title = folder.isDefault() ? org.puregram.shell.Folders.allChatsTitle() : folder.name; // PURE
             title = Emoji.replaceEmoji(title, folderItem.getTextView().getPaint().getFontMetricsInt(), false);
             if (!folder.isDefault()) {
                 title = MessageObject.replaceAnimatedEmoji(title, folder.entities, folderItem.getTextView().getPaint().getFontMetricsInt());
@@ -848,7 +854,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
     @Override
     protected int getFragmentsCount() {
-        return TABS_COUNT;
+        return org.puregram.shell.Tabs.custom() ? org.puregram.shell.Tabs.count() : TABS_COUNT; // PURE
     }
 
     @Override
@@ -1020,7 +1026,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
         ViewGroup.MarginLayoutParams lp;
         {
-            final int height = navigationBarHeight + updateLayoutHeight + dp(DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS);
+            final int height = navigationBarHeight + updateLayoutHeight + dp(org.puregram.shell.Tabs.FULL); // PURE
             lp = (ViewGroup.MarginLayoutParams) fadeView.getLayoutParams();
             if (lp.height != height) {
                 lp.height = height;
@@ -1030,7 +1036,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         {
             int bottomMargin = isUpdateLayoutVisible ? (navigationBarHeight + updateLayoutHeight) : 0;
             if (tabletLayout) {
-                bottomMargin = Math.max(bottomMargin, navigationBarHeight + dp(DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS));
+                bottomMargin = Math.max(bottomMargin, navigationBarHeight + dp(org.puregram.shell.Tabs.FULL)); // PURE
             }
             lp = (ViewGroup.MarginLayoutParams) viewPager.getLayoutParams();
             if (lp.bottomMargin != bottomMargin || lp.leftMargin != systemInsets.left || lp.rightMargin != systemInsets.right) {
@@ -1120,11 +1126,13 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         if (newsChanged) {
             // Chats and the page that was News or Contacts change places, each with its fragment (Chats keeps its state
             // and stays on screen if it was); then that page, of the wrong kind now, is replaced as Calls or Settings is.
-            swapFragmentPositions(0, 1);
-            final boolean replaceFirst = replaceFragmentAtPosition[0];
-            replaceFragmentAtPosition[0] = replaceFragmentAtPosition[1];
-            replaceFragmentAtPosition[1] = replaceFirst;
-            replaceFragmentAtPosition[positionNewsOrContacts()] = true;
+            if (!org.puregram.shell.Tabs.custom()) { // PURE
+                swapFragmentPositions(0, 1);
+                final boolean replaceFirst = replaceFragmentAtPosition[0];
+                replaceFragmentAtPosition[0] = replaceFragmentAtPosition[1];
+                replaceFragmentAtPosition[1] = replaceFirst;
+            }
+            if (positionNewsOrContacts() >= 0) replaceFragmentAtPosition[positionNewsOrContacts()] = true; // PURE
         }
         if (callsChanged) replaceFragmentAtPosition[POSITION_CALLS_OR_SETTINGS] = true;
         if (fragmentView != null && tabsView != null) {
@@ -1174,8 +1182,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
     private void checkUi_optionalTabsVisible(boolean animated) {
         if (tabsView != null) {
-            tabsView.setViewVisible(tabs[INDEX_NEWS], newsTabShown, animated);
-            tabsView.setViewVisible(tabs[INDEX_CONTACTS], !newsTabShown, animated);
+            tabsView.setViewVisible(tabs[INDEX_NEWS], newsTabShown && org.puregram.shell.Tabs.shown(org.puregram.shell.Tabs.CONTACTS), animated); // PURE
+            tabsView.setViewVisible(tabs[INDEX_CONTACTS], !newsTabShown && org.puregram.shell.Tabs.shown(org.puregram.shell.Tabs.CONTACTS), animated); // PURE
+            tabsView.setViewVisible(tabs[INDEX_PROFILE], org.puregram.shell.Tabs.shown(org.puregram.shell.Tabs.PROFILE), animated); // PURE
             tabsView.setViewVisible(tabs[INDEX_SETTINGS], !callsTabShown, animated);
             tabsView.setViewVisible(tabs[INDEX_CALLS], callsTabShown, animated);
         }
@@ -1241,7 +1250,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         final float isProfile = 1f - MathUtils.clamp(Math.abs(POSITION_PROFILE - animatedPosition), 0, 1);
         final float hide = 1f - AndroidUtilities.getNavigationBarThirdButtonsFactor(0, 1f, navigationBarHeight);
         float alpha = (1f - isProfile * hide) * animatorTabsVisible.getFloatValue();
-        if (tabletLayout) {
+        if (tabletLayout || org.puregram.shell.Tabs.hidden()) { // PURE
             alpha = 0.0f;
         }
 
@@ -1256,7 +1265,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         final int normalY = -(updateLayoutHeight);
         final int hiddenY = normalY + dp(40);
 
-        final float factor = animatorTabsVisible.getFloatValue();
+        final float factor = org.puregram.shell.Tabs.hidden() ? 0 : animatorTabsVisible.getFloatValue(); // PURE
         final float scale = lerp(0.85f, 1f, factor);
 
         tabsViewWrapper.setTranslationY(lerp(hiddenY, normalY, factor));
@@ -1329,7 +1338,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     private boolean accountSwitchHintShown;
 
     private void showAccountChangeHint() {
-        if (accountSwitchHintShown) return;
+        if (accountSwitchHintShown || org.puregram.shell.Tabs.hidden() || !org.puregram.shell.Tabs.shown(org.puregram.shell.Tabs.PROFILE)) return; // PURE
 
         if (accountSwitchHint == null && HintsController.Hint.AccountSwitchHint.show()) {
             AndroidUtilities.runOnUIThread(() -> {
@@ -1345,7 +1354,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
                 accountSwitchHint.setCloseButton(true);
                 accountSwitchHint.setText(getString(R.string.SwitchAccountHint));
                 accountSwitchHint.setJoint(1, -translate + 7.33f);
-                contentView.addView(accountSwitchHint, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 100, Gravity.BOTTOM | Gravity.FILL_HORIZONTAL, 0, 0, 0, DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS));
+                contentView.addView(accountSwitchHint, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 100, Gravity.BOTTOM | Gravity.FILL_HORIZONTAL, 0, 0, 0, org.puregram.shell.Tabs.FULL)); // PURE
                 accountSwitchHint.setOnHiddenListener(() -> AndroidUtilities.removeFromParent(accountSwitchHint));
                 accountSwitchHint.setDuration(8000);
                 accountSwitchHint.show();
@@ -1393,8 +1402,8 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         }
 
         final int updateLayoutHeight = updateLayoutWrapper != null && updateLayoutWrapper.isUpdateLayoutVisible() ? dp(UpdateLayoutWrapper.HEIGHT) : 0;
-        final int bottom = contentView.getHeight() - navigationBarHeight - updateLayoutHeight - dp(DialogsActivity.MAIN_TABS_MARGIN);
-        final int top = bottom - dp(DialogsActivity.MAIN_TABS_HEIGHT);
+        final int bottom = contentView.getHeight() - navigationBarHeight - updateLayoutHeight - dp(org.puregram.shell.Tabs.BOTTOM); // PURE
+        final int top = bottom - dp(org.puregram.shell.Tabs.HEIGHT); // PURE
 
         for (int a = 0, N = fragmentsArr.size(); a < N; a++) {
             final BaseFragment fragment = fragmentsArr.valueAt(a).fragment;

@@ -60,7 +60,7 @@ public class PureCell extends LinearLayout implements Theme.Colorable {
 
         final LinearLayout texts = new LinearLayout(context);
         texts.setOrientation(VERTICAL);
-        titleView = new TextView(context);
+        titleView = new org.telegram.ui.Components.AnimatedEmojiSpan.TextViewEmojis(context);
         titleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
         titleView.setGravity(start);
         texts.addView(titleView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));

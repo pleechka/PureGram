@@ -131,7 +131,7 @@ public class StoriesUtilities {
         int state;
         int unreadState = 0;
         boolean showProgress = storiesController.isLoading(dialogId);
-        boolean isForum = ChatObject.isForum(UserConfig.selectedAccount, dialogId) && !params.isDialogStoriesCell;
+        boolean isForum = org.puregram.shell.Avatars.forum(ChatObject.isForum(UserConfig.selectedAccount, dialogId)) && !params.isDialogStoriesCell; // PURE
         if (params.drawHiddenStoriesAsSegments) {
             hasStories = storiesController.hasHiddenStories();
         }
@@ -664,10 +664,11 @@ public class StoriesUtilities {
     private static final RectF forumRect = new RectF();
 
     private static void drawCircleInternal(Canvas canvas, View view, AvatarStoryParams params, Paint paint, boolean isForum) {
-        if (isForum) {
+        if (isForum || org.puregram.shell.Avatars.changed() && params.progressToArc == 0) { // PURE
             forumRect.set(rectTmp);
             forumRect.inset(dp(0.5f), dp(0.5f));
-            canvas.drawRoundRect(forumRect, dp(18), dp(18), paint);
+            final float pureRadius = org.puregram.shell.Avatars.changed() ? org.puregram.shell.Avatars.ringRadius(forumRect, isForum) : dp(18);
+            canvas.drawRoundRect(forumRect, pureRadius, pureRadius, paint);
             return;
         }
         if (params.progressToArc == 0) {
@@ -683,8 +684,8 @@ public class StoriesUtilities {
     private static final Path forumSegmentPath = new Path();
 
     private static void drawSegment(Canvas canvas, RectF rectTmp, Paint paint, float startAngle, float endAngle, AvatarStoryParams params, boolean isForum) {
-        if (isForum) {
-            float r = rectTmp.height() * 0.32f;
+        if (isForum || org.puregram.shell.Avatars.changed() && params.progressToArc == 0) { // PURE
+            float r = org.puregram.shell.Avatars.ringRadius(rectTmp, isForum); // PURE
             float rotateAngle = (((int)(startAngle)) / 90) * 90 + 90;
             float pathAngleStart = -199 + rotateAngle;
             float percentFrom = (startAngle - pathAngleStart) / 360;
@@ -764,14 +765,19 @@ public class StoriesUtilities {
             storiesGradientTools[i].isDiagonal = true;
             storiesGradientTools[i].isRotate = true;
             if (isDialogCell) {
-                storiesGradientTools[i].setColors(Theme.getColor(Theme.key_stories_circle_dialog1), Theme.getColor(Theme.key_stories_circle_dialog2));
+                storiesGradientTools[i].setColors(org.puregram.shell.Avatars.ring(Theme.getColor(Theme.key_stories_circle_dialog1)), org.puregram.shell.Avatars.ring(Theme.getColor(Theme.key_stories_circle_dialog2))); // PURE
             } else {
-                storiesGradientTools[i].setColors(Theme.getColor(Theme.key_stories_circle1), Theme.getColor(Theme.key_stories_circle2));
+                storiesGradientTools[i].setColors(org.puregram.shell.Avatars.ring(Theme.getColor(Theme.key_stories_circle1)), org.puregram.shell.Avatars.ring(Theme.getColor(Theme.key_stories_circle2))); // PURE
             }
             storiesGradientTools[i].paint.setStrokeWidth(AndroidUtilities.dpf2(2f));
             storiesGradientTools[i].paint.setStyle(Paint.Style.STROKE);
             storiesGradientTools[i].paint.setStrokeCap(Paint.Cap.ROUND);
         }
+    }
+
+    public static void pureResetRings() { // PURE
+        storiesGradientTools[0] = null;
+        storiesGradientTools[1] = null;
     }
 
     public static void updateColors() {
@@ -782,10 +788,10 @@ public class StoriesUtilities {
             liveGradientTools.setColors(Theme.getColor(Theme.key_stories_circle_live1), Theme.getColor(Theme.key_stories_circle_live2));
         }
         if (storiesGradientTools[0] != null) {
-            storiesGradientTools[0].setColors(Theme.getColor(Theme.key_stories_circle_dialog1), Theme.getColor(Theme.key_stories_circle_dialog2));
+            storiesGradientTools[0].setColors(org.puregram.shell.Avatars.ring(Theme.getColor(Theme.key_stories_circle_dialog1)), org.puregram.shell.Avatars.ring(Theme.getColor(Theme.key_stories_circle_dialog2))); // PURE
         }
         if (storiesGradientTools[1] != null) {
-            storiesGradientTools[1].setColors(Theme.getColor(Theme.key_stories_circle1), Theme.getColor(Theme.key_stories_circle2));
+            storiesGradientTools[1].setColors(org.puregram.shell.Avatars.ring(Theme.getColor(Theme.key_stories_circle1)), org.puregram.shell.Avatars.ring(Theme.getColor(Theme.key_stories_circle2))); // PURE
         }
         if (errorGradientTools != null) {
             int orange = Theme.getColor(Theme.key_color_orange);

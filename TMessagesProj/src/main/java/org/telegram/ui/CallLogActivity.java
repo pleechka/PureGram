@@ -704,8 +704,8 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 			hasMainTabs = arguments.getBoolean("hasMainTabs", false);
 		}
 
-		additionNavigationBarHeight = hasMainTabs ? dp(DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS) : 0;
-		additionFloatingButtonOffset = hasMainTabs ? dp(DialogsActivity.MAIN_TABS_HEIGHT + DialogsActivity.MAIN_TABS_MARGIN) : 0;
+		additionNavigationBarHeight = hasMainTabs ? dp(org.puregram.shell.Tabs.FULL) : 0; // PURE
+		additionFloatingButtonOffset = hasMainTabs ? dp(org.puregram.shell.Tabs.HEIGHT + org.puregram.shell.Tabs.BOTTOM) : 0; // PURE
 
 		return true;
 	}

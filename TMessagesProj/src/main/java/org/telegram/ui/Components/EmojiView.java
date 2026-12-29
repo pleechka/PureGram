@@ -2835,7 +2835,7 @@ public class EmojiView extends FrameLayout implements
                 Emoji.saveEmojiColors();
             }
         });
-        currentPage = MessagesController.getGlobalEmojiSettings().getInt("selected_page", 0);
+        currentPage = org.puregram.shell.Input.emojiPage(MessagesController.getGlobalEmojiSettings().getInt("selected_page", 0)); // PURE
 
         Emoji.loadRecentEmoji();
         emojiAdapter.notifyDataSetChanged();

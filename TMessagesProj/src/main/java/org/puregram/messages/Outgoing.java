@@ -56,15 +56,15 @@ public final class Outgoing {
             return;
         }
         final TextStages result = transform(account, params.peer, text, params.entities);
-        if (result == null) {
-            return;
+        if (result != null) {
+            if (isMessage) {
+                params.message = result.text;
+            } else {
+                params.caption = result.text;
+            }
+            params.entities = result.entities;
         }
-        if (isMessage) {
-            params.message = result.text;
-        } else {
-            params.caption = result.text;
-        }
-        params.entities = result.entities;
+        params.entities = org.puregram.shell.Input.format(isMessage ? params.message : params.caption, params.entities);
     }
 
     static TextStages transform(int account, long peer, String text, ArrayList<TLRPC.MessageEntity> entities) {

@@ -542,7 +542,7 @@ public class GroupCreateUserCell extends FrameLayout implements Theme.Colorable 
             }
         }
 
-        avatarImageView.setRoundRadius(currentChat != null && currentChat.forum ? AndroidUtilities.dp(14) : AndroidUtilities.dp(24));
+        avatarImageView.setRoundRadius(org.puregram.shell.Avatars.forum(currentChat != null && currentChat.forum) ? AndroidUtilities.dp(14) : AndroidUtilities.dp(24));
         if (currentStatus != null) {
             statusTextView.setText(currentStatus, true);
             statusTextView.setTag(Theme.key_windowBackgroundWhiteGrayText);

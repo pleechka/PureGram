@@ -20867,7 +20867,7 @@ public class MessagesController extends BaseController implements NotificationCe
             }
 
         }
-        if (promoDialog != null && isLeftPromoChannel) {
+        if (promoDialog != null && isLeftPromoChannel && !org.puregram.shell.ChatList.hidesProxySponsor(promoDialogType)) { // PURE
             allDialogs.add(0, promoDialog);
             addDialogToItsFolder(-2, promoDialog);
         }

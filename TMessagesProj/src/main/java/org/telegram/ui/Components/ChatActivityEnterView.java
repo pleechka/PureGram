@@ -5688,6 +5688,27 @@ public class ChatActivityEnterView extends FrameLayout implements
         }
     }
 
+    private TextView pureCounter; // PURE
+
+    private void pureCount(int count) {
+        if (parentFragment == null || pureCounter == null && (count == 0 || !org.puregram.shell.Input.counts())) {
+            return;
+        }
+        if (pureCounter == null) {
+            pureCounter = org.puregram.shell.Input.counter(getContext(), getThemedColor(Theme.key_glass_defaultIcon));
+            messageEditTextContainer.addView(pureCounter, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.RIGHT | Gravity.BOTTOM, 0, 0, 6, 2));
+        }
+        pureCounter.setVisibility(count > 0 && org.puregram.shell.Input.counts() ? VISIBLE : GONE);
+        pureCounter.setText(String.valueOf(count));
+    }
+
+    private void pureTyped() { // PURE
+        final org.telegram.ui.Components.chat.ChatInputViewsContainer container = findInputViewsContainer();
+        if (container != null) {
+            container.pureTyped();
+        }
+    }
+
     private org.telegram.ui.Components.chat.ChatInputViewsContainer findInputViewsContainer() {
         android.view.ViewParent p = getParent();
         while (p != null) {
@@ -8550,6 +8571,9 @@ public class ChatActivityEnterView extends FrameLayout implements
                     return;
                 }
 
+                if (!ignoreTextChange && count > before) { // PURE
+                    pureTyped();
+                }
                 boolean allowChangeToSmile = true;
                 int currentPage;
                 if (emojiView == null) {
@@ -8635,6 +8659,7 @@ public class ChatActivityEnterView extends FrameLayout implements
 
                 int beforeLimit;
                 codePointCount = Character.codePointCount(editable, 0, editable.length());
+                pureCount(codePointCount); // PURE
                 boolean doneButtonEnabledLocal = true;
                 if (currentLimit > 0 && (beforeLimit = currentLimit - codePointCount) <= (isLiveComment ? 5 : 100)) {
                     if (beforeLimit < -9999) {

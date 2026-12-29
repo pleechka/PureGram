@@ -294,7 +294,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     public static final int MAIN_TABS_HEIGHT = 56;
     public static final int MAIN_TABS_MARGIN = 8;
     public static final int MAIN_TABS_HEIGHT_WITH_MARGINS = MAIN_TABS_HEIGHT + MAIN_TABS_MARGIN * 2;
-    public static final int FILTER_TABS_HEIGHT = 36;
+    public static final int FILTER_TABS_HEIGHT = org.puregram.shell.Folders.HEIGHT; // PURE
     public static final int SEARCH_TABS_HEIGHT = 36 + 7 + 7;
     public static final int SEARCH_FIELD_HEIGHT = 48;
 
@@ -2065,7 +2065,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             final float filterTabsVisibility = getFilterTabsVisibilityFactor(false);
             final float topPanelsVisibility = topPanelLayout != null ? topPanelLayout.getMetadata().getTotalVisibility() : 0f;
 
-            final float filterTabsHeight = dp(36 + 14) + (filterTabsView != null ? filterTabsView.getUnreadOnlyBannerHeight() : 0);
+            final float filterTabsHeight = dp(FILTER_TABS_HEIGHT + 14) + (filterTabsView != null ? filterTabsView.getUnreadOnlyBannerHeight() : 0);
             t += (int) (filterTabsHeight * filterTabsVisibility);
             additionalPadding += (int) (filterTabsHeight * filterTabsVisibility);
 
@@ -2888,8 +2888,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         }
 
         BirthdayController.getInstance(currentAccount).check();
-        additionNavigationBarHeight = hasMainTabs ? dp(MAIN_TABS_HEIGHT_WITH_MARGINS) : 0;
-        additionFloatingButtonOffset = hasMainTabs ? dp(DialogsActivity.MAIN_TABS_HEIGHT + DialogsActivity.MAIN_TABS_MARGIN) : 0;
+        additionNavigationBarHeight = hasMainTabs ? dp(org.puregram.shell.Tabs.FULL) : 0; // PURE
+        additionFloatingButtonOffset = hasMainTabs ? dp(org.puregram.shell.Tabs.HEIGHT + org.puregram.shell.Tabs.BOTTOM) : 0; // PURE
 
         return true;
     }
@@ -3741,6 +3741,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                             .add(R.drawable.msg_edit, defaultTab ? LocaleController.getString(R.string.FilterEditAll) : LocaleController.getString(R.string.FilterEdit), () -> {
                                 presentFragment(defaultTab ? new FiltersSetupActivity() : new FilterCreateActivity(dialogFilter));
                             })
+                            .add(R.drawable.msg_emoji_stickers, org.puregram.core.PureStrings.get("interface.folderIcons.menuItem"), () -> presentFragment(new org.puregram.shell.ShellScreens.FolderIcons())) // PURE
                             .addIf(dialogFilter != null && !dialogs.isEmpty(), muteAll ? R.drawable.msg_mute : R.drawable.msg_unmute, muteAll ? LocaleController.getString(R.string.FilterMuteAll) : LocaleController.getString(R.string.FilterUnmuteAll), () -> {
                                 int count = 0;
                                 for (int i = 0; i < dialogs.size(); ++i) {
@@ -6553,7 +6554,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         if (filterTabsView != null) {
             filterTabsView.setTranslationY(totalOffset - searchOffset);
             filtersTabVisibility = filterTabsView.getAlpha();
-            filtersTabHeight = (dp(36 + 7) + filterTabsView.getUnreadOnlyBannerHeight()) * filtersTabVisibility;
+            filtersTabHeight = (dp(FILTER_TABS_HEIGHT + 7) + filterTabsView.getUnreadOnlyBannerHeight()) * filtersTabVisibility;
             totalOffset += filtersTabHeight;
         }
 
@@ -6740,7 +6741,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         ArrayList<MessagesController.DialogFilter> filters = getMessagesController().getDialogFilters();
         for (int i = 0; i < filters.size(); ++i) {
             if (filters.get(i).id == fid) {
-                index = org.puregram.security.SecretFolder.position(currentAccount, filters, i); // PURE
+                index = org.puregram.shell.Folders.position(currentAccount, filters, i); // PURE
                 break;
             }
         }
@@ -6805,6 +6806,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         }
     }
 
+    private boolean pureKeepsFolder() { // PURE
+        return initialDialogsType == DIALOGS_TYPE_DEFAULT && !onlySelect && folderId == 0 && communityId == 0;
+    }
+
     private void updateFilterTabs(boolean force, boolean animated) {
         if (filterTabsView == null || inPreviewMode || searchIsShowed || (rightSlidingDialogContainer != null && rightSlidingDialogContainer.hasFragment())) {
             return;
@@ -6826,17 +6831,24 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 int id = filterTabsView.getCurrentTabId();
                 int stableId = filterTabsView.getCurrentTabStableId();
                 boolean selectWithStableId = false;
-                if (id != filterTabsView.getDefaultTabId() && id >= filters.size()) {
+                final boolean pureReset = org.puregram.shell.Folders.hides(currentAccount, filters, id < 0 ? viewPages[0].selectedType : id); // PURE
+                if (pureReset) {
+                    filterTabsView.resetTabId();
+                    stableId = -1;
+                } else if (id != filterTabsView.getDefaultTabId() && id >= filters.size()) {
                     filterTabsView.resetTabId();
                     selectWithStableId = true;
                 }
                 filterTabsView.removeTabs();
                 for (int a = 0, N = filters.size(); a < N; a++) {
-                    if (org.puregram.security.SecretFolder.hides(currentAccount, filters.get(a))) { // PURE
+                    if (org.puregram.shell.Folders.hides(currentAccount, filters, a)) { // PURE
                         continue;
                     }
                     if (filters.get(a).isDefault()) {
-                        filterTabsView.addTab(a, 0, LocaleController.getString(R.string.FilterAllChats), null, false, true, filters.get(a).locked);
+                        filterTabsView.addTab(a, 0, org.puregram.shell.Folders.title(currentAccount, filters.get(a), org.puregram.shell.Folders.allChatsTitle()), false, true, filters.get(a).locked); // PURE
+                    } else if (org.puregram.shell.Folders.hasIcon(currentAccount, filters.get(a))) { // PURE
+                        final MessagesController.DialogFilter filter = filters.get(a);
+                        filterTabsView.addTab(a, filter.localId, org.puregram.shell.Folders.title(currentAccount, filter, filterTabsView.text(filter.name, filter.entities)), filter.title_noanimate, false, filter.locked);
                     } else {
                         final MessagesController.DialogFilter filter = filters.get(a);
                         filterTabsView.addTab(a, filter.localId, filter.name, filter.entities, filter.title_noanimate, false, filters.get(a).locked);
@@ -6865,11 +6877,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     viewPages[a].listView.setScrollingTouchSlop(RecyclerView.TOUCH_SLOP_PAGING);
                 }
                 filterTabsView.finishAddingTabs(animatedUpdateItems);
+                final int pureLast = pureKeepsFolder() ? org.puregram.shell.Folders.restore(currentAccount, filters) : -1; // PURE
+                if (pureLast >= 0 && filterTabsView.selectTabWithStableId(filters.get(pureLast).localId) || pureReset && filterTabsView.getTabsCount() > 0) { // PURE
+                    viewPages[0].selectedType = filterTabsView.getCurrentTabId();
+                    updateCurrentTab = true;
+                }
                 if (updateCurrentTab) {
                     switchToCurrentSelectedMode(false);
                 }
-                final int pureTab = filterTabsView.getCurrentTabId(); // PURE
-                if (filterTabsView.isLocked(filterTabsView.getCurrentTabId()) || pureTab >= 0 && pureTab < filters.size() && org.puregram.security.SecretFolder.hides(currentAccount, filters.get(pureTab))) { // PURE
+                if (filterTabsView.isLocked(filterTabsView.getCurrentTabId())) {
                     filterTabsView.selectFirstTab();
                 }
             }
@@ -6884,8 +6900,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     viewPages[0].setTranslationX(0);
                     viewPages[1].setTranslationX(viewPages[0].getMeasuredWidth());
                 }
-                if (viewPages[0].selectedType != filterTabsView.getDefaultTabId()) {
-                    viewPages[0].selectedType = filterTabsView.getDefaultTabId();
+                if (viewPages[0].selectedType != Math.max(0, filterTabsView.getDefaultTabId())) { // PURE
+                    viewPages[0].selectedType = Math.max(0, filterTabsView.getDefaultTabId()); // PURE
                     viewPages[0].dialogsAdapter.setDialogsType(0);
                     viewPages[0].dialogsType = initialDialogsType;
                     viewPages[0].dialogsAdapter.notifyDataSetChanged();
@@ -7263,6 +7279,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     public void onPause() {
         super.onPause();
         org.puregram.security.Secure.chatList(this, false); // PURE
+        if (viewPages != null && viewPages[0] != null && pureKeepsFolder()) { // PURE
+            org.puregram.shell.Folders.remember(currentAccount, getMessagesController().getDialogFilters(), viewPages[0].selectedType);
+        }
         endListViews();
         if (storiesBulletin != null) {
             storiesBulletin.hide();
@@ -12714,6 +12733,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             onlySelfStories = getStoriesController().hasOnlySelfStories();
         }
 
+        if (org.puregram.shell.ChatList.hidesStories()) { // PURE
+            newVisibility = false;
+            onlySelfStories = false;
+        }
         hasOnlySlefStories = onlySelfStories;
 
         boolean oldStoriesCellVisibility = dialogStoriesCellVisible;
@@ -13712,7 +13735,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 }
             }
         }
-        if (getMessagesController().callsTabShown()) {
+        if (org.puregram.shell.Tabs.hidden() || !org.puregram.shell.Tabs.shown(org.puregram.shell.Tabs.PROFILE)) { // PURE
+            io.add(R.drawable.msg_openprofile, getString(R.string.MainTabsProfile), () -> {
+                Bundle args = new Bundle();
+                args.putLong("user_id", UserConfig.getInstance(currentAccount).getClientUserId());
+                args.putBoolean("my_profile", true);
+                presentFragment(new ProfileActivity(args));
+            });
+        }
+        if (getMessagesController().callsTabShown() || org.puregram.shell.Tabs.hidden()) { // PURE
             io.add(R.drawable.msg_settings_old, getString(R.string.Settings), () -> {
                 presentFragment(new SettingsActivity());
             });
@@ -14132,8 +14163,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
         if (BitwiseUtils.hasFlag(flags, GlassEngine.FLAG_INVALIDATED_POSITIONS)) {
             final int additionalList = dp(48);
-            final int mainTabBottom = fragmentView.getMeasuredHeight() - navigationBarHeight - dp(DialogsActivity.MAIN_TABS_MARGIN);
-            final int mainTabTop = mainTabBottom - dp(DialogsActivity.MAIN_TABS_HEIGHT);
+            final int mainTabBottom = fragmentView.getMeasuredHeight() - navigationBarHeight - dp(org.puregram.shell.Tabs.BOTTOM); // PURE
+            final int mainTabTop = mainTabBottom - dp(org.puregram.shell.Tabs.HEIGHT); // PURE
 
             final int actionBarHeight = actionBar.getMeasuredHeight()
                 + dp(DialogsActivity.SEARCH_FIELD_HEIGHT)

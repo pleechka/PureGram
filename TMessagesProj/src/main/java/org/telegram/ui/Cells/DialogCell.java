@@ -756,7 +756,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
         Theme.createDialogsResources(context);
         drawMonoforumAvatar = false;
         drawCommunityAvatar = false;
-        avatarImage.setRoundRadius(dp(26));
+        avatarImage.setRoundRadius(org.puregram.shell.ChatList.avatarRadius(dp(26))); // PURE
         for (int i = 0; i < thumbImage.length; ++i) {
             thumbImage[i] = new ImageReceiver(this);
             thumbImage[i].ignoreNotifications = true;
@@ -1080,8 +1080,19 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
         return height;
     }
 
+    private boolean pureScaled() { // PURE
+        return isDialogCell && !isTopic && currentDialogFolderId == 0 && !isForumCell();
+    }
+
+    private float pureShift() { // PURE
+        return pureScaled() ? org.puregram.shell.ChatList.shift(dp(useForceThreeLines || SharedConfig.useThreeLinesLayout ? heightThreeLines : heightDefault)) : 0;
+    }
+
     private int getCollapsedHeight() {
         int height = dp(useForceThreeLines || SharedConfig.useThreeLinesLayout ? heightThreeLines : heightDefault);
+        if (pureScaled()) { // PURE
+            height = org.puregram.shell.ChatList.height(height);
+        }
         if (useSeparator || true) {
             height += 1;
         }
@@ -1544,7 +1555,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                         } else if (chat.fake) {
                             drawScam = 2;
                             Theme.dialogs_fakeDrawable.checkText();
-                        } else if (DialogObject.getEmojiStatusDocumentId(chat.emoji_status) != 0) {
+                        } else if (DialogObject.getEmojiStatusDocumentId(chat.emoji_status) != 0 && !org.puregram.shell.ChatList.hidesStatus()) { // PURE
                             drawPremium = true;
                             nameLayoutEllipsizeByGradient = true;
                             emojiStatus.center = LocaleController.isRTL;
@@ -1571,7 +1582,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                         }
                         drawPremium = drawScam != DRAW_SCAM_SPAM && MessagesController.getInstance(currentAccount).isPremiumUser(user) && UserConfig.getInstance(currentAccount).clientUserId != user.id && user.id != 0;
                         if (drawPremium) {
-                            Long emojiStatusId = UserObject.getEmojiStatusDocumentId(user);
+                            Long emojiStatusId = org.puregram.shell.ChatList.hidesStatus() ? null : UserObject.getEmojiStatusDocumentId(user); // PURE
                             emojiStatus.center = LocaleController.isRTL;
                             if (emojiStatusId != null) {
                                 nameLayoutEllipsizeByGradient = true;
@@ -1616,7 +1627,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                 draftVoice = false;
             }
 
-            final CharSequence pureLocked = isDialogCell && !isTopic && currentDialogFolderId == 0 ? org.puregram.security.ChatLock.preview(currentAccount, currentDialogId) : null; // PURE
+            final CharSequence pureLocked = isDialogCell && !isTopic && currentDialogFolderId == 0 ? org.puregram.shell.ChatList.covered(currentAccount, currentDialogId) : null; // PURE
             if (pureLocked != null) { // PURE
                 draftMessage = null;
                 draftVoice = false;
@@ -1873,6 +1884,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                                 user != null && user.id == UserObject.VERIFY && message != null && message.getForwardedFromId() != null
                             ) {
                                 messageNameString = AndroidUtilities.escape(triedMessageName != null ? triedMessageName : getMessageNameString());
+                                if (isDialogCell && !isTopic) messageNameString = org.puregram.shell.ChatList.sender(this, currentAccount, message, messageNameString); // PURE
                                 if (chat != null && chat.forum && !isTopic && !useFromUserAsAvatar) {
                                     CharSequence topicName = MessagesController.getInstance(currentAccount).getTopicsController().getTopicIconName(chat, message, currentMessagePaint);
                                     if (!TextUtils.isEmpty(topicName)) {
@@ -2522,6 +2534,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                 thumbLeft = avatarLeft + dp(56 + 13);
             }
             storyParams.originalAvatarRect.set(avatarLeft, avatarTop, avatarLeft + dp(56), avatarTop + dp(56));
+            if (isDialogCell) org.puregram.shell.ChatList.avatar(storyParams.originalAvatarRect); // PURE
             for (int i = 0; i < thumbImage.length; ++i) {
                 thumbImage[i].setImageCoords(thumbLeft + (thumbSize + 2) * i, avatarTop + dp(31) + (twoLinesForName ? dp(20) : 0) - (!(useForceThreeLines || SharedConfig.useThreeLinesLayout) && tags != null && !tags.isEmpty() ? dp(9) : 0), dp(18), dp(18));
             }
@@ -2545,6 +2558,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                 thumbLeft = avatarLeft + dp(56 + 11);
             }
             storyParams.originalAvatarRect.set(avatarLeft, avatarTop, avatarLeft + dp(52), avatarTop + dp(52));
+            if (isDialogCell) org.puregram.shell.ChatList.avatar(storyParams.originalAvatarRect); // PURE
             for (int i = 0; i < thumbImage.length; ++i) {
                 thumbImage[i].setImageCoords(thumbLeft + (thumbSize + 2) * i, avatarTop + dp(30) + (twoLinesForName ? dp(20) : 0) - (!(useForceThreeLines || SharedConfig.useThreeLinesLayout) && tags != null && !tags.isEmpty() ? dp(9) : 0), dp(thumbSize), dp(thumbSize));
             }
@@ -3337,7 +3351,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             }
             drawMonoforumAvatar = false;
             drawCommunityAvatar = false;
-            avatarImage.setRoundRadius(dp(26));
+            avatarImage.setRoundRadius(org.puregram.shell.ChatList.avatarRadius(dp(26))); // PURE
             drawUnmute = false;
         } else {
             int oldUnreadCount = unreadCount;
@@ -3445,7 +3459,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                     long dialogBotVerificationIcon = 0;
                     if (user != null) {
                         user = MessagesController.getInstance(currentAccount).getUser(user.id);
-                        if (user != null && DialogObject.getEmojiStatusDocumentId(user.emoji_status) != 0) {
+                        if (user != null && DialogObject.getEmojiStatusDocumentId(user.emoji_status) != 0 && !org.puregram.shell.ChatList.hidesStatus()) { // PURE
                             nameLayoutEllipsizeByGradient = true;
                             emojiStatus.set(DialogObject.getEmojiStatusDocumentId(user.emoji_status), animated);
                             emojiStatus.setParticles(DialogObject.isEmojiStatusCollectible(user.emoji_status), animated);
@@ -3459,7 +3473,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                     }
                     if (chat != null) {
                         chat = MessagesController.getInstance(currentAccount).getChat(chat.id);
-                        if (chat != null && DialogObject.getEmojiStatusDocumentId(chat.emoji_status) != 0)  {
+                        if (chat != null && DialogObject.getEmojiStatusDocumentId(chat.emoji_status) != 0 && !org.puregram.shell.ChatList.hidesStatus()) { // PURE
                             nameLayoutEllipsizeByGradient = true;
                             emojiStatus.set(DialogObject.getEmojiStatusDocumentId(chat.emoji_status), animated);
                             emojiStatus.setParticles(DialogObject.isEmojiStatusCollectible(chat.emoji_status), animated);
@@ -3786,10 +3800,10 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                 avatarRadius = 1;
             } else if (drawCommunityAvatar) {
                 avatarRadius = dp(12);
-            } else if (chat != null && chat.forum && currentDialogFolderId == 0 && !useFromUserAsAvatar || !isSavedDialog && user != null && user.self && MessagesController.getInstance(currentAccount).savedViewAsChats) {
+            } else if (org.puregram.shell.Avatars.forum(chat != null && chat.forum && currentDialogFolderId == 0 && !useFromUserAsAvatar) || !isSavedDialog && user != null && user.self && MessagesController.getInstance(currentAccount).savedViewAsChats) {
                 avatarRadius = dp(16);
             } else {
-                avatarRadius = dp(28);
+                avatarRadius = org.puregram.shell.ChatList.avatarRadius(dp(28)); // PURE
             }
 
             avatarImage.setRoundRadius(avatarRadius);
@@ -4126,10 +4140,11 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
 
         updateHelper.updateAnimationValues();
 
-        if (collapseOffset != 0) {
+        final float pureOffset = collapseOffset + pureShift(); // PURE
+        if (pureOffset != 0) { // PURE
             canvas.save();
-            canvas.translate(0, collapseOffset);
-            gty += collapseOffset;
+            canvas.translate(0, pureOffset);
+            gty += pureOffset;
         }
 
         if (rightFragmentOpenedProgress != 1) {
@@ -4846,7 +4861,13 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                 if (isShareToStoryCell) {
                     storyParams.forceState = StoriesUtilities.STATE_HAS_UNREAD;
                 }
-                StoriesUtilities.drawAvatarWithStory(currentDialogId, canvas, avatarImage, storyParams);
+                if (org.puregram.shell.Avatars.noRings() && !isShareToStoryCell) { // PURE
+                    storyParams.currentState = StoriesUtilities.STATE_EMPTY;
+                    avatarImage.setImageCoords(storyParams.originalAvatarRect);
+                    avatarImage.draw(canvas);
+                } else {
+                    StoriesUtilities.drawAvatarWithStory(currentDialogId, canvas, avatarImage, storyParams);
+                }
                 if (storyParams.drawnLive) {
                     checkTtl();
                 }
@@ -4888,7 +4909,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             drawCounter(canvas, drawCounterMuted, countTop, countLeftLocal, countLeftOld, rightFragmentOpenedProgress, true);
         }
 
-        if (collapseOffset != 0) {
+        if (pureOffset != 0) { // PURE
             canvas.restore();
         }
 

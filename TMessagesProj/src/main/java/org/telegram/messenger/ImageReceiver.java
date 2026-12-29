@@ -323,6 +323,7 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
     private boolean forceNotMedia;
     private boolean forceCrossfade;
     private boolean useRoundRadius = true;
+    private boolean pureAvatar; // PURE
     private final int[] roundRadius = new int[4];
     private int[] emptyRoundRadius;
     private boolean isRoundRect = true;
@@ -487,6 +488,7 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
         if (vectorImageMarkup != null && vectorType != 0) {
             VectorAvatarThumbDrawable drawable = new VectorAvatarThumbDrawable(vectorImageMarkup, isPremium, vectorType);
             setImageBitmap(drawable);
+            pureAvatar = true; // PURE
         } else {
             ImageLocation location;
             String filter;
@@ -570,6 +572,7 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
     }
 
     public void setImage(ImageLocation mediaLocation, String mediaFilter, ImageLocation imageLocation, String imageFilter, ImageLocation thumbLocation, String thumbFilter, Drawable thumb, long size, String ext, Object parentObject, int cacheType) {
+        pureAvatar = thumb instanceof AvatarDrawable || imageLocation != null && imageLocation.photoPeer != null || mediaLocation != null && mediaLocation.photoPeer != null; // PURE
         if (allowLoadingOnAttachedOnly && !attachedToWindow) {
             if (setImageBackup == null) {
                 setImageBackup = new SetImageBackup();
@@ -878,6 +881,7 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
     }
 
     public void setImageBitmap(Drawable bitmap) {
+        pureAvatar = bitmap instanceof AvatarDrawable; // PURE
         ImageLoader.getInstance().cancelLoadingForImageReceiver(this, true);
 
         if (crossfadeWithOldImage) {
@@ -1290,6 +1294,7 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
             roundRadius = this.roundRadius;
         }
         if (!useRoundRadius) roundRadius = emptyRoundRadius;
+        else roundRadius = org.puregram.shell.Avatars.radius(roundRadius, imageW, imageH, pureAvatar); // PURE
         if (drawable instanceof BitmapDrawable) {
             BitmapDrawable bitmapDrawable = (BitmapDrawable) drawable;
             if (drawable instanceof RLottieDrawable) {
@@ -1955,6 +1960,7 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
                 colorFilter = this.colorFilter;
             }
             if (!useRoundRadius) roundRadius = emptyRoundRadius;
+            else roundRadius = org.puregram.shell.Avatars.radius(roundRadius, imageW, imageH, pureAvatar); // PURE
 
             if (animation != null) {
                 animation.setRoundRadius(roundRadius);
