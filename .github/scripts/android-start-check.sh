@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# android-start-check.sh <apk> <folder for the pictures> <start|usual|all-on>
+# android-start-check.sh <apk> <folder for the pictures> <start|usual-N|all-on-N>, N: 0 chats, 1-3 a third of the settings
 set -uo pipefail
 APK="$1"; OUT="$2"; PART="$3"; APP=org.puregram.android
 mkdir -p "$OUT"
@@ -71,16 +71,17 @@ if [ "$PART" = start ]; then
 fi
 
 FAILED=0
+adb shell settings put global puregram_check_part "${PART##*-}"
 adb shell wm size 540x1200; adb shell wm density 210
 adb shell settings put global hide_error_dialogs 1
 adb shell cmd connectivity airplane-mode enable
 adb shell svc wifi disable; adb shell svc data disable
 sleep 5
 adb logcat -G 16M
-if [ "$PART" = usual ]; then
-  walk 1 usual
+if [[ "$PART" = usual-* ]]; then
+  walk 1 "$PART"
 else
   walk 2 switches
-  walk 3 all-on
+  walk 3 "$PART"
 fi
 exit "$FAILED"

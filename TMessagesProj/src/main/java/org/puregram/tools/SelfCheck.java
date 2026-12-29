@@ -51,6 +51,8 @@ public final class SelfCheck {
     private static final String TAG = "PureCheck";
     private static final String KEY = "puregram_check";
     private static final String SEEN = "puregram_check_seen";
+    private static final String PART = "puregram_check_part";
+    private static final int PARTS = 3;
     private static final long ME = 5000000001L;
     private static final long FRIEND = 5000000002L;
     private static final long BOT = 5000000003L;
@@ -298,6 +300,16 @@ public final class SelfCheck {
         step("account", 4000, this::invent);
         step("chats", 3000, () -> activity.presentFragment(new MainTabsActivity(), true, true));
         shot("chats");
+        final int part = Settings.Global.getInt(activity.getContentResolver(), PART, 0);
+        if (part == 0) {
+            addChats();
+        } else {
+            addScreens(part);
+        }
+        step("end", 1000, () -> Log.i(TAG, "DONE"));
+    }
+
+    private void addChats() {
         touch("chat list menu", "HOLD", () -> all(DialogCell.class).get(0));
         back();
         for (int i = 1; i < 4; i++) {
@@ -343,8 +355,6 @@ public final class SelfCheck {
         open("channel profile", () -> profile(-CHANNEL, false), null);
         open("own profile", () -> profile(ME, true), null);
 
-        open("puregram", RootScreen::new, null);
-        open("about", AboutScreen::new, null);
         open("feed", FeedScreen::new, null);
         open("in chat", () -> new ChatScreen(FRIEND), null);
         open("chat tools", () -> new ChatTools.Screen(-GROUP), null);
@@ -354,8 +364,15 @@ public final class SelfCheck {
         open("bookmarks", () -> new SpyScreens.AllBookmarks(FRIEND), null);
         open("deleted", () -> new SpyScreens.ChatHistory(FRIEND, false), null);
         open("folder symbols", () -> new ShellScreens.FolderSymbols(0), null);
+    }
+
+    private void addScreens(int part) {
+        if (part == 1) {
+            open("puregram", RootScreen::new, null);
+            open("about", AboutScreen::new, null);
+        }
         final ArrayList<Screens.Entry> index = Screens.index();
-        for (int i = 0; i < index.size(); i++) {
+        for (int i = index.size() * (part - 1) / PARTS; i < index.size() * part / PARTS; i++) {
             final Screens.Entry entry = index.get(i);
             final PureScreen[] shown = new PureScreen[1];
             final String name = "screen " + i;
@@ -378,7 +395,6 @@ public final class SelfCheck {
                 });
             });
         }
-        step("end", 1000, () -> Log.i(TAG, "DONE"));
     }
 
     private static BaseFragment profile(long peer, boolean own) {

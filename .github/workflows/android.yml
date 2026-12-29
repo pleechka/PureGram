@@ -45,11 +45,11 @@ jobs:
   start:
     if: ${{ inputs.start_check != '' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        part: [start, usual, all-on]
+        part: [start, usual-0, usual-1, usual-2, usual-3, all-on-0, all-on-1, all-on-2, all-on-3]
     env:
       ANDROID_AVD_HOME: /home/runner/avd
 
