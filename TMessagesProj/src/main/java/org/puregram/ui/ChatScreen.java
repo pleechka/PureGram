@@ -1,10 +1,12 @@
 package org.puregram.ui;
 
 import org.puregram.core.Peers;
+import org.puregram.export.ExportScreens;
 import org.puregram.ghost.GhostScreens;
 import org.puregram.people.PeopleScreens;
 import org.puregram.security.SecurityScreens;
 import org.puregram.spy.SpyScreens;
+import org.puregram.tools.ChatTools;
 
 public class ChatScreen extends PureScreen {
 
@@ -25,5 +27,7 @@ public class ChatScreen extends PureScreen {
         GhostScreens.buildChat(this, rows, dialogId);
         SpyScreens.buildChat(this, rows, dialogId);
         SecurityScreens.buildChat(this, rows, dialogId);
+        ChatTools.buildChat(rows, dialogId);
+        ExportScreens.buildChat(rows, dialogId);
     }
 }

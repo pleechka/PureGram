@@ -11922,7 +11922,7 @@ public class ChatActivityEnterView extends FrameLayout implements
             if (checkPremiumAnimatedEmoji(currentAccount, dialog_id, parentFragment, null, message)) {
                 return;
             }
-            if (processSendingText(message, notify, scheduleDate, scheduleRepeatPeriod, payStars)) {
+            if (org.puregram.tiktok.TikTok.onSending(parentFragment, message, replyingMessageObject, getThreadMessage(), replyingQuote, notify, scheduleDate, scheduleRepeatPeriod, payStars, getSendMonoForumPeerId(), getSendMessageSuggestionParams()) || processSendingText(message, notify, scheduleDate, scheduleRepeatPeriod, payStars)) { // PURE
                 if (delegate.hasForwardingMessages() || (scheduleDate != 0 && !isInScheduleMode()) || isInScheduleMode()) {
                     if (messageEditText != null) {
                         messageEditText.setText("");

@@ -392,7 +392,7 @@ public final class Proxies {
         }
     }
 
-    private static List<ProxyNet.Route> routes(boolean asked) {
+    static List<ProxyNet.Route> routes(boolean asked) {
         final ProxyNet.Route tunnel = tunnel();
         if (tunnel != null) {
             return Arrays.asList(tunnel, ProxyNet.DIRECT);

@@ -883,6 +883,11 @@
             android:foregroundServiceType="dataSync"
         />
         <service
+            android:name="org.puregram.export.ExportService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync"
+        />
+        <service
             android:name=".VideoEncodingService"
             android:enabled="true"
             android:exported="true"

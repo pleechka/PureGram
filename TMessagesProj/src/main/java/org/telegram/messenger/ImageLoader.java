@@ -2277,7 +2277,7 @@ public class ImageLoader {
                                         flag = SharedConfig.SAVE_TO_GALLERY_FLAG_GROUP;
                                     }
                                 }
-                                if (SaveToGallerySettingsHelper.needSave(flag, meta, messageObject, currentAccount)) {
+                                if (!org.puregram.export.Downloads.isExport(location) && SaveToGallerySettingsHelper.needSave(flag, meta, messageObject, currentAccount)) { // PURE
                                     AndroidUtilities.addMediaToGallery(finalFile.toString());
                                 }
                             }

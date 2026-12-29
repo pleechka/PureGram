@@ -59,7 +59,7 @@ final class ProxyNet {
     private ProxyNet() {
     }
 
-    private static synchronized void remember(Route route) {
+    static synchronized void remember(Route route) {
         known.put(route.host + ":" + route.port, route);
         if (!installed) {
             installed = true;

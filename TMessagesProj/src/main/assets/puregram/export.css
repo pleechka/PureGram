@@ -1,0 +1,45 @@
+body { margin: 0; font: 13px/18px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #fff; color: #000; }
+a { color: #168acd; text-decoration: none; }
+.page_wrap { max-width: 720px; margin: 0 auto; }
+.page_header { position: sticky; top: 0; background: #fff; border-bottom: 1px solid #e3e6e8; padding: 12px 16px; z-index: 1; }
+.bold { font-weight: 700; }
+.details { color: #70777b; }
+.history, .page_list, .personal_info { padding: 8px 16px 24px; }
+.clearfix:after { content: ""; display: table; clear: both; }
+.pull_left { float: left; }
+.pull_right { float: right; }
+.message { padding: 6px 0; }
+.message.joined { padding-top: 0; }
+.message.service { text-align: center; padding: 10px 0; }
+.message.service .body { display: inline-block; background: #f1f3f4; border-radius: 12px; padding: 4px 12px; }
+.userpic_wrap { margin-right: 10px; }
+.userpic { width: 42px; height: 42px; border-radius: 50%; color: #fff; text-align: center; }
+.userpic .initials { line-height: 42px; font-weight: 700; }
+.message .body { margin-left: 52px; }
+.message.service .body { margin-left: 0; }
+.userpic1 { background: #ff5555; } .userpic2 { background: #64bf47; } .userpic3 { background: #ffab00; }
+.userpic4 { background: #4f9cd9; } .userpic5 { background: #9884e8; } .userpic6 { background: #e671a5; }
+.userpic7 { background: #47bcd1; }
+.from_name { color: #3892db; font-weight: 700; padding-bottom: 2px; }
+.forwarded, .reply_to { padding-bottom: 2px; }
+.text { word-wrap: break-word; white-space: normal; }
+.text pre, .text code { font-family: Menlo, Consolas, monospace; background: #f5f5f5; border-radius: 4px; }
+.text pre { padding: 6px; white-space: pre-wrap; }
+.text blockquote { margin: 4px 0; padding-left: 8px; border-left: 3px solid #3892db; }
+.spoiler { background: #70777b; color: transparent; border-radius: 3px; }
+.spoiler:hover { background: transparent; color: inherit; }
+.media_wrap { padding: 4px 0; }
+.photo { border-radius: 8px; display: block; }
+.media { display: block; margin: 4px 0; }
+.media .fill { width: 40px; height: 40px; border-radius: 50%; background: #3892db; margin-right: 10px; }
+.media .body { margin-left: 50px; }
+.media_poll { padding: 4px 0; }
+.media_poll .answer { padding: 2px 0; }
+.pagination { display: block; text-align: center; padding: 10px; }
+.entry { display: block; padding: 8px 0; border-bottom: 1px solid #f1f3f4; color: inherit; }
+@media (prefers-color-scheme: dark) {
+  body, .page_header { background: #17212b; color: #f5f5f5; }
+  .page_header, .entry { border-color: #0e1621; }
+  .message.service .body, .text pre, .text code { background: #202b36; }
+  .details { color: #8a9aab; }
+}

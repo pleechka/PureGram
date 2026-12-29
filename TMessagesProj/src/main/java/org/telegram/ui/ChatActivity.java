@@ -7996,6 +7996,7 @@ public class ChatActivity extends BaseFragment implements
         }
         contentView.addView(topPanelLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP));
         org.puregram.media.DownloadPanel.attach(this, topPanelLayout); // PURE
+        org.puregram.tiktok.TikTokPanel.attach(this, topPanelLayout); // PURE
 
         contentView.addView(actionBar);
 
@@ -46140,6 +46141,7 @@ public class ChatActivity extends BaseFragment implements
             });
         }
 
+        org.puregram.tiktok.TikTok.addLinkItem(ChatActivity.this, options, str); // PURE
         org.puregram.extras.Extras.addLinkItems(ChatActivity.this, options, str); // PURE
         options.add(R.drawable.msg_copy, getString(isHashtag ? R.string.CopyHashtag : isMail ? R.string.CopyMail : R.string.CopyLink), () -> {
             if (str.startsWith("video?") && messageObject != null && !messageObject.scheduled) {

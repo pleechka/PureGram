@@ -6,6 +6,8 @@ import org.puregram.calls.Calls;
 import org.puregram.core.PureStrings;
 import org.puregram.media.DownloadStatus;
 import org.puregram.media.MediaSettings;
+import org.puregram.export.ExportSettings;
+import org.puregram.export.Exports;
 import org.puregram.ghost.GhostPeek;
 import org.puregram.ghost.GhostSettings;
 import org.puregram.look.Look;
@@ -26,6 +28,7 @@ import org.puregram.shell.ShellSettings;
 import org.puregram.spy.FeedScreen;
 import org.puregram.spy.SpyClean;
 import org.puregram.spy.SpySettings;
+import org.puregram.tiktok.TikTok;
 import org.puregram.ui.PureCell;
 import org.puregram.ui.RootScreen;
 import org.puregram.ui.Row;
@@ -94,6 +97,8 @@ public final class PureGram {
         RegDate.show.get();
         PeopleSettings.records.get();
         Extras.linkMenuShare.get();
+        TikTok.enabled.get();
+        ExportSettings.photos.get();
         PureStrings.language.get();
     }
 
@@ -110,6 +115,7 @@ public final class PureGram {
             Calls.start();
             DownloadStatus.start();
             Away.start();
+            Exports.clean();
         }
         GhostPeek.recover(account);
         SpyClean.start(account);

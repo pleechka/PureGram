@@ -3,6 +3,7 @@ package org.puregram.media;
 import static org.puregram.core.PureStrings.get;
 
 import org.puregram.extras.Extras;
+import org.puregram.tiktok.TikTok;
 import org.puregram.ui.PureScreen;
 import org.puregram.ui.Rows;
 import org.puregram.voice.VoiceScreens;
@@ -61,6 +62,8 @@ public final class MediaScreens {
             rows.header(get("downloads.menu.galleryHeader"));
             rows.toggle(MediaSettings.copyPhoto, get("gallery.menu.copyPhoto"), null);
             rows.footer(get("downloads.menu.galleryFooter"));
+
+            TikTok.build(rows, this::update);
 
             rows.header(get("subtitles.menu.header"));
             rows.toggle(VideoPlayerCaptions.isWanted(), get("subtitles.menu.enabled"), get("subtitles.menu.enabledInfo"), value -> {
