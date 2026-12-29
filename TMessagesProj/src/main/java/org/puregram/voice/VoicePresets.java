@@ -152,6 +152,14 @@ public final class VoicePresets {
     }
 
     public static float[] effective(int scope, int account) {
+        if (org.puregram.camera.Masks.isAnonymous(account)) {
+            final String voice = org.puregram.camera.CameraSettings.anonymousVoice.get();
+            if (voice.isEmpty()) {
+                return null;
+            }
+            final float[] params = params(voice);
+            return java.util.Arrays.equals(params, identity()) ? params(ANONYMOUS) : params;
+        }
         if (!VoiceSettings.morph.get()) {
             return null;
         }

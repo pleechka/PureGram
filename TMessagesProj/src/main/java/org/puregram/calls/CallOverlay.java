@@ -43,6 +43,10 @@ public final class CallOverlay extends FrameLayout {
     private final ImageView soundButton;
     private final HorizontalScrollView soundPanel;
     private final LinearLayout soundList;
+    private final ImageView maskButton;
+    private final org.puregram.camera.MaskChips maskPanel;
+    private final TextView cameraChip;
+    private final Runnable tick = this::tick;
     private StatsPanel stats;
     private TextView playing;
     private int playRequest;
@@ -61,7 +65,9 @@ public final class CallOverlay extends FrameLayout {
         recordChip = chip(context, get("calls.overlay.recording"), 0xFFFF453A);
         silentChip = chip(context, get("calls.overlay.silentMute"), 0xFFFFB340);
         chips.addView(recordChip, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, 24, 0, 0, 6, 0));
-        chips.addView(silentChip, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, 24));
+        chips.addView(silentChip, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, 24, 0, 0, 6, 0));
+        cameraChip = chip(context, get("cameraMasks.virtualCamera.enabled"), 0xFF64D2FF);
+        chips.addView(cameraChip, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, 24));
         addView(chips, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 24, Gravity.LEFT | Gravity.TOP, 16, 0, 0, 0));
 
         soundButton = new ImageView(context);
@@ -71,6 +77,14 @@ public final class CallOverlay extends FrameLayout {
         soundButton.setContentDescription(get("calls.menu.soundboard"));
         soundButton.setOnClickListener(v -> toggleSounds());
         addView(soundButton, LayoutHelper.createFrame(44, 44, Gravity.RIGHT | (group ? Gravity.BOTTOM : Gravity.TOP), 0, 0, 12, 0));
+
+        maskButton = new ImageView(context);
+        maskButton.setImageResource(R.drawable.msg_mask);
+        maskButton.setScaleType(ImageView.ScaleType.CENTER);
+        maskButton.setColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN);
+        maskButton.setContentDescription(get("cameraMasks.masks.title"));
+        maskButton.setOnClickListener(v -> toggleMasks());
+        addView(maskButton, LayoutHelper.createFrame(44, 44, Gravity.RIGHT | (group ? Gravity.BOTTOM : Gravity.TOP), 0, 0, 12, 0));
 
         soundList = new LinearLayout(context);
         soundList.setPadding(dp(10), dp(10), dp(10), dp(10));
@@ -82,8 +96,63 @@ public final class CallOverlay extends FrameLayout {
         soundPanel.setVisibility(GONE);
         addView(soundPanel, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 56, group ? Gravity.BOTTOM : Gravity.TOP, 12, 0, 12, 0));
 
+        final VoIPService service = VoIPService.getSharedInstance();
+        maskPanel = new org.puregram.camera.MaskChips(context, service == null ? org.telegram.messenger.UserConfig.selectedAccount : service.getAccount());
+        maskPanel.setVisibility(GONE);
+        addView(maskPanel, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 64, group ? Gravity.BOTTOM : Gravity.TOP, 12, 0, 12, 0));
+
         place();
         Calls.addOverlay(this);
+        update();
+    }
+
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        tick();
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        super.onDetachedFromWindow();
+        removeCallbacks(tick);
+    }
+
+    private void tick() {
+        removeCallbacks(tick);
+        updateMasks();
+        postDelayed(tick, 1000);
+    }
+
+    private void updateMasks() {
+        final VoIPService service = VoIPService.getSharedInstance();
+        final boolean camera = service != null && !ended && service.getVideoState(false) == org.telegram.messenger.voip.Instance.VIDEO_STATE_ACTIVE;
+        final boolean virtual = camera && org.puregram.camera.VirtualCapturer.isShowing();
+        final boolean masks = camera && !virtual && controls && org.puregram.camera.Masks.available(service.getAccount(), true);
+        cameraChip.setVisibility(virtual ? VISIBLE : GONE);
+        maskButton.setVisibility(masks ? VISIBLE : GONE);
+        if (!masks) {
+            maskPanel.setVisibility(GONE);
+        }
+        maskButton.setBackground(Theme.createCircleDrawable(dp(44), maskPanel.getVisibility() == VISIBLE ? 0x4DFFFFFF : 0x66000000));
+        final int right = soundButton.getVisibility() == VISIBLE ? dp(64) : dp(12);
+        final LayoutParams params = (LayoutParams) maskButton.getLayoutParams();
+        if (params.rightMargin != right) {
+            params.rightMargin = right;
+            maskButton.setLayoutParams(params);
+        }
+    }
+
+    private void toggleMasks() {
+        if (maskPanel.getVisibility() == VISIBLE) {
+            maskPanel.setVisibility(GONE);
+        } else {
+            soundPanel.setVisibility(GONE);
+            maskPanel.fill();
+            maskPanel.setVisibility(VISIBLE);
+            maskPanel.setAlpha(0);
+            maskPanel.animate().alpha(1).setDuration(180).start();
+        }
         update();
     }
 
@@ -114,6 +183,8 @@ public final class CallOverlay extends FrameLayout {
         ((LayoutParams) chips.getLayoutParams()).topMargin = topInset + dp(58);
         final LayoutParams button = (LayoutParams) soundButton.getLayoutParams();
         final LayoutParams panel = (LayoutParams) soundPanel.getLayoutParams();
+        final LayoutParams mask = (LayoutParams) maskButton.getLayoutParams();
+        final LayoutParams masks = (LayoutParams) maskPanel.getLayoutParams();
         if (group) {
             button.bottomMargin = bottomInset + dp(236);
             panel.bottomMargin = bottomInset + dp(288);
@@ -121,6 +192,10 @@ public final class CallOverlay extends FrameLayout {
             button.topMargin = topInset + dp(112);
             panel.topMargin = topInset + dp(164);
         }
+        mask.topMargin = button.topMargin;
+        mask.bottomMargin = button.bottomMargin;
+        masks.topMargin = panel.topMargin;
+        masks.bottomMargin = panel.bottomMargin;
         requestLayout();
     }
 
@@ -161,6 +236,7 @@ public final class CallOverlay extends FrameLayout {
             soundPanel.setVisibility(GONE);
         }
         soundButton.setBackground(Theme.createCircleDrawable(dp(44), soundPanel.getVisibility() == VISIBLE ? 0x4DFFFFFF : 0x66000000));
+        updateMasks();
         final boolean statistics = CallSettings.statsOverlay.get() && !group && !ended;
         if (statistics && stats == null) {
             stats = new StatsPanel(getContext());
@@ -176,6 +252,7 @@ public final class CallOverlay extends FrameLayout {
             soundPanel.setVisibility(GONE);
         } else {
             fill();
+            maskPanel.setVisibility(GONE);
             soundPanel.setVisibility(VISIBLE);
             soundPanel.setAlpha(0);
             soundPanel.animate().alpha(1).setDuration(180).start();

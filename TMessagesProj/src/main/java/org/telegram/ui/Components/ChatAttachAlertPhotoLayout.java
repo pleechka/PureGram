@@ -250,6 +250,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
     private boolean loading = true;
 
     public final static int group = 0;
+    private final static int pureRound = 71; // PURE
     public final static int compress = 1;
     public final static int quality = 2;
     public final static int spoiler = 3;
@@ -810,6 +811,8 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
         parentAlert.selectedMenuItem.addSubItem(open_in, R.drawable.msg_openin, LocaleController.getString(R.string.OpenInExternalApp));
         compressItem = parentAlert.selectedMenuItem.addSubItem(compress, R.drawable.msg_filehq, LocaleController.getString(R.string.SendWithoutCompression));
         parentAlert.selectedMenuItem.addSubItem(group, R.drawable.msg_ungroup, LocaleController.getString(R.string.SendWithoutGrouping));
+        parentAlert.selectedMenuItem.addSubItem(pureRound, R.drawable.msg_video, org.puregram.core.PureStrings.get("cameraMasks.round.sendAsRound")); // PURE
+        parentAlert.selectedMenuItem.hideSubItem(pureRound);
         parentAlert.selectedMenuItem.addColoredGap(media_gap);
         spoilerItem = parentAlert.selectedMenuItem.addSubItem(spoiler, R.drawable.msg_spoiler, LocaleController.getString(R.string.EnablePhotoSpoiler));
         qualityItem = parentAlert.selectedMenuItem.addSubItem(quality, R.drawable.menu_quality_hd, getString(R.string.SendInHighQuality));
@@ -1600,7 +1603,43 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
         openCameraByClick();
     }
 
+    private boolean pureLive; // PURE
+
+    private boolean pureStill() {
+        return !pureLive && org.puregram.camera.CameraSettings.noLivePreview.get();
+    }
+
+    private void pureOpen(int attempts) {
+        if (parentAlert.destroyed || cameraOpened || !pureLive) {
+            return;
+        }
+        if (cameraView != null && cameraInitAnimation == null && cameraView.isInited()) {
+            openCamera(true);
+        } else if (attempts > 0) {
+            AndroidUtilities.runOnUIThread(() -> pureOpen(attempts - 1), 80);
+        }
+    }
+
+    private void pureStop() {
+        if (pureLive && !cameraOpened && !cameraAnimationInProgress && org.puregram.camera.CameraSettings.noLivePreview.get()) {
+            hideCamera(true);
+            pureLive = false;
+            deviceHasGoodCamera = false;
+            adapter.notifyDataSetChanged();
+        }
+    }
+
     private void openCameraByClick() {
+        if (SharedConfig.inappCamera && pureStill()) { // PURE
+            pureLive = true;
+            checkCamera(true);
+            if (noCameraPermissions) {
+                pureLive = false;
+            } else {
+                pureOpen(40);
+            }
+            return;
+        }
         if (SharedConfig.inappCamera) {
             openCamera(true);
         } else {
@@ -2520,7 +2559,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
         if (fragment == null || fragment.getParentActivity() == null) {
             return;
         }
-        if (!SharedConfig.inappCamera) {
+        if (!SharedConfig.inappCamera || pureStill()) { // PURE
             deviceHasGoodCamera = false;
         } else {
             if (Build.VERSION.SDK_INT >= 23) {
@@ -3178,6 +3217,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
                         cameraView.setFpsLimit(30);
                         cameraView.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
                     }
+                    AndroidUtilities.runOnUIThread(() -> pureStop()); // PURE
                 }
             });
             animatorSet.start();
@@ -3209,6 +3249,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
             if (gridView != null) {
                 gridView.invalidate();
             }
+            AndroidUtilities.runOnUIThread(this::pureStop); // PURE
         }
         if (cameraView != null) {
             cameraView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
@@ -3560,7 +3601,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
             parentAlert.closeHeaderMenu();
             return;
         }
-        if (id == group || id == compress) {
+        if (id == group || id == compress || id == pureRound) { // PURE
             if (parentAlert.maxSelectedPhotos > 0 && selectedPhotosOrder.size() > 1) {
                 TLRPC.Chat chat = parentAlert.getChat();
                 if (chat != null && !ChatObject.hasAdminRights(chat) && chat.slowmode_enabled) {
@@ -3569,16 +3610,21 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
                 }
             }
         }
-        if (id == group) {
+        if (id == pureRound) { // PURE
+            for (String path : pureVideos()) {
+                org.puregram.camera.RoundImport.mark(path);
+            }
+        }
+        if (id == group || id == pureRound) {
             if (parentAlert.editingMessageObject == null && parentAlert.baseFragment instanceof ChatActivity && ((ChatActivity) parentAlert.baseFragment).isInScheduleMode()) {
                 AlertsCreator.createScheduleDatePickerDialog(getContext(), ((ChatActivity) parentAlert.baseFragment).getDialogId(), (notify, scheduleDate, scheduleRepeatPeriod) -> {
                     parentAlert.applyCaption();
-                    parentAlert.delegate.didPressedButton(7, false, notify, scheduleDate, 0, 0, parentAlert.isCaptionAbove(), false, 0);
+                    parentAlert.delegate.didPressedButton(7, id == pureRound, notify, scheduleDate, 0, 0, parentAlert.isCaptionAbove(), false, 0);
                 }, resourcesProvider);
             } else {
                 AlertsCreator.ensurePaidMessageConfirmation(parentAlert.currentAccount, parentAlert.getDialogId(), selectedPhotos.size() + parentAlert.getAdditionalMessagesCount(), payStars -> {
                     parentAlert.applyCaption();
-                    parentAlert.delegate.didPressedButton(7, false, true, 0, 0, 0, parentAlert.isCaptionAbove(), false, payStars);
+                    parentAlert.delegate.didPressedButton(7, id == pureRound, true, 0, 0, 0, parentAlert.isCaptionAbove(), false, payStars);
                 });
             }
         } else if (id == compress) {
@@ -3787,6 +3833,16 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
         return count;
     }
 
+    private ArrayList<String> pureVideos() { // PURE
+        final ArrayList<String> result = new ArrayList<>();
+        for (Object value : selectedPhotos.values()) {
+            if (value instanceof MediaController.PhotoEntry && ((MediaController.PhotoEntry) value).isVideo) {
+                result.add(((MediaController.PhotoEntry) value).path);
+            }
+        }
+        return result;
+    }
+
     @Override
     public void onSelectedItemsCountChanged(int count) {
         final boolean hasCompress;
@@ -3823,6 +3879,11 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
         }
         if (count != 0) {
             parentAlert.selectedMenuItem.hideSubItem(open_in);
+        }
+        if (org.puregram.camera.CameraSettings.galleryMenuItem.get() && parentAlert.editingMessageObject == null && parentAlert.avatarPicker == 0 && parentAlert.baseFragment instanceof ChatActivity && getStarsPrice() <= 0 && !pureVideos().isEmpty()) { // PURE
+            parentAlert.selectedMenuItem.showSubItem(pureRound);
+        } else {
+            parentAlert.selectedMenuItem.hideSubItem(pureRound);
         }
         if (count > 1) {
             parentAlert.selectedMenuItem.showSubItem(preview_gap);

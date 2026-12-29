@@ -276,6 +276,35 @@ final class RoundVideoOverlayRenderer {
     private boolean switchNewFrameCaptured;
     private float newSwitchBlurRadius = -1f;
 
+    private static final float[] PURE_IDENTITY = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1}; // PURE
+    private final org.puregram.camera.RoundStage pureStage;
+    private int pureMasked;
+    private CameraProgram pureCamera;
+    private TemporalProgram pureTemporal;
+    private MixProgram pureMix;
+
+    void pureMask(int cameraTexture, @NonNull float[] textureMatrix, long timeNs) {
+        pureMasked = 0;
+        final int buffer = pureStage.begin();
+        if (buffer == 0) return;
+        GLES20.glDisable(GLES20.GL_BLEND);
+        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, buffer);
+        GLES20.glViewport(0, 0, pureStage.size, pureStage.size);
+        bindCameraProgram(cameraProgram, textureMatrix);
+        bindExternalTexture(0, cameraTexture);
+        GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4);
+        pureMasked = pureStage.finish(timeNs);
+        if (pureCamera == null) {
+            pureCamera = new CameraProgram(pureFlat(CAMERA_FRAGMENT_SHADER));
+            pureTemporal = compositionEnabled ? new TemporalProgram(pureFlat(TEMPORAL_FRAGMENT_SHADER)) : null;
+            pureMix = compositionEnabled ? new MixProgram(pureFlat(MIX_FRAGMENT_SHADER)) : null;
+        }
+    }
+
+    private static String pureFlat(String source) {
+        return source.replace("#extension GL_OES_EGL_image_external : require\n", "").replace("samplerExternalOES", "sampler2D");
+    }
+
     RoundVideoOverlayRenderer(
             int outputSize,
             @NonNull Size inputSize,
@@ -283,6 +312,7 @@ final class RoundVideoOverlayRenderer {
             boolean compositionEnabled
     ) {
         this.outputSize = outputSize;
+        pureStage = new org.puregram.camera.RoundStage(outputSize); // PURE
         switchNewBlurSize = Math.max(1, outputSize / 2);
         this.inputSize = inputSize;
         this.sourceCropSize = sourceCropSize;
@@ -412,6 +442,7 @@ final class RoundVideoOverlayRenderer {
         this.inputSize = inputSize;
         this.sourceCropSize = sourceCropSize;
         updateCameraTextureBuffers();
+        pureStage.reset(); // PURE
         historyValid = false;
         lastHistoryFrameNs = 0;
     }
@@ -522,6 +553,10 @@ final class RoundVideoOverlayRenderer {
     }
 
     void release() {
+        pureStage.release(); // PURE
+        if (pureCamera != null) pureCamera.release();
+        if (pureTemporal != null) pureTemporal.release();
+        if (pureMix != null) pureMix.release();
         cameraProgram.release();
         copyProgram.release();
         if (temporalProgram != null) temporalProgram.release();
@@ -542,6 +577,7 @@ final class RoundVideoOverlayRenderer {
     ) {
         GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, frameBuffers[targetTexture]);
         GLES20.glViewport(0, 0, BLUR_SIZE, BLUR_SIZE);
+        final TemporalProgram temporalProgram = pureMasked == 0 ? this.temporalProgram : pureTemporal; // PURE
         bindCameraProgram(temporalProgram, textureMatrix);
         bindExternalTexture(0, cameraTexture);
         bindTexture(1, historyReadTexture);
@@ -552,6 +588,10 @@ final class RoundVideoOverlayRenderer {
         float textureHeight = swapAxes ? inputSize.getWidth() : inputSize.getHeight();
         float stepU = cropSize / textureWidth / BLUR_SIZE * 0.45f;
         float stepV = cropSize / textureHeight / BLUR_SIZE * 0.45f;
+        if (pureMasked != 0) { // PURE
+            textureMatrix = PURE_IDENTITY;
+            stepU = stepV = 0.45f / BLUR_SIZE;
+        }
         GLES20.glUniform2f(
                 temporalProgram.sampleStepXHandle,
                 textureMatrix[0] * stepU,
@@ -575,7 +615,7 @@ final class RoundVideoOverlayRenderer {
     ) {
         GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0);
         GLES20.glViewport(0, 0, outputWidth, outputHeight);
-        bindCameraProgram(mixProgram, textureMatrix);
+        bindCameraProgram(pureMasked == 0 ? mixProgram : pureMix, textureMatrix); // PURE
         bindExternalTexture(0, cameraTexture);
         bindTexture(1, backgroundTexture);
         bindTexture(2, TEXTURE_MASK);
@@ -608,7 +648,7 @@ final class RoundVideoOverlayRenderer {
     ) {
         GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, frameBuffers[targetFrameBuffer]);
         GLES20.glViewport(0, 0, width, height);
-        bindCameraProgram(cameraProgram, textureMatrix);
+        bindCameraProgram(pureMasked == 0 ? cameraProgram : pureCamera, textureMatrix); // PURE
         bindExternalTexture(0, cameraTexture);
         GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4);
     }
@@ -621,7 +661,7 @@ final class RoundVideoOverlayRenderer {
     ) {
         GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0);
         GLES20.glViewport(0, 0, width, height);
-        bindCameraProgram(cameraProgram, textureMatrix);
+        bindCameraProgram(pureMasked == 0 ? cameraProgram : pureCamera, textureMatrix); // PURE
         bindExternalTexture(0, cameraTexture);
         GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4);
     }
@@ -801,6 +841,11 @@ final class RoundVideoOverlayRenderer {
                 ? rotatedCameraTextureBuffer
                 : cameraTextureBuffer;
         selectedTextureBuffer.position(0);
+        if (pureMasked != 0) { // PURE
+            textureMatrix = PURE_IDENTITY;
+            selectedTextureBuffer = textureBuffer;
+            selectedTextureBuffer.position(TEXTURE_NORMAL);
+        }
         GLES20.glVertexAttribPointer(
                 program.textureCoordinateHandle,
                 2,
@@ -839,8 +884,12 @@ final class RoundVideoOverlayRenderer {
         GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, textures[textureIndex]);
     }
 
-    private static void bindExternalTexture(int unit, int texture) {
+    private void bindExternalTexture(int unit, int texture) {
         GLES20.glActiveTexture(GLES20.GL_TEXTURE0 + unit);
+        if (pureMasked != 0) { // PURE
+            GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, pureMasked);
+            return;
+        }
         GLES20.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, texture);
     }
 
@@ -1320,7 +1369,11 @@ final class RoundVideoOverlayRenderer {
         final int historyWeightHandle;
 
         TemporalProgram() {
-            super(TEMPORAL_FRAGMENT_SHADER);
+            this(TEMPORAL_FRAGMENT_SHADER);
+        }
+
+        TemporalProgram(String source) { // PURE
+            super(source);
             historyTextureHandle = GLES20.glGetUniformLocation(program, "hTexture");
             sampleStepXHandle = GLES20.glGetUniformLocation(program, "sampleStepX");
             sampleStepYHandle = GLES20.glGetUniformLocation(program, "sampleStepY");
@@ -1335,7 +1388,11 @@ final class RoundVideoOverlayRenderer {
         final int maskTextureHandle;
 
         MixProgram() {
-            super(MIX_FRAGMENT_SHADER);
+            this(MIX_FRAGMENT_SHADER);
+        }
+
+        MixProgram(String source) { // PURE
+            super(source);
             blurredTextureHandle = GLES20.glGetUniformLocation(program, "bTexture");
             maskTextureHandle = GLES20.glGetUniformLocation(program, "mTexture");
             GLES20.glUseProgram(program);

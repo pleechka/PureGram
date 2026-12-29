@@ -2486,7 +2486,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
         };
         selectedTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
 
-        layouts[0] = photoLayout = new ChatAttachAlertPhotoLayout(this, context, forceDarkTheme, needCamera, resourcesProvider);
+        layouts[0] = photoLayout = new ChatAttachAlertPhotoLayout(this, context, forceDarkTheme, needCamera && !org.puregram.camera.CameraSettings.hideCamera.get(), resourcesProvider); // PURE
         photoLayout.setTranslationX(0);
         currentAttachLayout = photoLayout;
         selectedId = 1;

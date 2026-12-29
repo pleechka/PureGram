@@ -48,6 +48,7 @@ public class VideoCapturerDevice {
     private static VideoCapturerDevice[] instance = new VideoCapturerDevice[2];
     private CapturerObserver nativeCapturerObserver;
     private CameraRotationObserver cameraRotationObserver;
+    private org.puregram.camera.CallCamera pureCamera; // PURE
 
     public VideoCapturerDevice(boolean screencast) {
         if (Build.VERSION.SDK_INT < 18) {
@@ -187,7 +188,7 @@ public class VideoCapturerDevice {
                 }
                 String cameraName = names[index];
                 if (videoCapturer == null) {
-                    videoCapturer = enumerator.createCapturer(cameraName, new CameraVideoCapturer.CameraEventsHandler() {
+                    final CameraVideoCapturer.CameraEventsHandler pureEvents = new CameraVideoCapturer.CameraEventsHandler() { // PURE
                         @Override
                         public void onCameraError(String errorDescription) {
 
@@ -221,15 +222,23 @@ public class VideoCapturerDevice {
                         public void onCameraClosed() {
 
                         }
-                    });
+                    };
+                    videoCapturer = org.puregram.camera.VirtualCapturer.create(pureEvents, enumerator.isFrontFacing(cameraName)); // PURE
+                    final boolean pureVirtual = videoCapturer != null;
+                    if (!pureVirtual) {
+                        videoCapturer = enumerator.createCapturer(cameraName, pureEvents);
+                    }
                     videoCapturerSurfaceTextureHelper = SurfaceTextureHelper.create("VideoCapturerThread", eglBase.getEglBaseContext());
                     handler.post(() -> {
                         if (videoCapturerSurfaceTextureHelper == null) {
                             return;
                         }
                         nativeCapturerObserver = nativeGetJavaVideoCapturerObserver(nativePtr);
-                        cameraRotationObserver = new CameraRotationObserver(nativeCapturerObserver, enumerator.isFrontFacing(cameraName));
-                        videoCapturer.initialize(videoCapturerSurfaceTextureHelper, ApplicationLoader.applicationContext, cameraRotationObserver);
+                        if (!pureVirtual) { // PURE
+                            pureCamera = new org.puregram.camera.CallCamera(nativeCapturerObserver, videoCapturerSurfaceTextureHelper, enumerator.isFrontFacing(cameraName));
+                            cameraRotationObserver = new CameraRotationObserver(pureCamera, enumerator.isFrontFacing(cameraName));
+                        }
+                        videoCapturer.initialize(videoCapturerSurfaceTextureHelper, ApplicationLoader.applicationContext, pureVirtual ? nativeCapturerObserver : cameraRotationObserver);
                         FileLog.d("VideoCapturerDevice init(" + ptr + "): videoCapturer.startCapture CAMERA");
                         videoCapturer.startCapture(CAPTURE_WIDTH, CAPTURE_HEIGHT, CAPTURE_FPS);
                     });
@@ -239,6 +248,7 @@ public class VideoCapturerDevice {
                     handler.post(() -> {
                         if (cameraRotationObserver != null) {
                             cameraRotationObserver.setFrontFacing(frontFacing);
+                            pureCamera.setFront(frontFacing); // PURE
                         }
                         ((CameraVideoCapturer) videoCapturer).switchCamera(new CameraVideoCapturer.CameraSwitchHandler() {
                         @Override
@@ -254,6 +264,7 @@ public class VideoCapturerDevice {
                         public void onCameraSwitchError(String errorDescription) {
                             if (cameraRotationObserver != null) {
                                 cameraRotationObserver.setFrontFacing(!frontFacing);
+                                pureCamera.setFront(!frontFacing); // PURE
                             }
                         }
                     }, cameraName);

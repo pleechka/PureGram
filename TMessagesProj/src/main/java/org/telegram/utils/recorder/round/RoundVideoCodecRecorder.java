@@ -337,7 +337,7 @@ final class RoundVideoCodecRecorder implements RoundVideoGlProcessor.FrameTiming
                 + ", minBufferSize=" + minBufferSize
                 + ", audioBufferSize=" + audioBufferSize);
         audioCodec.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE);
-        audioRecord = new AudioRecord(MediaRecorder.AudioSource.CAMCORDER, AUDIO_SAMPLE_RATE,
+        audioRecord = new AudioRecord(org.puregram.camera.RoundConfig.microphone(MediaRecorder.AudioSource.CAMCORDER), AUDIO_SAMPLE_RATE,
                 AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, audioBufferSize);
         if (audioRecord.getState() != AudioRecord.STATE_INITIALIZED) throw new IllegalStateException("Unable to initialize AudioRecord");
         org.puregram.voice.VoiceChain.microphone(audioRecord); // PURE
@@ -383,6 +383,7 @@ final class RoundVideoCodecRecorder implements RoundVideoGlProcessor.FrameTiming
         boolean inputEnded = false;
         boolean outputEnded = false;
         final org.puregram.voice.VoiceChain pureVoice = org.puregram.voice.VoiceChain.create(org.puregram.voice.VoicePresets.ROUND_VIDEOS, org.telegram.messenger.UserConfig.selectedAccount, AUDIO_SAMPLE_RATE); // PURE
+        final org.puregram.voice.Leveler pureLeveler = org.puregram.camera.CameraSettings.normalize.get() ? new org.puregram.voice.Leveler() : null;
         try {
             while (!outputEnded && !workersAbandoned) {
                 outputEnded = drainAudioOutput(info, inputEnded ? CODEC_TIMEOUT_US : 0);
@@ -423,6 +424,9 @@ final class RoundVideoCodecRecorder implements RoundVideoGlProcessor.FrameTiming
                 int framesRead = bytesRead / AUDIO_BYTES_PER_FRAME;
                 if (pureVoice != null) { // PURE
                     pureVoice.process(buffer, 0, framesRead * AUDIO_BYTES_PER_FRAME, AUDIO_SAMPLE_RATE);
+                }
+                if (pureLeveler != null) {
+                    pureLeveler.process(buffer, 0, framesRead * AUDIO_BYTES_PER_FRAME);
                 }
                 if (audioBasePtsUs == Long.MIN_VALUE) {
                     audioBasePtsUs = resolveAudioBasePtsUs(framesRead);

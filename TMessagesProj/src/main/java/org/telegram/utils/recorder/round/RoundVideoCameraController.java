@@ -135,7 +135,7 @@ final class RoundVideoCameraController {
     private static final int MAXIMUM_SOURCE_SHORT_SIDE = 1088;
     private static final int MAXIMUM_SOURCE_LONG_SIDE = 1920;
     private static final int MAXIMUM_CROP_OVERSIZE_PERCENT = 15;
-    private static final float MAXIMUM_UI_ZOOM_RATIO = 4f;
+    private static final float MAXIMUM_UI_ZOOM_RATIO = 5f; // PURE
     private static final long FRAME_METRICS_PERIOD_NS = 5_000_000_000L;
     private static final long FRAME_GAP_WARNING_NS = 50_000_000L;
     private static final long FRAME_GAP_SEVERE_NS = 100_000_000L;
@@ -184,6 +184,8 @@ final class RoundVideoCameraController {
     private OutputPair regularFallbackPair;
     private long timelineOffsetUs;
     private volatile float zoomProgress;
+    volatile float pureMinimumZoom = 1f; // PURE
+    private long pureStartAt;
     private float maximumZoomRatio = 1f;
     private boolean torchEnabled;
     private boolean torchVerificationPending;
@@ -376,7 +378,7 @@ final class RoundVideoCameraController {
     }
 
     boolean setZoom(float progress) {
-        zoomProgress = clamp(progress, 0f, 1f);
+        zoomProgress = clamp(progress, -1f, 1f); // PURE
         Handler handler = cameraHandler;
         if (!active || handler == null) return false;
         handler.removeCallbacks(applyZoomRunnable);
@@ -590,7 +592,7 @@ final class RoundVideoCameraController {
      * concurrently, so the first zoom ends dual-active and is applied once the standby closed.
      */
     private void applyZoomRequest() {
-        if (dualActiveMode && zoomProgress > 0f) {
+        if (dualActiveMode && zoomProgress != 0f) { // PURE
             if (!active || switchingCamera || captureSession == null
                     || !activeDualSessionConfigured) {
                 return;
@@ -1572,6 +1574,15 @@ final class RoundVideoCameraController {
 
     private void startRecordingAfterFirstFrame() {
         if (!active || captureSession == null || recorder == null || recorder.isStarted()) return;
+        if (org.puregram.camera.CameraSettings.countdown.get()) { // PURE
+            final long now = SystemClock.elapsedRealtime();
+            if (pureStartAt == 0) {
+                pureStartAt = now + 3000;
+                org.puregram.camera.RoundPanel.countdown();
+                cameraHandler.postDelayed(this::startRecordingAfterFirstFrame, 3050);
+            }
+            if (now < pureStartAt) return;
+        }
         try {
             RoundVideoCodecRecorder currentRecorder = recorder;
             commonStartRecorder = currentRecorder;
@@ -1713,6 +1724,7 @@ final class RoundVideoCameraController {
                 CaptureRequest.CONTROL_CAPTURE_INTENT_VIDEO_RECORD
         );
         setContinuousVideoAf(builder, selection.characteristics);
+        org.puregram.camera.RoundConfig.stabilize(builder, selection.characteristics); // PURE
         if (selection.fpsRange != null) {
             builder.set(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, selection.fpsRange);
             if (logConfiguration) {
@@ -1926,7 +1938,7 @@ final class RoundVideoCameraController {
 
     private void applyZoom(@NonNull CaptureRequest.Builder builder) {
         // Zoom is applied only after dual-active ended, see applyZoomRequest().
-        float ratio = dualActiveMode ? 1f : 1f + zoomProgress * (maximumZoomRatio - 1f);
+        float ratio = dualActiveMode ? 1f : org.puregram.camera.RoundConfig.ratio(zoomProgress, pureMinimumZoom, maximumZoomRatio); // PURE
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             Range<Float> range = characteristics == null
                     ? null
@@ -2078,6 +2090,7 @@ final class RoundVideoCameraController {
         sourceCropSize = pair.cropSize;
         activeCameraResolution = pair.cameraResolution;
         maximumZoomRatio = readMaximumZoomRatio(selectedCharacteristics);
+        pureMinimumZoom = pureReadMinimumZoom(selectedCharacteristics); // PURE
         long recordingMinFrameDurationNs = getMinimumFrameDurationNs(
                 selectedCharacteristics,
                 recordingSize
@@ -2143,6 +2156,7 @@ final class RoundVideoCameraController {
         activeFpsRange = selection.fpsRange;
         regularFallbackPair = selection.regularFallbackPair;
         maximumZoomRatio = selection.maximumZoomRatio;
+        pureMinimumZoom = pureReadMinimumZoom(selection.characteristics); // PURE
         frameRateFallbackAttempted = false;
         resetCaptureFpsMeasurement();
     }
@@ -2275,6 +2289,14 @@ final class RoundVideoCameraController {
             }
         }
         return false;
+    }
+
+    private static float pureReadMinimumZoom(CameraCharacteristics cameraCharacteristics) { // PURE
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && cameraCharacteristics != null) {
+            Range<Float> range = cameraCharacteristics.get(CameraCharacteristics.CONTROL_ZOOM_RATIO_RANGE);
+            if (range != null) return clamp(range.getLower(), 0.1f, 1f);
+        }
+        return 1f;
     }
 
     private float readMaximumZoomRatio(@NonNull CameraCharacteristics cameraCharacteristics) {
@@ -2902,7 +2924,7 @@ final class RoundVideoCameraController {
         if (cameraResolution == RoundVideoSession.CameraResolution.LOW) {
             return outputResolution.getSize();
         }
-        if (outputResolution == RoundVideoSession.OutputResolution.P480) {
+        if (outputResolution.getSize() >= 480) { // PURE
             return cameraResolution == RoundVideoSession.CameraResolution.HIGH ? 960 : 720;
         }
         return cameraResolution == RoundVideoSession.CameraResolution.HIGH ? 720 : 540;

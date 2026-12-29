@@ -9421,6 +9421,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         if (bitmap == null) {
             bitmap = ImageLoader.loadBitmap(path, imageUri, 800, 800, true);
         }
+        bitmap = org.puregram.camera.WatermarkImage.onPhoto(bitmap); // PURE
         ArrayList<TLRPC.PhotoSize> sizes = new ArrayList<>();
         TLRPC.PhotoSize size = ImageLoader.scaleAndSaveImage(bitmap, 90, 90, 55, true);
         if (size != null) {
@@ -10928,6 +10929,11 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
 
     @UiThread
     public static void prepareSendingMedia(AccountInstance accountInstance, ArrayList<SendingMediaInfo> media, long dialogId, MessageObject replyToMsg, MessageObject replyToTopMsg, TL_stories.StoryItem storyItem, ChatActivity.ReplyQuote quote, boolean forceDocument, boolean groupMedia, MessageObject editingMessageObject, TLRPC.TL_inputPollAnswer pollToAddOptionMessageObject, boolean notify, int scheduleDate, int scheduleRepeatPeriod, int mode, boolean updateStikcersOrder, InputContentInfoCompat inputContent, SendMessageChatArguments sendMessageChatArguments, long effectId, boolean invertMedia, long payStars, long monoForumPeerId, MessageSuggestionParams suggestionParams, PollSendParams pollSendParams, boolean forcedPollDoNotSendFinal) {
+        if (!forceDocument && editingMessageObject == null && pollToAddOptionMessageObject == null && pollSendParams == null && inputContent == null) { // PURE
+            for (SendingMediaInfo info : org.puregram.camera.RoundImport.extract(media)) {
+                prepareSendingVideo(accountInstance, info.path, info.videoEditedInfo, info.coverPath, info.coverPhoto, dialogId, replyToMsg, replyToTopMsg, storyItem, quote, info.entities, info.ttl, null, notify, scheduleDate, scheduleRepeatPeriod, false, false, info.caption, sendMessageChatArguments, effectId, payStars, monoForumPeerId, suggestionParams);
+            }
+        }
         if (media.isEmpty()) {
             return;
         }
@@ -11025,7 +11031,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
 
                         if (tempPath != null) {
                             File temp = new File(tempPath);
-                            originalPath += temp.length() + "_" + temp.lastModified();
+                            originalPath += temp.length() + "_" + temp.lastModified() + org.puregram.camera.WatermarkImage.photoKey(); // PURE
                         } else {
                             originalPath = null;
                         }
@@ -11044,7 +11050,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                                 parentObject = (String) sentData[1];
                             }
                             if (photo == null && info.uri != null) {
-                                sentData = accountInstance.getMessagesStorage().getSentFile(AndroidUtilities.getPath(info.uri), sentFileType);
+                                sentData = accountInstance.getMessagesStorage().getSentFile(AndroidUtilities.getPath(info.uri) + org.puregram.camera.WatermarkImage.photoKey(), sentFileType);
                                 if (sentData != null && sentData[0] instanceof TLRPC.TL_photo) {
                                     photo = (TLRPC.TL_photo) sentData[0];
                                     parentObject = (String) sentData[1];
@@ -11665,7 +11671,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                         } else {
                             if (tempPath != null) {
                                 File temp = new File(tempPath);
-                                originalPath += temp.length() + "_" + temp.lastModified();
+                                originalPath += temp.length() + "_" + temp.lastModified() + org.puregram.camera.WatermarkImage.photoKey(); // PURE
                             } else {
                                 originalPath = null;
                             }
@@ -11693,7 +11699,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                                         parentObject = (String) sentData[1];
                                     }
                                     if (photo == null && info.uri != null) {
-                                        sentData = accountInstance.getMessagesStorage().getSentFile(AndroidUtilities.getPath(info.uri), sentFileType);
+                                        sentData = accountInstance.getMessagesStorage().getSentFile(AndroidUtilities.getPath(info.uri) + org.puregram.camera.WatermarkImage.photoKey(), sentFileType);
                                         if (sentData != null && sentData[0] instanceof TLRPC.TL_photo) {
                                             photo = (TLRPC.TL_photo) sentData[0];
                                             parentObject = (String) sentData[1];
@@ -12144,7 +12150,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
             return;
         }
         new Thread(() -> {
-            final VideoEditedInfo videoEditedInfo = info != null ? info : createCompressionSettings(videoPath, 0);
+            final VideoEditedInfo videoEditedInfo = org.puregram.camera.RoundImport.apply(videoPath, info != null ? info : createCompressionSettings(videoPath, 0), editingMessageObject == null && !forceDocument, () -> createCompressionSettings(videoPath, 0)); // PURE
 
             boolean isEncrypted = DialogObject.isEncryptedDialog(dialogId);
 

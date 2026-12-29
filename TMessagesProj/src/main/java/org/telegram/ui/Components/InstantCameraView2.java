@@ -137,6 +137,47 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
     private boolean recordingUiFallbackRegistered;
     private boolean handlingPreviewTextureInvalidate;
 
+    private final org.puregram.camera.RoundPanel purePanel; // PURE
+    private float pureZoomStart = 1f;
+    private boolean pureZoomApplied;
+
+    private boolean pureRear() {
+        return capabilities != null && capabilities.getActiveFacing() == RoundVideoSession.CameraFacing.BACK;
+    }
+
+    private float pureLowestZoom() {
+        return session == null ? 1f : org.puregram.camera.RoundConfig.lowerZoom(pureRear(), session.pureMinimumZoom());
+    }
+
+    private void pureSetZoom(float ratio, boolean apply) {
+        if (session == null || capabilities == null) return;
+        final float lowest = pureLowestZoom();
+        final float highest = capabilities.getMaximumZoomRatio();
+        final float limited = clamp(ratio, lowest, Math.max(1f, highest));
+        zoomProgress = org.puregram.camera.RoundConfig.progress(limited, session.pureMinimumZoom(), highest);
+        if (apply) session.setZoom(zoomProgress);
+        purePanel.setZoom(limited, lowest, highest);
+    }
+
+    private float pureZoom() {
+        return session == null || capabilities == null ? 1f : org.puregram.camera.RoundConfig.ratio(zoomProgress, session.pureMinimumZoom(), capabilities.getMaximumZoomRatio());
+    }
+
+    private void pureStartZoom(boolean flipped) {
+        if (session == null || capabilities == null) return;
+        final boolean rear = pureRear();
+        final float ratio;
+        if (flipped) {
+            ratio = org.puregram.camera.RoundConfig.flipZoom(rear, session.pureMinimumZoom());
+        } else if (!pureZoomApplied) {
+            ratio = org.puregram.camera.RoundConfig.startZoom(rear, session.pureMinimumZoom(), capabilities.getMaximumZoomRatio());
+        } else {
+            ratio = org.puregram.camera.RoundConfig.keepsZoom(rear) ? pureZoom() : org.puregram.camera.RoundConfig.flipZoom(rear, session.pureMinimumZoom());
+        }
+        pureZoomApplied = true;
+        pureSetZoom(ratio, ratio != 1f);
+    }
+
     private final Runnable recordingUiFallback = () -> {
         if (!isRecordingState()) return;
         long nowNs = SystemClock.elapsedRealtimeNanos();
@@ -283,6 +324,20 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
         muteImageView.setAlpha(0f);
         addView(muteImageView, LayoutHelper.createFrame(48, 48, Gravity.CENTER));
 
+        final FlashViews.ImageViewInvertable pureMaskButton = new FlashViews.ImageViewInvertable(context); // PURE
+        buttonsLayout.addView(pureMaskButton, LayoutHelper.createLinear(44, 44));
+        if (!isNewDesign) {
+            flashViews.add(pureMaskButton);
+        } else if (resourcesProvider != null && !resourcesProvider.isDark()) {
+            pureMaskButton.setInvert(0.6f);
+        }
+        purePanel = new org.puregram.camera.RoundPanel(context, currentAccount, buttonsLayout, cameraContainer, pureMaskButton, (ratio, finished) -> {
+            if (zoomResetAnimator != null) zoomResetAnimator.cancel();
+            pureSetZoom(ratio, true);
+            if (finished) org.puregram.camera.CameraSettings.lastZoom.set(ratio);
+        }, this::hideInitialPlaceholder);
+        addView(purePanel, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
+
         textureView.setOnTouchListener(this::handleZoomTouch);
         super.setVisibility(INVISIBLE);
     }
@@ -389,15 +444,17 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
         progressView.setProgress(0f);
         showInitialPlaceholder();
         upload = new TelegramRoundVideoUpload(currentAccount, secretChat);
-        activeOutputResolution = SharedSettings.roundVideoOutputResolution.get();
+        activeOutputResolution = org.puregram.camera.RoundConfig.resolution(SharedSettings.roundVideoOutputResolution.get()); // PURE
+        pureZoomApplied = false;
+        zoomProgress = 0f;
         session = new RoundVideoSession.Builder(getContext(), textureView)
                 .setOutputDirectory(new File(ApplicationLoader.getFilesDirFixed(), "cache"))
-                .setInitialFacing(SharedSettings.roundVideoLastCamera.get())
+                .setInitialFacing(org.puregram.camera.RoundConfig.facing(SharedSettings.roundVideoLastCamera.get())) // PURE
                 .setOutputResolution(activeOutputResolution)
-                .setVideoBitrate(SharedSettings.roundVideoVideoBitrate.get())
+                .setVideoBitrate(org.puregram.camera.RoundConfig.bitrate(SharedSettings.roundVideoVideoBitrate.get())) // PURE
                 .setCameraResolution(SharedSettings.roundVideoCameraResolution.get())
-                .setFrameRate(SharedSettings.roundVideoFrameRate.get())
-                .setCompositionEnabled(SharedSettings.roundVideoComposition.get())
+                .setFrameRate(org.puregram.camera.RoundConfig.frameRate(SharedSettings.roundVideoFrameRate.get())) // PURE
+                .setCompositionEnabled(SharedSettings.roundVideoComposition.get() && !org.puregram.camera.CameraSettings.sendAsVideo.get()) // PURE
                 .setAppendOnlyOutput(secretChat)
                 .setListener(sessionListener)
                 .setOutputListener(upload)
@@ -552,7 +609,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
         } else if (state != RoundVideoSession.State.RECORDING) {
             return;
         }
-        finishRequested = session.finish(!muted);
+        finishRequested = session.finish(!muted && !org.puregram.camera.CameraSettings.mute.get()); // PURE
     }
 
     @Override
@@ -727,6 +784,9 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
                 hideInitialPlaceholder();
                 setRecordingUiFrameClockActive(true);
                 updateRecordingUiFrame();
+                if (previous != RoundVideoSession.State.RECORDING) { // PURE
+                    AndroidUtilities.runOnUIThread(() -> pureStartZoom(false));
+                }
                 if (!startedNotificationSent) {
                     startedNotificationSent = true;
                     NotificationCenter.getInstance(currentAccount).postNotificationName(
@@ -784,6 +844,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
         @Override
         public void onCameraSwitchCompleted(@NonNull RoundVideoSession.CameraFacing facing) {
             cameraFlipSessionReady = true;
+            AndroidUtilities.runOnUIThread(() -> pureStartZoom(true)); // PURE
             FileLog.d("RoundVideo camera flip session ready: facing=" + facing
                     + ", elapsedMs=" + getCameraFlipElapsedMs());
             maybeFinishCameraFlip();
@@ -926,6 +987,14 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
                 uploadInfo
         );
         info.muted = !result.hasAudio();
+        if (org.puregram.camera.CameraSettings.saveToGallery.get() && options.ttl == 0) { // PURE
+            MediaController.saveFile(result.getFile().getAbsolutePath(), ApplicationLoader.applicationContext, 1, null, null, null, false);
+        }
+        final boolean pureVideo = org.puregram.camera.CameraSettings.sendAsVideo.get() && options.ttl == 0;
+        if (pureVideo) {
+            info = null;
+            org.puregram.camera.RoundImport.keep(result.getFile().getAbsolutePath());
+        }
         MediaController.PhotoEntry entry = new MediaController.PhotoEntry(
                 0,
                 0,
@@ -955,6 +1024,8 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
             // Released by the session itself right after this completion callback.
             sendDetached = false;
             session = null;
+        } else if (pureVideo) { // PURE
+            startAnimation(false, false);
         }
     }
 
@@ -1042,6 +1113,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
         flashButton.setEnabled(cameraControls
                 && capabilities != null
                 && capabilities.getFlashType() != RoundVideoSession.FlashType.NONE);
+        purePanel.update(stateInfo != null && stateInfo.canControlCamera(), pureRear()); // PURE
         updateFlashIcon();
     }
 
@@ -1078,7 +1150,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
             zoomPointerId2 = event.getPointerId(1);
             pinchStartDistance = pointerDistance(event, 0, 1);
             pinchZoomActive = pinchStartDistance > 0f;
-            zoomProgress = 0f;
+            pureZoomStart = org.puregram.camera.RoundConfig.keepsZoom(pureRear()) ? pureZoom() : org.puregram.camera.RoundConfig.flipZoom(pureRear(), session.pureMinimumZoom()); // PURE
             return true;
         }
         if (event.getActionMasked() == MotionEvent.ACTION_MOVE && pinchZoomActive) {
@@ -1089,19 +1161,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
                 return true;
             }
             float scale = pointerDistance(event, index1, index2) / pinchStartDistance;
-            float maximumZoomRatio = capabilities == null
-                    ? 1f
-                    : capabilities.getMaximumZoomRatio();
-            float requestedZoomRatio = 1f
-                    + Math.max(0f, scale - 1f) / ZOOM_GESTURE_EFFORT;
-            zoomProgress = maximumZoomRatio <= 1f
-                    ? 0f
-                    : clamp(
-                            (requestedZoomRatio - 1f) / (maximumZoomRatio - 1f),
-                            0f,
-                            1f
-                    );
-            session.setZoom(zoomProgress);
+            pureSetZoom(pureZoomStart * (scale > 1f ? 1f + (scale - 1f) / ZOOM_GESTURE_EFFORT : scale), true); // PURE
             return true;
         }
         if (event.getActionMasked() == MotionEvent.ACTION_POINTER_UP && pinchZoomActive) {
@@ -1131,13 +1191,15 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
         pinchZoomActive = false;
         zoomPointerId1 = -1;
         zoomPointerId2 = -1;
+        org.puregram.camera.CameraSettings.lastZoom.set(pureZoom()); // PURE
+        if (org.puregram.camera.RoundConfig.keepsZoom(pureRear())) return;
         animateZoomReset();
     }
 
     private void animateZoomReset() {
         if (session == null) return;
         if (zoomResetAnimator != null) zoomResetAnimator.cancel();
-        zoomResetAnimator = ValueAnimator.ofFloat(zoomProgress, 0f);
+        zoomResetAnimator = ValueAnimator.ofFloat(zoomProgress, org.puregram.camera.RoundConfig.progress(org.puregram.camera.RoundConfig.flipZoom(pureRear(), session.pureMinimumZoom()), session.pureMinimumZoom(), 2f)); // PURE
         zoomResetAnimator.setDuration(350L);
         zoomResetAnimator.addUpdateListener(animation -> {
             zoomProgress = (float) animation.getAnimatedValue();

@@ -13392,9 +13392,9 @@ public class ChatActivityEnterView extends FrameLayout implements
             final boolean fromPause = lastRecordState == RECORD_STATE_PREPARING;
 
             if (!fromPause) {
-                voiceOnce = false;
+                voiceOnce = isInVideoMode && org.puregram.camera.CameraSettings.viewOnce.get() && delegate != null && delegate.onceVoiceAvailable(); // PURE
                 if (controlsView != null) {
-                    controlsView.periodDrawable.setValue(1, false, false);
+                    controlsView.periodDrawable.setValue(1, voiceOnce, false);
                 }
                 MediaDataController.getInstance(currentAccount).toggleDraftVoiceOnce(dialog_id, parentFragment != null && parentFragment.isTopic ? parentFragment.getTopicId() : 0, voiceOnce);
                 millisecondsRecorded = 0;

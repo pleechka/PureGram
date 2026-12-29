@@ -56,6 +56,8 @@ public final class CallScreens {
             rows.toggle(CallSettings.disableRating, get("calls.menu.disableRating"), null);
             rows.footer(get("calls.menu.screenFooter"));
 
+            org.puregram.camera.CameraScreens.buildCalls(this, rows);
+
             rows.header(get("calls.menu.soundboardHeader"));
             rows.toggle(CallSettings.soundboard, get("calls.menu.soundboard"), null).keywords(get("calls.menu.keywordSounds"));
             final int sounds = Sounds.all().size();

@@ -114,6 +114,17 @@ public final class Rows {
         return add(row);
     }
 
+    public Row slider(double value, CharSequence title, double min, double max, double step, Utilities.CallbackReturn<Double, CharSequence> format, Utilities.Callback<Double> onChange) {
+        final Row row = new Row(Row.SLIDER, title, null);
+        row.min = (int) Math.round(min / step);
+        row.max = (int) Math.round(max / step);
+        row.step = 1;
+        row.number = (int) Math.round(value / step);
+        row.format = number -> format.run(number * step);
+        row.onSelect = number -> onChange.run(number * step);
+        return add(row);
+    }
+
     public Row peer(long dialogId, CharSequence info, Runnable action) {
         final Row row = new Row(Row.PEER, null, info);
         row.dialogId = dialogId;

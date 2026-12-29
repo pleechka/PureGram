@@ -37,7 +37,8 @@ public final class RoundVideoSession {
         /** 480 x 480 output. */
         P480(480),
         /** 360 x 360 output. */
-        P360(360);
+        P360(360),
+        P400(400), P512(512), P640(640); // PURE
 
         private final int size;
 
@@ -764,8 +765,12 @@ public final class RoundVideoSession {
     public boolean setZoom(float progress) {
         requireMainThread();
         if (state != State.RECORDING || cameraSwitching) return false;
-        zoomProgress = clamp(progress, 0f, 1f);
+        zoomProgress = clamp(progress, -1f, 1f); // PURE
         return cameraController.setZoom(zoomProgress);
+    }
+
+    public float pureMinimumZoom() { // PURE
+        return cameraController.pureMinimumZoom;
     }
 
     /** Enables the rear torch or requests front-camera screen flash. */
