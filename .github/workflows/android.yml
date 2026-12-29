@@ -1,0 +1,157 @@
+name: Build PureGram APK
+
+# Started by hand only: gh workflow run android.yml --ref android. GitHub offers a workflow only when it is on the
+# default branch, so main has a copy; change this one.
+#
+# Secrets: TELEGRAM_API_ID and TELEGRAM_API_HASH, the same as for the IPA. For a build that can be updated later:
+# ANDROID_KEYSTORE (the keystore file in base64), ANDROID_KEYSTORE_PASSWORD and ANDROID_KEY_ALIAS; without them the
+# APK is signed with a key made for this one build, so the next build installs only after this one is removed.
+#
+# Only downloaded libraries and compiled C++ are cached: neither holds the keys.
+# The result is a DRAFT release, seen only by people who can write to the repository. Do not publish it: the keys
+# can be read out of any APK.
+
+on:
+  workflow_dispatch:
+    inputs:
+      make_release:
+        description: Build with the real keys and put the APK into a draft release
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
+
+env:
+  NDK: 27.2.12479018
+  CCACHE_DIR: /home/runner/.ccache
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+
+    steps:
+      - name: Check the secrets
+        if: ${{ inputs.make_release }}
+        env:
+          API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+        run: |
+          [[ "$API_ID" =~ ^[0-9]+$ ]] || { echo "::error::The secret TELEGRAM_API_ID is missing or is not a number."; exit 1; }
+          [[ "$API_HASH" =~ ^[0-9a-f]{32}$ ]] || { echo "::error::The secret TELEGRAM_API_HASH is missing or is not 32 characters 0-9, a-f."; exit 1; }
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift /opt/hostedtoolcache/CodeQL /usr/local/share/powershell
+          df -h /
+
+      - name: Check out the sources
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: android
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Restore the libraries and the compiled C++
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.ccache
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: android-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: android-
+
+      - name: Prepare the tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ccache gperf ninja-build > /dev/null
+          ccache --max-size=1500M
+          ccache --zero-stats
+          sdk="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          (yes || true) | "$sdk" --licenses > /dev/null
+          "$sdk" "platforms;android-36" "build-tools;36.0.0" "ndk;$NDK" "cmake;3.22.1" > /dev/null
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          df -h /
+
+      - name: Take the signing key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          file="$RUNNER_TEMP/puregram.keystore"
+          if [ -n "$KEYSTORE" ]; then
+            base64 -d <<< "$KEYSTORE" > "$file"
+          else
+            echo "::notice::No ANDROID_KEYSTORE: signed with a key made for this build only."
+            KEYSTORE_PASSWORD="$(openssl rand -hex 24)"
+            KEY_ALIAS=puregram
+            echo "::add-mask::$KEYSTORE_PASSWORD"
+            "$JAVA_HOME/bin/keytool" -genkeypair -keystore "$file" -storetype PKCS12 -storepass "$KEYSTORE_PASSWORD" \
+              -alias "$KEY_ALIAS" -keyalg RSA -keysize 3072 -validity 3650 -dname "CN=PureGram test build"
+          fi
+          {
+            echo "PUREGRAM_KEYSTORE=$file"
+            echo "ORG_GRADLE_PROJECT_RELEASE_STORE_PASSWORD=$KEYSTORE_PASSWORD"
+            echo "ORG_GRADLE_PROJECT_RELEASE_KEY_PASSWORD=$KEYSTORE_PASSWORD"
+            echo "ORG_GRADLE_PROJECT_RELEASE_KEY_ALIAS=$KEY_ALIAS"
+          } >> "$GITHUB_ENV"
+
+      - name: Build
+        env:
+          CMAKE_C_COMPILER_LAUNCHER: ccache
+          CMAKE_CXX_COMPILER_LAUNCHER: ccache
+          PUREGRAM_API_ID: ${{ inputs.make_release && secrets.TELEGRAM_API_ID || '' }}
+          PUREGRAM_API_HASH: ${{ inputs.make_release && secrets.TELEGRAM_API_HASH || '' }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --console=plain :TMessagesProj_App:assembleAfatRelease
+
+      - name: Show the cache of compiled C++
+        if: ${{ !cancelled() }}
+        run: ccache --show-stats; df -h /
+
+      - name: Save the libraries and the compiled C++
+        if: ${{ !cancelled() }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.ccache
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: android-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Check the APK
+        env:
+          API_HASH: ${{ inputs.make_release && secrets.TELEGRAM_API_HASH || '' }}
+        run: |
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          version="$(sed -n 's/^APP_VERSION_NAME=//p' gradle.properties)"
+          mkdir -p "$RUNNER_TEMP/out"
+          apk="$RUNNER_TEMP/out/PureGram-Android-$version-$GITHUB_RUN_NUMBER.apk"
+          cp "$(find TMessagesProj_App/build/outputs/apk -name '*.apk' | head -1)" "$apk"
+          "$tools/aapt2" dump badging "$apk" > "$RUNNER_TEMP/badging.txt"
+          grep -E "^(package|application-label:|minSdk|sdkVersion|targetSdk|native-code)" "$RUNNER_TEMP/badging.txt"
+          "$tools/apksigner" verify --print-certs "$apk" | grep -E "Signer|SHA-256"
+          grep -q "name='org.puregram.android'" "$RUNNER_TEMP/badging.txt" || { echo "::error::Not our application id."; exit 1; }
+          if [ -n "$API_HASH" ]; then
+            unzip -p "$apk" 'classes*.dex' | grep -aF "$API_HASH" > /dev/null || { echo "::error::The APK does not contain the api_hash from the secrets."; exit 1; }
+          fi
+          ls -l "$apk"; sha256sum "$apk"
+          echo "APP_VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Create the draft release
+        if: ${{ inputs.make_release }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "android-build-$GITHUB_RUN_NUMBER" "$RUNNER_TEMP"/out/* \
+            --repo "$GITHUB_REPOSITORY" --target "$(git rev-parse HEAD)" --draft \
+            --title "PureGram for Android $APP_VERSION ($GITHUB_RUN_NUMBER)" \
+            --notes "Test build. Keep this release a draft: the APK contains the api_id and api_hash of its owner."
