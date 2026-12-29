@@ -6263,9 +6263,9 @@ public class MessageObject {
                     } else {
                         messageText = getString(R.string.MessageTodo);
                     }
-                } else if (isVoiceOnce()) {
+                } else if (pureVoiceOnce()) { // PURE
                     messageText = getString(R.string.AttachOnceAudio);
-                } else if (isRoundOnce()) {
+                } else if (pureRoundOnce()) { // PURE
                     messageText = getString(R.string.AttachOnceRound);
                 } else if (getMedia(messageOwner) instanceof TLRPC.TL_messageMediaPaidMedia) {
                     TLRPC.TL_messageMediaPaidMedia paidMedia = (TLRPC.TL_messageMediaPaidMedia) getMedia(messageOwner);
@@ -10271,6 +10271,9 @@ public class MessageObject {
     }
 
     public void setContentIsRead() {
+        if (org.puregram.messages.Restrictions.keepsUnopened(this)) { // PURE
+            return;
+        }
         messageOwner.media_unread = false;
     }
 
@@ -10353,6 +10356,9 @@ public class MessageObject {
     }
 
     public static boolean shouldEncryptPhotoOrVideo(int currentAccount, TLRPC.Message message) {
+        if (org.puregram.messages.Restrictions.isTimed(message)) { // PURE
+            return false;
+        }
         if (message != null && message.media != null && (isVoiceDocument(getDocument(message)) || isRoundVideoMessage(message)) && message.media.ttl_seconds == 0x7FFFFFFF) {
             return true;
         }
@@ -10374,7 +10380,9 @@ public class MessageObject {
     }
 
     public static boolean isSecretPhotoOrVideo(TLRPC.Message message) {
-        if (message instanceof TLRPC.TL_message_secret) {
+        if (org.puregram.messages.Restrictions.isTimed(message)) { // PURE
+            return false;
+        } else if (message instanceof TLRPC.TL_message_secret) {
             return (getMedia(message) instanceof TLRPC.TL_messageMediaPhoto || isRoundVideoMessage(message) || isVideoMessage(message)) && message.ttl > 0 && message.ttl <= 60;
         } else if (message instanceof TLRPC.TL_message) {
             return (getMedia(message) instanceof TLRPC.TL_messageMediaPhoto || getMedia(message) instanceof TLRPC.TL_messageMediaDocument) && getMedia(message).ttl_seconds != 0;
@@ -10383,7 +10391,9 @@ public class MessageObject {
     }
 
     public static boolean isSecretMedia(TLRPC.Message message) {
-        if (message instanceof TLRPC.TL_message_secret) {
+        if (org.puregram.messages.Restrictions.isTimed(message)) { // PURE
+            return false;
+        } else if (message instanceof TLRPC.TL_message_secret) {
             return (getMedia(message) instanceof TLRPC.TL_messageMediaPhoto || isRoundVideoMessage(message) || isVideoMessage(message)) && getMedia(message).ttl_seconds != 0;
         } else if (message instanceof TLRPC.TL_message) {
             return (getMedia(message) instanceof TLRPC.TL_messageMediaPhoto || getMedia(message) instanceof TLRPC.TL_messageMediaDocument) && getMedia(message).ttl_seconds != 0;
@@ -10397,6 +10407,8 @@ public class MessageObject {
         }
         if (hasExtendedMediaPreview()) {
             return true;
+        } else if (org.puregram.messages.Restrictions.isTimed(messageOwner)) { // PURE
+            return false;
         } else if (messageOwner instanceof TLRPC.TL_message_secret) {
             int ttl = Math.max(messageOwner.ttl, getMedia(messageOwner).ttl_seconds);
             return ttl > 0 && ((getMedia(messageOwner) instanceof TLRPC.TL_messageMediaPhoto || isVideo() || isGif()) && ttl <= 60 || isRoundVideo());
@@ -10411,7 +10423,9 @@ public class MessageObject {
     }
 
     public boolean isSecretMedia() {
-        if (messageOwner instanceof TLRPC.TL_message_secret) {
+        if (org.puregram.messages.Restrictions.isTimed(messageOwner)) { // PURE
+            return false;
+        } else if (messageOwner instanceof TLRPC.TL_message_secret) {
             return (((getMedia(messageOwner) instanceof TLRPC.TL_messageMediaPhoto) || isGif()) && messageOwner.ttl > 0 && messageOwner.ttl <= 60 || isVoice() || isRoundVideo() || isVideo());
         } else if (messageOwner instanceof TLRPC.TL_message) {
             return (getMedia(messageOwner) != null && getMedia(messageOwner).ttl_seconds != 0) && (getMedia(messageOwner) instanceof TLRPC.TL_messageMediaPhoto || getMedia(messageOwner) instanceof TLRPC.TL_messageMediaDocument);
@@ -11588,12 +11602,20 @@ public class MessageObject {
         return isVoiceMessage(messageOwner);
     }
 
+    public boolean pureVoiceOnce() { // PURE
+        return isVoice() && org.puregram.messages.Restrictions.isOnce(messageOwner);
+    }
+
+    public boolean pureRoundOnce() { // PURE
+        return isRoundVideo() && org.puregram.messages.Restrictions.isOnce(messageOwner);
+    }
+
     public boolean isVoiceOnce() {
-        return isVoice() && messageOwner != null && messageOwner.media != null && messageOwner.media.ttl_seconds == 0x7FFFFFFF;
+        return !org.puregram.messages.Restrictions.LIFTED && isVoice() && messageOwner != null && messageOwner.media != null && messageOwner.media.ttl_seconds == 0x7FFFFFFF;
     }
 
     public boolean isRoundOnce() {
-        return isRoundVideo() && messageOwner != null && messageOwner.media != null && messageOwner.media.ttl_seconds == 0x7FFFFFFF;
+        return !org.puregram.messages.Restrictions.LIFTED && isRoundVideo() && messageOwner != null && messageOwner.media != null && messageOwner.media.ttl_seconds == 0x7FFFFFFF;
     }
 
     public boolean isVideo() {

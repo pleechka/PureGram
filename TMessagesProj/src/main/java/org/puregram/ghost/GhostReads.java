@@ -8,7 +8,10 @@ import org.puregram.core.PureDb;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.FileLog;
+import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.MessagesController;
+import org.telegram.messenger.MessagesStorage;
+import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.ConnectionsManager;
@@ -36,6 +39,7 @@ public final class GhostReads {
     }
 
     private static final HashMap<Long, HashMap<String, Entry>> ledgers = new HashMap<>();
+    private static final HashMap<String, Integer> known = new HashMap<>();
     private static final Set<TLObject> explicit = Collections.synchronizedSet(Collections.newSetFromMap(new IdentityHashMap<>()));
 
     private GhostReads() {
@@ -47,6 +51,19 @@ public final class GhostReads {
 
     private static String key(long dialogId, long threadId) {
         return dialogId + "#" + threadId;
+    }
+
+    private static void know(int account, long dialogId, long threadId, int maxId) {
+        final String key = account + "#" + key(dialogId, threadId);
+        final Integer current = known.get(key);
+        if (current == null || current < maxId) {
+            known.put(key, maxId);
+        }
+    }
+
+    static synchronized boolean knownRead(int account, long dialogId, long threadId, int id) {
+        final Integer current = known.get(account + "#" + key(dialogId, threadId));
+        return current != null && !DialogObject.isEncryptedDialog(dialogId) && id <= current;
     }
 
     private static HashMap<String, Entry> ledger(int account) {
@@ -239,6 +256,7 @@ public final class GhostReads {
                     MessagesController.getInstance(account).processNewDifferenceParams(-1, affected.pts, -1, affected.pts_count);
                 }
                 synchronized (GhostReads.class) {
+                    know(account, dialogId, threadId, maxId);
                     remove(account, dialogId, threadId, maxId);
                 }
             }
@@ -275,6 +293,66 @@ public final class GhostReads {
                 send(account, entry.dialogId, entry.threadId, entry.maxId, i == kept.size() - 1 ? onDone : null);
             }
         });
+    }
+
+    static void readMessage(MessageObject message, long threadId, Utilities.Callback<Boolean> done) {
+        final int account = message.currentAccount;
+        final long dialogId = message.getDialogId();
+        final boolean secret = DialogObject.isEncryptedDialog(dialogId);
+        final Utilities.Callback<Boolean> finish = result -> AndroidUtilities.runOnUIThread(() -> done.run(result));
+        send(account, dialogId, secret ? 0 : threadId, secret ? message.messageOwner.date : message.getId(), result -> {
+            if (!result || secret || !message.isContentUnread()) {
+                finish.run(result);
+                return;
+            }
+            readContents(message, finish);
+        });
+    }
+
+    static void readContents(MessageObject message, Utilities.Callback<Boolean> done) {
+        final int account = message.currentAccount;
+        final TLObject request;
+        if (message.messageOwner.peer_id.channel_id != 0) {
+            final TLRPC.TL_channels_readMessageContents req = new TLRPC.TL_channels_readMessageContents();
+            req.channel = MessagesController.getInstance(account).getInputChannel(message.messageOwner.peer_id.channel_id);
+            req.id.add(message.getId());
+            request = req;
+        } else {
+            final TLRPC.TL_messages_readMessageContents req = new TLRPC.TL_messages_readMessageContents();
+            req.id.add(message.getId());
+            request = req;
+        }
+        sendExplicit(account, request, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
+            if (response instanceof TLRPC.TL_messages_affectedMessages) {
+                final TLRPC.TL_messages_affectedMessages affected = (TLRPC.TL_messages_affectedMessages) response;
+                MessagesController.getInstance(account).processNewDifferenceParams(-1, affected.pts, -1, affected.pts_count);
+            }
+            if (error == null) {
+                final ArrayList<Integer> ids = new ArrayList<>();
+                ids.add(message.getId());
+                message.messageOwner.media_unread = false;
+                MessagesStorage.getInstance(account).markMessagesContentAsRead(message.getDialogId(), ids, 0, 0);
+                NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.messagesReadContent, message.getDialogId(), ids);
+            }
+            done.run(error == null);
+        }));
+    }
+
+    static void readStory(int account, long dialogId, TL_stories.StoryItem story, Utilities.Callback<Boolean> done) {
+        final TLRPC.InputPeer peer = MessagesController.getInstance(account).getInputPeer(dialogId);
+        final TLObject request;
+        if (story.expire_date > 0 && story.expire_date <= ConnectionsManager.getInstance(account).getCurrentTime()) {
+            final TL_stories.TL_stories_incrementStoryViews req = new TL_stories.TL_stories_incrementStoryViews();
+            req.peer = peer;
+            req.id.add(story.id);
+            request = req;
+        } else {
+            final TL_stories.TL_stories_readStories req = new TL_stories.TL_stories_readStories();
+            req.peer = peer;
+            req.max_id = story.id;
+            request = req;
+        }
+        sendExplicit(account, request, (response, error) -> AndroidUtilities.runOnUIThread(() -> done.run(error == null)));
     }
 
     private static ArrayList<TLRPC.Dialog> unread(int account) {
@@ -363,7 +441,7 @@ public final class GhostReads {
 
     static synchronized void patchDialogs(int account, ArrayList<TLRPC.Dialog> dialogs) {
         final HashMap<String, Entry> ledger = ledger(account);
-        if (ledger.isEmpty() || dialogs == null) {
+        if (dialogs == null) {
             return;
         }
         for (TLRPC.Dialog dialog : dialogs) {
@@ -371,6 +449,7 @@ public final class GhostReads {
                 continue;
             }
             final long dialogId = dialog.peer != null ? DialogObject.getPeerDialogId(dialog.peer) : dialog.id;
+            know(account, dialogId, 0, dialog.read_inbox_max_id);
             final Entry entry = ledger.get(key(dialogId, 0));
             if (entry == null || entry.maxId <= dialog.read_inbox_max_id) {
                 if (entry != null) {
@@ -391,10 +470,11 @@ public final class GhostReads {
 
     static synchronized void patchTopics(int account, long dialogId, ArrayList<TLRPC.TL_forumTopic> topics) {
         final HashMap<String, Entry> ledger = ledger(account);
-        if (ledger.isEmpty() || topics == null) {
+        if (topics == null) {
             return;
         }
         for (TLRPC.TL_forumTopic topic : topics) {
+            know(account, dialogId, topic.id, topic.read_inbox_max_id);
             final Entry entry = ledger.get(key(dialogId, topic.id));
             if (entry == null || entry.maxId <= topic.read_inbox_max_id) {
                 continue;

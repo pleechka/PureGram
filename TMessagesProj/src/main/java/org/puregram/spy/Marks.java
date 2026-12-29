@@ -66,20 +66,25 @@ public final class Marks {
         }
         boolean deleted = false;
         boolean bookmarked = false;
+        boolean timed = false;
         int versions = 0;
         final List<MessageObject> messages = group != null && !group.messages.isEmpty() ? group.messages : java.util.Collections.singletonList(message);
         for (MessageObject item : messages) {
             final long dialogId = item.getDialogId();
             deleted |= Kept.deletedAt(item.currentAccount, dialogId, item.getId()) != 0;
             versions = Math.max(versions, Edits.count(item.currentAccount, dialogId, item.getId()));
+            timed |= org.puregram.messages.Restrictions.isTimed(item);
             bookmarked |= SpySettings.bookmarks.get() && Bookmarks.has(item.currentAccount, dialogId, item.getId());
         }
-        if (!deleted && !bookmarked && versions == 0) {
+        if (!deleted && !bookmarked && !timed && versions == 0) {
             return time;
         }
         final SpannableStringBuilder text = new SpannableStringBuilder();
         if (deleted) {
             icon(text, "\uD83D\uDDD1", R.drawable.msg_delete);
+        }
+        if (timed) {
+            icon(text, "\uD83D\uDD25", R.drawable.msg_mini_fireon);
         }
         if (bookmarked) {
             icon(text, "\uD83D\uDD16", R.drawable.msg_saved);

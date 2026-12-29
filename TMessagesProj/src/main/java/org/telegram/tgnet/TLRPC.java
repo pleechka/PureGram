@@ -59904,6 +59904,7 @@ public class TLRPC {
         public int quick_reply_shortcut_id;
         public long effect;
         public boolean noforwards;
+        public boolean pureProtected; // PURE
         public boolean invert_media;
         public boolean offline;
         public boolean video_processing_pending;
@@ -60716,7 +60717,7 @@ public class TLRPC {
             legacy = hasFlag(flags, FLAG_19);
             edit_hide = hasFlag(flags, FLAG_21);
             pinned = hasFlag(flags, FLAG_24);
-            noforwards = hasFlag(flags, FLAG_26);
+            pureProtected = hasFlag(flags, FLAG_26); // PURE
             invert_media = hasFlag(flags, FLAG_27);
             flags2 = stream.readInt32(exception);
             offline = hasFlag(flags2, FLAG_1);
@@ -60836,7 +60837,7 @@ public class TLRPC {
             flags = setFlag(flags, FLAG_19, legacy);
             flags = setFlag(flags, FLAG_21, edit_hide);
             flags = setFlag(flags, FLAG_24, pinned);
-            flags = setFlag(flags, FLAG_26, noforwards);
+            flags = setFlag(flags, FLAG_26, noforwards || pureProtected); // PURE
             flags = setFlag(flags, FLAG_27, invert_media);
             stream.writeInt32(flags);
             flags2 = setFlag(flags2, FLAG_1, offline);

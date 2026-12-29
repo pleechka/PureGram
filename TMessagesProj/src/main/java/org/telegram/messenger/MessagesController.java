@@ -4637,7 +4637,7 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public boolean isChatNoForwards(TLRPC.Chat chat) {
-        if (chat == null) {
+        if (chat == null || org.puregram.messages.Restrictions.LIFTED) { // PURE
             return false;
         }
         if (chat.migrated_to != null) {
@@ -4662,7 +4662,7 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public boolean isUserNoForwards(TLRPC.UserFull userFull) {
-        if (userFull == null) {
+        if (userFull == null || org.puregram.messages.Restrictions.LIFTED) { // PURE
             return false;
         }
 
@@ -12595,6 +12595,9 @@ public class MessagesController extends BaseController implements NotificationCe
         ArrayList<Integer> arrayList = new ArrayList<>();
         if (messageObject.messageOwner.mentioned) {
             getMessagesStorage().markMentionMessageAsRead(-messageObject.messageOwner.peer_id.channel_id, messageObject.getId(), messageObject.getDialogId());
+        }
+        if (org.puregram.messages.Restrictions.keepsUnopened(messageObject)) { // PURE
+            return;
         }
         arrayList.add(messageObject.getId());
         long dialogId = messageObject.getDialogId();

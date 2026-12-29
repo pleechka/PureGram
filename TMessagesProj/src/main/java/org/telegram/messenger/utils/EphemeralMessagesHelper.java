@@ -28,7 +28,7 @@ public class EphemeralMessagesHelper extends BaseController {
         TL_ephemeral.TL_ephemeralMessage ephemeralMessage = new TL_ephemeral.TL_ephemeralMessage();
         ephemeralMessage.out = message.out;
         ephemeralMessage.invert_media = message.invert_media;
-        ephemeralMessage.noforwards = message.noforwards;
+        ephemeralMessage.noforwards = message.noforwards || message.pureProtected; // PURE
         ephemeralMessage.id = MessageObject.ephemeralMessageIdUnpack(message.id);
         ephemeralMessage.from_id = message.from_id;
         ephemeralMessage.peer_id = message.peer_id;
@@ -69,7 +69,7 @@ public class EphemeralMessagesHelper extends BaseController {
         message.message = ephemeralMessage.message;
 
         if (ephemeralMessage.noforwards) {
-            message.noforwards = true;
+            message.pureProtected = true; // PURE
             message.flags |= TLObject.FLAG_26;
         }
         if (ephemeralMessage.invert_media) {

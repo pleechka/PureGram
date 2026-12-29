@@ -8926,7 +8926,6 @@ public class ChatActivity extends BaseFragment implements
         chatScrollHelper.setAnimationCallback(chatScrollHelperCallback);
 
         flagSecure = new FlagSecureReason(getParentActivity().getWindow(), () ->
-            currentEncryptedChat != null ||
             org.puregram.security.Secure.chat() || // PURE
             isPeerNoForwards()
         );
@@ -35083,7 +35082,7 @@ public class ChatActivity extends BaseFragment implements
             processSelectedOption(OPTION_FORWARD);
             return;
         }
-        if (org.puregram.spy.MessageMenu.perform(this, option, selectedObject, selectedObjectGroup) || org.puregram.messages.MenuOptions.perform(this, option, selectedObject, selectedObjectGroup)) { // PURE
+        if (org.puregram.ghost.GhostMenus.perform(this, option, selectedObject, selectedObjectGroup) || org.puregram.spy.MessageMenu.perform(this, option, selectedObject, selectedObjectGroup) || org.puregram.messages.MenuOptions.perform(this, option, selectedObject, selectedObjectGroup)) { // PURE
             selectedObject = null;
             selectedObjectGroup = null;
             selectedObjectToEditCaption = null;
@@ -40743,6 +40742,7 @@ public class ChatActivity extends BaseFragment implements
         msg.quick_reply_shortcut_id = omsg.quick_reply_shortcut_id;
         msg.effect = omsg.effect;
         msg.noforwards = omsg.noforwards;
+        msg.pureProtected = omsg.pureProtected; // PURE
         msg.invert_media = omsg.invert_media;
         msg.offline = omsg.offline;
         msg.factcheck = omsg.factcheck;
@@ -47990,6 +47990,7 @@ public class ChatActivity extends BaseFragment implements
             icons.add(R.drawable.outline_revert_24);
         }
         org.puregram.spy.MessageMenu.fill(this, selectedObject, selectedObjectGroup, icons, items, options); // PURE
+        org.puregram.ghost.GhostMenus.fill(this, selectedObject, selectedObjectGroup, icons, items, options); // PURE
         org.puregram.messages.MenuOptions.fill(this, selectedObject, icons, items, options); // PURE
     }
 

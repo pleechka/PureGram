@@ -5017,7 +5017,7 @@ public class MediaDataController extends BaseController {
         if (Build.VERSION.SDK_INT < 23) {
             return;
         }
-        int maxShortcuts = ShortcutManagerCompat.getMaxShortcutCountPerActivity(ApplicationLoader.applicationContext) - 2;
+        int maxShortcuts = ShortcutManagerCompat.getMaxShortcutCountPerActivity(ApplicationLoader.applicationContext) - 3; // PURE
         if (maxShortcuts <= 0) {
             maxShortcuts = 5;
         }
@@ -5048,6 +5048,7 @@ public class MediaDataController extends BaseController {
                     List<ShortcutInfoCompat> currentShortcuts = ShortcutManagerCompat.getDynamicShortcuts(ApplicationLoader.applicationContext);
                     if (currentShortcuts != null && !currentShortcuts.isEmpty()) {
                         newShortcutsIds.add("compose");
+                        newShortcutsIds.add(org.puregram.ghost.GhostShortcut.ID); // PURE
                         for (int a = 0; a < hintsFinal.size(); a++) {
                             TLRPC.TL_topPeer hint = hintsFinal.get(a);
                             newShortcutsIds.add("did3_" + MessageObject.getPeerId(hint.peer));
@@ -5090,6 +5091,7 @@ public class MediaDataController extends BaseController {
                     }
                     arrayList.clear();
                 }
+                org.puregram.ghost.GhostShortcut.push(); // PURE
 
 
                 HashSet<String> category = new HashSet<>(1);

@@ -42,6 +42,9 @@ public final class GhostScreens {
             }
             rows.link(get("ghostMode.menu.activities"), get("ghostMode.menu.activitiesInfo"), Activities::new).value(get("ghostMode.menu.activitiesShown", "shown", shown, "total", GhostSettings.activityShown.length));
         }
+        if (enabled && GhostSettings.hideOnline.get(account)) {
+            rows.action(get("android.ghostMode.lastSeen"), get("android.ghostMode.lastSeenInfo"), () -> GhostLastSeen.ask(screen)).keywords(get("ghostMode.menu.keywordOnline"));
+        }
         rows.gap();
 
         rows.toggle(GhostSettings.showInSettings, get("ghostMode.menu.showInSettings"), get("ghostMode.menu.showInSettingsInfo"));

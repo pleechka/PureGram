@@ -456,6 +456,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
 
         super.onCreate(savedInstanceState);
         org.puregram.smoothness.Recorder.attach(this); // PURE
+        org.puregram.ghost.GhostShortcut.onIntent(getIntent()); // PURE
         if (Build.VERSION.SDK_INT >= 24) {
             AndroidUtilities.isInMultiwindow = isInMultiWindowMode();
         }
@@ -1556,6 +1557,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
 
     @SuppressLint("Range")
     private boolean handleIntent(Intent intent, boolean isNew, boolean restore, boolean fromPassword, Browser.Progress progress, boolean rebuildFragments, boolean openedTelegram) {
+        org.puregram.ghost.GhostShortcut.onIntent(intent); // PURE
         if (GiftInfoBottomSheet.handleIntent(intent, progress)) {
             return true;
         }

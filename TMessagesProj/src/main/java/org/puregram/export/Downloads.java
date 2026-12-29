@@ -33,6 +33,19 @@ public final class Downloads {
         return name != null && name.equals(current);
     }
 
+    public static File load(int account, MessageObject message) {
+        final TLRPC.MessageMedia source = MessageObject.getMedia(message.messageOwner);
+        final Item.Media media = new Item.Media();
+        media.parent = message;
+        if (source instanceof TLRPC.TL_messageMediaPhoto) {
+            media.photo = source.photo;
+            media.source = FileLoader.getClosestPhotoSizeWithSize(source.photo.sizes, 2560);
+        } else {
+            media.source = source.document;
+        }
+        return media.source == null ? null : load(account, media, () -> false);
+    }
+
     static File load(int account, Item.Media media, History.Stop stop) {
         final FileLoader loader = FileLoader.getInstance(account);
         final String extension = media.photo != null ? "jpg" : null;

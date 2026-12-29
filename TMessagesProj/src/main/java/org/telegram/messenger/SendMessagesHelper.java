@@ -2279,6 +2279,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                 });
                 return 0;
             }
+            if (org.puregram.messages.ForwardCopy.needed(messages)) { // PURE
+                return org.puregram.messages.ForwardCopy.send(currentAccount, messages, peer, forwardFromMyName, hideCaption, notify, scheduleDate, scheduleRepeatPeriod, replyToTopMsg, video_timestamp, payStars, monoForumPeerId, suggestionParams);
+            }
             if (DialogObject.isUserDialog(peer)) {
                 TLRPC.User sendToUser = getMessagesController().getUser(peer);
                 if (sendToUser == null) {
@@ -2995,6 +2998,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                         sendResult = 8;
                     }
                 }
+            }
+            if (sendResult == 0 && org.puregram.messages.ForwardCopy.needed(messages)) { // PURE
+                return org.puregram.messages.ForwardCopy.send(currentAccount, messages, peer, forwardFromMyName, hideCaption, notify, scheduleDate, scheduleRepeatPeriod, replyToTopMsg, video_timestamp, payStars, monoForumPeerId, suggestionParams);
             }
             if (sendResult == 0) {
                 org.puregram.messages.Outgoing.verbatim = true; // PURE
@@ -8842,7 +8848,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                             }
                             File cacheFile = new File(FileLoader.getDirectory(FileLoader.MEDIA_DIR_CACHE), fileName + ".jpg");
                             File cacheFile2;
-                            if (sentMedia.ttl_seconds == 0 && (sentMedia.photo.sizes.size() == 1 || size.w > 90 || size.h > 90) && !singleAlbum) {
+                            if ((sentMedia.photo.sizes.size() == 1 || size.w > 90 || size.h > 90) && !singleAlbum) {
                                 cacheFile2 = FileLoader.getInstance(currentAccount).getPathToAttach(size);
                             } else {
                                 cacheFile2 = new File(FileLoader.getDirectory(FileLoader.MEDIA_DIR_CACHE), fileName2 + ".jpg");
@@ -8876,7 +8882,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
 
                 if (imagePath != null && imagePath.startsWith(FileLoader.getDirectory(FileLoader.MEDIA_DIR_CACHE).getAbsolutePath())) {
                     File cacheFile = new File(imagePath);
-                    File cacheFile2 = FileLoader.getInstance(currentAccount).getPathToAttach(sentMedia.photo, sentMedia.ttl_seconds != 0);
+                    File cacheFile2 = FileLoader.getInstance(currentAccount).getPathToAttach(sentMedia.photo, false);
 
                     if (!cacheFile.renameTo(cacheFile2)) {
                         // TODO
@@ -8893,7 +8899,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
 
                 if (videoPath != null && videoPath.startsWith(FileLoader.getDirectory(FileLoader.MEDIA_DIR_CACHE).getAbsolutePath())) {
                     File cacheFile = new File(videoPath);
-                    File cacheFile2 = FileLoader.getInstance(currentAccount).getPathToAttach(sentMedia.document, sentMedia.ttl_seconds != 0);
+                    File cacheFile2 = FileLoader.getInstance(currentAccount).getPathToAttach(sentMedia.document, false);
 
                     if (!cacheFile.renameTo(cacheFile2)) {
                         if (cacheFile.exists()) {
@@ -9089,7 +9095,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
 
             if (newAttachPath != null && newAttachPath.startsWith(FileLoader.getDirectory(FileLoader.MEDIA_DIR_CACHE).getAbsolutePath()) && !MessageObject.isGifDocument(sentMedia.document)) {
                 File cacheFile = new File(newAttachPath);
-                File cacheFile2 = FileLoader.getInstance(currentAccount).getPathToAttach(sentMedia.document, sentMedia.ttl_seconds != 0);
+                File cacheFile2 = FileLoader.getInstance(currentAccount).getPathToAttach(sentMedia.document, false);
                 if (!cacheFile.renameTo(cacheFile2)) {
                     if (cacheFile.exists()) {
                         if (newEMedia != null) {

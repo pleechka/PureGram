@@ -232,7 +232,7 @@ public final class SpyMedia {
 
     static void revealTimed(int account, TLRPC.Message message) {
         final TLRPC.MessageMedia media = message.media;
-        final File timed = FileLoader.getInstance(account).getPathToMessage(message);
+        final File timed = FileLoader.getInstance(account).getPathToMessage(message, true, true);
         message.ttl = 0;
         message.destroyTime = 0;
         message.destroyTimeMillis = 0;

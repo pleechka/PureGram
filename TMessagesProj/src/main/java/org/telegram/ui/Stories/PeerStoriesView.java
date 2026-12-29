@@ -2054,6 +2054,11 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
                             }
                         }
 
+                        org.puregram.ghost.GhostMenus.story(popupLayout, resourcesProvider, storyContainer, currentAccount, dialogId, currentStory.storyItem, () -> { // PURE
+                            if (popupMenu != null) {
+                                popupMenu.dismiss();
+                            }
+                        });
                         if (currentStory.isLive) {
                             ActionBarMenuItem.addItem(popupLayout, R.drawable.menu_video_pip, getString(R.string.PipMinimize), false, resourcesProvider).setOnClickListener(v -> {
                                 if (popupMenu != null) {
@@ -7182,7 +7187,7 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
             if (uploadingStory != null) {
                 return uploadingStory.entry.allowScreenshots;
             }
-            if (storyItem != null) {
+            if (storyItem != null && !org.puregram.messages.Restrictions.LIFTED) { // PURE
                 if (storyItem.noforwards) {
                     return false;
                 }

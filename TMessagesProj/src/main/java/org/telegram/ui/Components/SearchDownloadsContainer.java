@@ -151,7 +151,7 @@ public class SearchDownloadsContainer extends FrameLayout implements Notificatio
                             chatTo = messageObject.messageOwner.peer_id.chat_id != 0 ? MessagesController.getInstance(UserConfig.selectedAccount).getChat(messageObject.messageOwner.peer_id.chat_id) : null;
                         }
                         if (chatTo != null) {
-                            noforwards = chatTo.noforwards;
+                            noforwards = chatTo.noforwards && !org.puregram.messages.Restrictions.LIFTED; // PURE
                         }
                         openInPhotoViewer = openInPhotoViewer || noforwards;
                     }

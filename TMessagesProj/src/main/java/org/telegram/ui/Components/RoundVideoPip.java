@@ -86,7 +86,7 @@ public final class RoundVideoPip implements PipContent {
             return true;
         }
         final long dialogId = message.getDialogId();
-        return DialogObject.isEncryptedDialog(dialogId) || MessagesController.getInstance(message.currentAccount).isPeerNoForwards(dialogId);
+        return MessagesController.getInstance(message.currentAccount).isPeerNoForwards(dialogId);
     }
 
     @Override

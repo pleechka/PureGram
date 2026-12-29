@@ -2450,9 +2450,9 @@ public class NotificationsController extends BaseController implements Notificat
                             if (video) break;
                         }
                         return LocaleController.formatString(R.string.AttachPaidMedia, count == 1 ? LocaleController.getString(video ? R.string.AttachVideo : R.string.AttachPhoto) : LocaleController.formatPluralString(video ? "Media" : "Photos", count));
-                    } else if (messageObject.isVoiceOnce()) {
+                    } else if (messageObject.pureVoiceOnce()) { // PURE
                         return LocaleController.getString(R.string.AttachOnceAudio);
-                    } else if (messageObject.isRoundOnce()) {
+                    } else if (messageObject.pureRoundOnce()) { // PURE
                         return LocaleController.getString(R.string.AttachOnceRound);
                     } else if (messageObject.messageOwner.media instanceof TLRPC.TL_messageMediaPhoto) {
                         if (Build.VERSION.SDK_INT >= 19 && !TextUtils.isEmpty(messageObject.messageOwner.message)) {
@@ -5469,7 +5469,7 @@ public class NotificationsController extends BaseController implements Notificat
                     if (!DialogObject.isEncryptedDialog(dialogId)) {
                         boolean setPhoto = false;
                         if (preview[0] && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && !((ActivityManager) ApplicationLoader.applicationContext.getSystemService(Context.ACTIVITY_SERVICE)).isLowRamDevice()) {
-                            if (!waitingForPasscode && !messageObject.isSecretMedia() && (messageObject.type == MessageObject.TYPE_PHOTO || messageObject.isSticker())) {
+                            if (!waitingForPasscode && !messageObject.isSecretMedia() && !org.puregram.messages.Restrictions.isTimed(messageObject) && ( /* PURE */messageObject.type == MessageObject.TYPE_PHOTO || messageObject.isSticker())) {
                                 File attach = getFileLoader().getPathToMessage(messageObject.messageOwner);
                                 File blurredAttach;
                                 if (attach.exists() && messageObject.hasMediaSpoilers()) {
