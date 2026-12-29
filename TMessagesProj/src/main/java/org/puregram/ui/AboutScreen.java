@@ -30,6 +30,7 @@ public class AboutScreen extends PureScreen {
         rows.gap();
         rows.header(get("menu.about.licenseHeader"));
         rows.action(get("menu.about.sourceCode"), null, () -> Browser.openUrl(getParentActivity(), REPOSITORY + "/tree/android")).icon(R.drawable.msg_link2);
+        rows.action("Xray-core", "MPL-2.0. " + get("vless.license.note"), () -> Browser.openUrl(getParentActivity(), "https://github.com/XTLS/Xray-core"));
         rows.footer(get("menu.about.licenseFooter"));
     }
 }

@@ -2533,6 +2533,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
     @Override
     public boolean onFragmentCreate() {
+        if (org.puregram.profile.Spoof.redirect(currentAccount, arguments)) { // PURE
+            sharedMediaPreloader = null;
+        }
         userId = arguments.getLong("user_id", 0);
         chatId = arguments.getLong("chat_id", 0);
         topicId = arguments.getLong("topic_id", 0);
@@ -14402,8 +14405,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                             text = PhoneFormat.getInstance().format("+" + vcardPhone);
                             phoneNumber = vcardPhone;
                         } else if (user != null && !TextUtils.isEmpty(user.phone)) {
-                            text = PhoneFormat.getInstance().format("+" + user.phone);
-                            phoneNumber = user.phone;
+                            phoneNumber = org.puregram.profile.Spoof.phone(user); // PURE
+                            text = PhoneFormat.getInstance().format("+" + phoneNumber);
                         } else {
                             text = LocaleController.getString(R.string.PhoneHidden);
                             phoneNumber = null;
@@ -14498,7 +14501,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         if (org.puregram.ghost.GhostTraces.hidesPhone(user)) { // PURE
                             value = LocaleController.getString(R.string.PhoneHidden);
                         } else if (user != null && user.phone != null && user.phone.length() != 0) {
-                            value = PhoneFormat.getInstance().format("+" + user.phone);
+                            value = PhoneFormat.getInstance().format("+" + org.puregram.profile.Spoof.phone(user)); // PURE
                         } else {
                             value = LocaleController.getString(R.string.NumberUnknown);
                         }

@@ -11,6 +11,8 @@ import org.puregram.look.Look;
 import org.puregram.look.LookSettings;
 import org.puregram.messages.ChatHooks;
 import org.puregram.messages.MessagesSettings;
+import org.puregram.profile.Spoof;
+import org.puregram.proxy.ProxyOptions;
 import org.puregram.security.Security;
 import org.puregram.security.SecuritySettings;
 import org.puregram.shell.SettingsItems;
@@ -82,6 +84,8 @@ public final class PureGram {
         VoiceSettings.morph.get();
         CallSettings.record.get();
         MediaSettings.weakNetwork.get();
+        ProxyOptions.enabled.get();
+        Spoof.phoneEnabled.get();
         PureStrings.language.get();
     }
 

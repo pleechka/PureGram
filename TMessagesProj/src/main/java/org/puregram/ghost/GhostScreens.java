@@ -54,6 +54,7 @@ public final class GhostScreens {
         rows.link(get("ghostMode.schedule.title"), get("android.ghostMode.scheduleInfo"), Schedule::new).keywords(get("ghostMode.schedule.keywords"));
         rows.link(get("menu.tab.privacy.sendDelay"), get("menu.tab.privacy.sendDelayInfo"), Delay::new).value(GhostSettings.sendDelay.get(account) ? plural("ghostMode.sendDelay.seconds", GhostSettings.sendDelaySeconds.get(account)) : null);
         rows.link(get("menu.tab.privacy.anonymousMode"), get("menu.tab.privacy.anonymousModeInfo"), org.puregram.camera.CameraScreens.Anonymous::new).value(org.puregram.camera.Masks.isAnonymous(account) ? org.puregram.camera.Masks.title(org.puregram.camera.CameraSettings.anonymousMask.get()) : null);
+        rows.link(get("menu.tab.privacy.spoofing"), get("menu.tab.privacy.spoofingInfo"), org.puregram.profile.Spoof.Main::new);
         rows.gap();
 
         rows.action(get("ghostMode.menu.readLocally"), get("ghostMode.menu.readLocallyInfo"), () -> screen.confirm(get("ghostMode.menu.readLocallyConfirmTitle"), get("ghostMode.menu.readLocallyConfirmText"), get("ghostMode.menu.readLocally"), false,

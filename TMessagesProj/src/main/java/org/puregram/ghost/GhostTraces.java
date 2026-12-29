@@ -81,6 +81,6 @@ public final class GhostTraces {
     }
 
     public static boolean hidesPhone(TLRPC.User user) {
-        return user != null && user.self && GhostSettings.hidePhone.get();
+        return user != null && user.self && GhostSettings.hidePhone.get() && !org.puregram.profile.Spoof.replacesPhone(user);
     }
 }
