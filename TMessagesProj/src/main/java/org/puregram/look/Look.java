@@ -21,6 +21,7 @@ import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Cells.ChatMessageCell;
+import org.telegram.ui.Cells.IMessageCell;
 import org.telegram.ui.Components.ChatAvatarContainer;
 
 import java.util.ArrayList;
@@ -180,8 +181,8 @@ public final class Look {
         return Math.max(50, Math.min(200, LookSettings.stickerSize.get())) / 100f;
     }
 
-    public static void drawOnline(Canvas canvas, ChatMessageCell cell, Theme.ResourcesProvider resources) {
-        if (!LookSettings.authorOnline.get()) {
+    public static void drawOnline(Canvas canvas, IMessageCell cell, Theme.ResourcesProvider resources) {
+        if (!LookSettings.authorOnline.get() || cell.getAvatarImage() == null) {
             return;
         }
         final MessageObject message = cell.getMessageObject();
