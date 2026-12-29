@@ -142,6 +142,19 @@ public final class Calls {
         refresh();
     }
 
+    public static ArrayList<TLRPC.PhoneConnection> connections(ArrayList<TLRPC.PhoneConnection> all) {
+        if (!CallSettings.forceTcp.get()) {
+            return all;
+        }
+        final ArrayList<TLRPC.PhoneConnection> result = new ArrayList<>();
+        for (TLRPC.PhoneConnection connection : all) {
+            if (connection.tcp) {
+                result.add(connection);
+            }
+        }
+        return result.isEmpty() ? new ArrayList<>(all) : result;
+    }
+
     static boolean isRecording() {
         return recorder != null;
     }

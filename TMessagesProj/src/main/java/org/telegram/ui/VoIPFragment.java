@@ -520,6 +520,7 @@ public class VoIPFragment implements
         ((FrameLayout.LayoutParams) notificationsLayout.getLayoutParams()).bottomMargin = lastInsets.getSystemWindowInsetBottom();
         currentUserCameraFloatingLayout.setInsets(lastInsets);
         callingUserMiniFloatingLayout.setInsets(lastInsets);
+        pureOverlay.setInsets(lastInsets.getSystemWindowInsetTop(), lastInsets.getSystemWindowInsetBottom()); // PURE
         fragmentView.requestLayout();
         if (previewDialog != null) {
             previewDialog.setBottomPadding(lastInsets.getSystemWindowInsetBottom());
@@ -565,6 +566,9 @@ public class VoIPFragment implements
         if (currentState != state) {
             previousState = currentState;
             currentState = state;
+            if (pureOverlay != null) { // PURE
+                pureOverlay.setEnded(state == VoIPService.STATE_ENDED || state == VoIPService.STATE_FAILED || state == VoIPService.STATE_BUSY || state == VoIPService.STATE_HANGING_UP);
+            }
             if (windowView != null) {
                 updateViewState();
             }
@@ -595,10 +599,14 @@ public class VoIPFragment implements
         }
     }
 
+    private org.puregram.calls.CallOverlay pureOverlay; // PURE
     private boolean signalBarWasReceived;
 
     @Override
     public void onSignalBarsCountChanged(int count) {
+        if (pureOverlay != null) { // PURE
+            pureOverlay.setSignalBars(count);
+        }
         if (count > 0) {
             signalBarWasReceived = true;
         }
@@ -1223,6 +1231,9 @@ public class VoIPFragment implements
             backIcon.setVisibility(View.GONE);
             addIcon.setVisibility(View.GONE);
         }
+
+        pureOverlay = new org.puregram.calls.CallOverlay(context, false); // PURE
+        frameLayout.addView(pureOverlay, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
 
         notificationsLayout = new VoIPNotificationsLayout(context, backgroundProvider);
         notificationsLayout.setGravity(Gravity.BOTTOM);
@@ -2312,6 +2323,7 @@ public class VoIPFragment implements
         }
 
         uiVisible = show;
+        pureOverlay.setControlsVisible(show); // PURE
         windowView.requestFullscreen(!show);
         notificationsLayout.animate().translationY(-AndroidUtilities.dp(16) - (uiVisible ? AndroidUtilities.dp(80) : 0)).setDuration(150).setStartDelay(notificationsLayoutStartDelay).setInterpolator(CubicBezierInterpolator.DEFAULT).start();
     }

@@ -199,8 +199,8 @@ public final class CallScreens {
 
         @Override
         public void build(Rows rows) {
-            rows.action(get("calls.sounds.addFromFiles"), null, () -> pick("audio/*", PICK_AUDIO)).enabled = !busy;
-            rows.action(get("calls.sounds.addFromVideo"), null, () -> pick("video/*", PICK_VIDEO)).enabled = !busy;
+            rows.action(get("calls.sounds.addFromFiles"), null, () -> pick("audio/*", PICK_AUDIO)).enabled(!busy);
+            rows.action(get("calls.sounds.addFromVideo"), null, () -> pick("video/*", PICK_VIDEO)).enabled(!busy);
             rows.footer(get("calls.sounds.footer"));
             final ArrayList<Sounds.Item> items = Sounds.all();
             if (items.isEmpty()) {

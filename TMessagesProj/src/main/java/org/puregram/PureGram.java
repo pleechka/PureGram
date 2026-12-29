@@ -1,5 +1,7 @@
 package org.puregram;
 
+import org.puregram.calls.CallSettings;
+import org.puregram.calls.Calls;
 import org.puregram.core.PureStrings;
 import org.puregram.ghost.GhostPeek;
 import org.puregram.ghost.GhostSettings;
@@ -76,6 +78,7 @@ public final class PureGram {
         LookSettings.bubbles.get();
         ShellSettings.compactList.get();
         VoiceSettings.morph.get();
+        CallSettings.record.get();
         PureStrings.language.get();
     }
 
@@ -89,6 +92,7 @@ public final class PureGram {
             Look.start();
             Shell.start();
             Voice.start();
+            Calls.start();
         }
         GhostPeek.recover(account);
         SpyClean.start(account);

@@ -595,12 +595,37 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 		}
 		unmutedByHold = !micMute && hold;
 		if (convertingVoip != null) {
-			convertingVoip.setMuteMicrophone(mute);
+			convertingVoip.setMuteMicrophone(org.puregram.calls.Calls.mute(this, mute)); // PURE
 		} else if (tgVoip[CAPTURE_DEVICE_CAMERA] != null) {
-			tgVoip[CAPTURE_DEVICE_CAMERA].setMuteMicrophone(mute);
+			tgVoip[CAPTURE_DEVICE_CAMERA].setMuteMicrophone(org.puregram.calls.Calls.mute(this, mute)); // PURE
 		}
 		for (StateListener l : stateListeners) {
 			l.onAudioSettingsChanged();
+		}
+	}
+
+	public void pureApplyMute() { // PURE
+		if (tgVoip[CAPTURE_DEVICE_CAMERA] != null) {
+			tgVoip[CAPTURE_DEVICE_CAMERA].setMuteMicrophone(org.puregram.calls.Calls.mute(this, micMute));
+		}
+	}
+
+	public void pureVideoSinks(VideoSink local, VideoSink remote, boolean add) { // PURE
+		for (int a = 0; a < 2; a++) {
+			if (localSink[a] != null) {
+				if (add) {
+					localSink[a].addExtra(local);
+				} else {
+					localSink[a].removeExtra(local);
+				}
+			}
+			if (remoteSink[a] != null) {
+				if (add) {
+					remoteSink[a].addExtra(remote);
+				} else {
+					remoteSink[a].removeExtra(remote);
+				}
+			}
 		}
 	}
 
@@ -1422,6 +1447,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 			return;
 		}
 		videoState[trueIndex] = state;
+		org.puregram.calls.Calls.follow(this); // PURE
 		tgVoip[trueIndex].setVideoState(videoState[trueIndex]);
 		if (captureDevice[index] != 0) {
 			NativeInstance.setVideoStateCapturer(captureDevice[index], videoState[trueIndex]);
@@ -3009,7 +3035,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 			l.onStateChanged(getCallState());
 		}
 		if (tgVoip[CAPTURE_DEVICE_CAMERA] != null) {
-			tgVoip[CAPTURE_DEVICE_CAMERA].setMuteMicrophone(micMute);
+			tgVoip[CAPTURE_DEVICE_CAMERA].setMuteMicrophone(org.puregram.calls.Calls.mute(this, micMute)); // PURE
 		}
 	}
 
@@ -3718,19 +3744,20 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 			final boolean enableNs = !(sysNsAvailable && serverConfig.useSystemNs);
 			final String logFilePath = BuildVars.DEBUG_VERSION ? VoIPHelper.getLogFilePath("voip" + privateCall.id) : VoIPHelper.getLogFilePath("" + privateCall.id, false);
 			final String statsLogFilePath = VoIPHelper.getLogFilePath("" + privateCall.id, true);
-			final Instance.Config config = new Instance.Config(initializationTimeout, receiveTimeout, voipDataSaving, privateCall.p2p_allowed, enableAec, enableNs, true, false, serverConfig.enableStunMarking, logFilePath, statsLogFilePath, privateCall.protocol.max_layer, privateCall.custom_parameters == null ? "" : privateCall.custom_parameters.data);
+			final Instance.Config config = new Instance.Config(initializationTimeout, receiveTimeout, voipDataSaving, privateCall.p2p_allowed && !org.puregram.calls.CallSettings.forceTcp.get(), enableAec, enableNs, true, false, serverConfig.enableStunMarking, logFilePath, statsLogFilePath, privateCall.protocol.max_layer, privateCall.custom_parameters == null ? "" : privateCall.custom_parameters.data);
 			lastLogFilePath = logFilePath;
 
 			// persistent state
 			final String persistentStateFilePath = new File(ApplicationLoader.applicationContext.getCacheDir(), "voip_persistent_state.json").getAbsolutePath();
 
 			// endpoints
-			final boolean forceTcp = preferences.getBoolean("dbg_force_tcp_in_calls", false);
+			final ArrayList<TLRPC.PhoneConnection> pureConnections = org.puregram.calls.Calls.connections(privateCall.connections); // PURE
+			final boolean forceTcp = preferences.getBoolean("dbg_force_tcp_in_calls", false) || pureConnections != privateCall.connections; // PURE
 			final int endpointType = forceTcp ? Instance.ENDPOINT_TYPE_TCP_RELAY : Instance.ENDPOINT_TYPE_UDP_RELAY;
-			final Instance.Endpoint[] endpoints = new Instance.Endpoint[privateCall.connections.size()];
+			final Instance.Endpoint[] endpoints = new Instance.Endpoint[pureConnections.size()]; // PURE
 			ArrayList<Long> reflectorIds = new ArrayList<>();
 			for (int i = 0; i < endpoints.length; i++) {
-				final TLRPC.PhoneConnection connection = privateCall.connections.get(i);
+				final TLRPC.PhoneConnection connection = pureConnections.get(i); // PURE
 				endpoints[i] = new Instance.Endpoint(connection instanceof TLRPC.TL_phoneConnectionWebrtc, connection.id, connection.ip, connection.ipv6, connection.port, endpointType, connection.peer_tag, connection.turn, connection.stun, connection.username, connection.password, connection.tcp);
 				if (connection instanceof TLRPC.TL_phoneConnection) {
 					reflectorIds.add(((TLRPC.TL_phoneConnection) connection).id);
@@ -3746,7 +3773,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 					endpoints[i].reflectorId = reflectorIdMapping.getOrDefault(endpoints[i].id, 0);
 				}
 			}
-			if (forceTcp) {
+			if (forceTcp && pureConnections == privateCall.connections) { // PURE
 				AndroidUtilities.runOnUIThread(() -> Toast.makeText(VoIPService.this, "This call uses TCP which will degrade its quality.", Toast.LENGTH_SHORT).show());
 			}
 
@@ -3783,6 +3810,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 			tgVoip[CAPTURE_DEVICE_CAMERA].setOnRemoteMediaStateUpdatedListener((audioState, videoState) -> AndroidUtilities.runOnUIThread(() -> {
 				remoteAudioState = audioState;
 				remoteVideoState = videoState;
+				org.puregram.calls.Calls.follow(this); // PURE
 				checkIsNear();
 
 				for (int a = 0; a < stateListeners.size(); a++) {
@@ -3790,7 +3818,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 					l.onMediaStateUpdated(audioState, videoState);
 				}
 			}));
-			tgVoip[CAPTURE_DEVICE_CAMERA].setMuteMicrophone(micMute);
+			tgVoip[CAPTURE_DEVICE_CAMERA].setMuteMicrophone(org.puregram.calls.Calls.mute(this, micMute)); // PURE
 			attachSignalingTarget(tgVoip[CAPTURE_DEVICE_CAMERA], privateCall.id);
 
 			if (newAvailable != isVideoAvailable) {
@@ -4426,6 +4454,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 		if (BuildVars.LOGS_ENABLED) {
 			FileLog.d("=============== VoIPService STOPPING ===============");
 		}
+		org.puregram.calls.Calls.onEnd(this); // PURE
 		stopForeground(true);
 		stopRinging();
 		if (currentAccount >= 0) {
@@ -4890,7 +4919,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 	}
 
 	public boolean hasRate() {
-		return needRateCall || forceRating;
+		return (needRateCall || forceRating) && !org.puregram.calls.CallSettings.disableRating.get(); // PURE
 	}
 
 	private void onTgVoipStop(Instance.FinalState finalState) {
@@ -5110,6 +5139,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 			StateListener l = stateListeners.get(a);
 			l.onStateChanged(state);
 		}
+		org.puregram.calls.Calls.onState(this, state); // PURE
 	}
 
 	private void updateTrafficStats(NativeInstance instance, Instance.TrafficStats trafficStats) {

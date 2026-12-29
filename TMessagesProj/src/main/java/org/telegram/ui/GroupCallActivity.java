@@ -5825,6 +5825,8 @@ public class GroupCallActivity extends BottomSheet implements NotificationCenter
         setColorProgress(0.0f);
         updateSubtitle();
 
+        containerView.addView(new org.puregram.calls.CallOverlay(context, true), LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT)); // PURE
+
         bulletinContainer = new FrameLayout(context);
         containerView.addView(bulletinContainer, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 200, Gravity.BOTTOM | Gravity.FILL_HORIZONTAL));
 

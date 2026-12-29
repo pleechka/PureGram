@@ -142,8 +142,8 @@ public final class CallOverlay extends FrameLayout {
         }
     }
 
-    public void setEnded() {
-        ended = true;
+    public void setEnded(boolean value) {
+        ended = value;
         update();
     }
 
