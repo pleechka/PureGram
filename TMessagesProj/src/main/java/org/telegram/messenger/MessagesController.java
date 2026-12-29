@@ -12531,7 +12531,7 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public void addToViewsQueue(MessageObject messageObject) {
-        if (messageObject == null) return;
+        if (messageObject == null || messageObject.getId() < 0) return; // PURE
         Utilities.stageQueue.postRunnable(() -> {
             long peer = messageObject.getDialogId();
             int id = messageObject.getId();

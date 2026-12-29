@@ -91,6 +91,7 @@ public final class PureGram {
         GhostSettings.enabled.get();
         SpySettings.enabled.get();
         MessagesSettings.removeAds.get();
+        org.puregram.messages.LocalCreator.channels.get(0);
         SecuritySettings.chatLock.get();
         LookSettings.bubbles.get();
         ShellSettings.compactList.get();

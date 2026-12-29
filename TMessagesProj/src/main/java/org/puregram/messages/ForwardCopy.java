@@ -52,9 +52,9 @@ public final class ForwardCopy {
         TLRPC.TL_document document;
         String path;
 
-        Part(MessageObject message) {
+        Part(MessageObject message, boolean all) {
             this.message = message;
-            this.kind = kind(message);
+            this.kind = kind(message, all);
         }
     }
 
@@ -79,6 +79,10 @@ public final class ForwardCopy {
         return Restrictions.needsCopy(messages);
     }
 
+    public static boolean needed(int account, ArrayList<MessageObject> messages, long peer) {
+        return LocalCreator.isOn(account, peer) || needed(messages);
+    }
+
     public static int send(int account, ArrayList<MessageObject> messages, long peer, boolean fromMyName, boolean hideCaption, boolean notify, int date, int repeat, MessageObject topic, int timestamp, long stars, long monoForum, MessageSuggestionParams suggestion) {
         final int refusal = refusal(account, messages, peer);
         if (refusal != 0) {
@@ -97,9 +101,10 @@ public final class ForwardCopy {
         copy.stars = stars;
         copy.monoForum = monoForum;
         copy.suggestion = suggestion;
+        final boolean all = LocalCreator.isOn(account, peer);
         boolean hasMedia = false;
         for (MessageObject message : messages) {
-            final Part part = new Part(message);
+            final Part part = new Part(message, all);
             copy.parts.add(part);
             hasMedia |= part.kind == MEDIA;
         }
@@ -143,8 +148,8 @@ public final class ForwardCopy {
         return 0;
     }
 
-    private static int kind(MessageObject message) {
-        if (!Restrictions.needsCopy(message)) {
+    private static int kind(MessageObject message, boolean all) {
+        if (!all && !Restrictions.needsCopy(message)) {
             return PLAIN;
         }
         final TLRPC.Message owner = message.messageOwner;

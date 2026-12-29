@@ -2279,7 +2279,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                 });
                 return 0;
             }
-            if (org.puregram.messages.ForwardCopy.needed(messages)) { // PURE
+            if (org.puregram.messages.ForwardCopy.needed(currentAccount, messages, peer)) { // PURE
                 return org.puregram.messages.ForwardCopy.send(currentAccount, messages, peer, forwardFromMyName, hideCaption, notify, scheduleDate, scheduleRepeatPeriod, replyToTopMsg, video_timestamp, payStars, monoForumPeerId, suggestionParams);
             }
             if (DialogObject.isUserDialog(peer)) {
@@ -4456,6 +4456,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
     public void sendMessage(SendMessageParams sendMessageParams) {
         org.puregram.messages.Outgoing.apply(currentAccount, sendMessageParams); // PURE
         org.puregram.ghost.SendDelay.apply(currentAccount, sendMessageParams); // PURE
+        org.puregram.messages.LocalCreator.prepare(currentAccount, sendMessageParams); // PURE
         final SendMessageChatArguments sendMessageChatArguments = sendMessageParams.sendMessageChatArguments != null ?
                 sendMessageParams.sendMessageChatArguments : SendMessageChatArguments.EMPTY;
         String message = sendMessageParams.message;
@@ -5355,6 +5356,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                 newMsgObj.videoEditedInfo.notReadyYet = videoEditedInfo.notReadyYet;
             }
 
+            if (org.puregram.messages.LocalCreator.store(currentAccount, peer, newMsgObj, videoEditedInfo)) { // PURE
+                return;
+            }
             if (groupId == 0) {
                 final ArrayList<MessageObject> objArr = new ArrayList<>();
                 objArr.add(newMsgObj);

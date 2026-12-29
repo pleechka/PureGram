@@ -5,6 +5,8 @@ import static org.puregram.core.PureStrings.get;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 
+import org.puregram.messages.LocalCreator;
+import org.puregram.ui.PureScreen;
 import org.telegram.messenger.ChatObject;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
@@ -23,6 +25,7 @@ public final class ProfileMenu {
     private static final int RECENT = 7320;
     private static final int ADMINISTRATORS = 7321;
     private static final int PINNED = 7322;
+    private static final int LOCAL = 7323;
 
     private ProfileMenu() {
     }
@@ -50,6 +53,10 @@ public final class ProfileMenu {
         if (Extras.administratorsMenuItem.get() && !ChatObject.isNotInChat(chat) && (chat.megagroup || !ChatObject.isChannel(chat))) {
             menu.addSubItem(ADMINISTRATORS, R.drawable.msg_admins, get("extras.profile.administrators"));
         }
+        final boolean local = LocalCreator.channels.contains(account, dialogId);
+        if (local || LocalCreator.isOffered(chat)) {
+            menu.addSubItem(LOCAL, local ? R.drawable.msg_viewchats : R.drawable.msg_edit, get(local ? "chats.localCreator.disable" : "chats.localCreator.enable"));
+        }
         if (showsRecent(chat)) {
             menu.addSubItem(RECENT, R.drawable.msg_log, get("extras.profile.recentActions"));
         }
@@ -65,6 +72,9 @@ public final class ProfileMenu {
             final ChatUsersActivity users = new ChatUsersActivity(args);
             users.setInfo(chatInfo);
             fragment.presentFragment(users);
+        } else if (id == LOCAL && chat != null) {
+            LocalCreator.toggle(fragment.getCurrentAccount(), dialogId);
+            PureScreen.toast(fragment, get(LocalCreator.channels.contains(fragment.getCurrentAccount(), dialogId) ? "chats.localCreator.enabled" : "chats.localCreator.disabled"));
         } else if (id == PINNED) {
             showPinned(fragment, dialogId);
         } else {

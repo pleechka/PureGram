@@ -67,6 +67,7 @@ public final class Marks {
         boolean deleted = false;
         boolean bookmarked = false;
         boolean timed = false;
+        final boolean local = org.puregram.messages.LocalCreator.isLocal(message);
         int versions = 0;
         final List<MessageObject> messages = group != null && !group.messages.isEmpty() ? group.messages : java.util.Collections.singletonList(message);
         for (MessageObject item : messages) {
@@ -76,7 +77,7 @@ public final class Marks {
             timed |= org.puregram.messages.Restrictions.isTimed(item);
             bookmarked |= SpySettings.bookmarks.get() && Bookmarks.has(item.currentAccount, dialogId, item.getId());
         }
-        if (!deleted && !bookmarked && !timed && versions == 0) {
+        if (!deleted && !bookmarked && !timed && !local && versions == 0) {
             return time;
         }
         final SpannableStringBuilder text = new SpannableStringBuilder();
@@ -85,6 +86,9 @@ public final class Marks {
         }
         if (timed) {
             icon(text, "\uD83D\uDD25", R.drawable.msg_mini_fireon);
+        }
+        if (local) {
+            icon(text, "\uD83D\uDCCD", R.drawable.msg_location);
         }
         if (bookmarked) {
             icon(text, "\uD83D\uDD16", R.drawable.msg_saved);

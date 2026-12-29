@@ -545,6 +545,7 @@ public class ChatActivity extends BaseFragment implements
     TextView webBotTitle;
     public SearchTagsList actionBarSearchTags;
     public ChatSearchTabs hashtagSearchTabs;
+    private org.puregram.spy.BookmarkRow pureBookmarks; // PURE
     private ViewPagerFixed searchViewPager;
     private int defaultSearchPage;
     private boolean requestClearSearchPages;
@@ -8011,6 +8012,28 @@ public class ChatActivity extends BaseFragment implements
                 .setRadius(dp(18)).setPadding(dp(7f)));
 
             contentView.addView(hashtagSearchTabs, LayoutHelper.createFrameMarginPx(LayoutHelper.MATCH_PARENT, 50, Gravity.FILL_HORIZONTAL | Gravity.TOP, 0, -dp(5), 0, 0));
+
+            if (chatMode == MODE_DEFAULT && (!isThreadChat() || isTopic)) { // PURE
+                pureBookmarks = new org.puregram.spy.BookmarkRow(context, this) {
+                    @Override
+                    protected void onShownUpdate(boolean finish) {
+                        checkUi_topFade();
+                        checkUi_messagesSearchListPadding();
+                        checkUi_topPanelPositions();
+                        if (finish) {
+                            invalidateChatListViewTopPadding = true;
+                            updateChatListViewTopPadding();
+                        } else {
+                            invalidateChatListViewTopPadding();
+                        }
+                    }
+                };
+                pureBookmarks.setPadding(0, dp(7.66f), 0, dp(7.66f));
+                pureBookmarks.setBackground(glassBackgroundDrawableFactory.create(pureBookmarks)
+                    .setColorProvider(BlurredBackgroundProviderImpl.topPanelChatActivity(resourceProvider))
+                    .setRadius(dp(18)).setPadding(dp(7f)));
+                contentView.addView(pureBookmarks, LayoutHelper.createFrameMarginPx(LayoutHelper.MATCH_PARENT, 50, Gravity.FILL_HORIZONTAL | Gravity.TOP, 0, -dp(5), 0, 0));
+            }
         }
         contentView.addView(topPanelLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP));
         org.puregram.media.DownloadPanel.attach(this, topPanelLayout); // PURE
@@ -12702,7 +12725,7 @@ public class ChatActivity extends BaseFragment implements
         }
         float pinnedViewH = Math.max(getTopPanelHeightWithPadding(dp(7)), newsReservePinned ? dp(48 + 7) : 0)
             + (actionBarSearchTags != null ? dp((28 + 7) * actionBarSearchTags.shownT) : 0)
-            + (dp(36 + 7) * getHashtagTabsShownT());
+            + (dp(36 + 7) * getHashtagTabsShownT()) + pureBookmarksHeight(); // PURE
 
         float oldPadding = chatListViewPaddingTop;
         chatListViewPaddingTop = dp(4) + contentPaddingTop + (paddingTopHeight = pinnedViewH)
@@ -12856,6 +12879,10 @@ public class ChatActivity extends BaseFragment implements
             hashtagSearchTabs.setTranslationY(ty);
         }
         ty += dp(36 + 7) * getHashtagTabsShownT();
+        if (pureBookmarks != null) { // PURE
+            pureBookmarks.setTranslationY(ty);
+            ty += pureBookmarksHeight();
+        }
 
         if (topicsTabs != null) {
             topicsTabs.setSideMenuBackgroundMarginTop(ty   + getTopPanelHeightWithPadding(dp(7)) * getHashtagTabsShownT());
@@ -20256,7 +20283,7 @@ public class ChatActivity extends BaseFragment implements
             if (messageObject.isEditing()) {
                 return -1;
             } else if (messageObject.getId() <= 0 && messageObject.isOut()) {
-                if (messageObject.isSendError()) {
+                if (messageObject.isSendError() || org.puregram.messages.LocalCreator.isLocal(messageObject)) { // PURE
                     if (!messageObject.isMediaEmpty()) {
                         return 0;
                     } else {
@@ -29609,7 +29636,7 @@ public class ChatActivity extends BaseFragment implements
                 bottomChannelButtonsLayout.setVisibility(View.VISIBLE);
                 chatActivityEnterView.setVisibility(View.INVISIBLE);
             } else if (chatMode == MODE_PINNED ||
-                    currentChat != null && (!ChatObject.isMonoForum(currentChat) || !isSubscriberSuggestions) && ((ChatObject.isNotInChat(currentChat) && !UserObject.isBotForum(currentUser) || !ChatObject.canWriteToChat(currentChat)) && (currentChat.join_to_send || !isThreadChat() || ChatObject.isForum(currentChat)) || forumTopic != null && forumTopic.closed && !ChatObject.canManageTopic(currentAccount, currentChat, forumTopic) || shouldDisplaySwipeToLeftToReplyInForum()) ||
+                    currentChat != null && !org.puregram.messages.LocalCreator.isOn(currentChat) && (!ChatObject.isMonoForum(currentChat) || !isSubscriberSuggestions) && ((ChatObject.isNotInChat(currentChat) && !UserObject.isBotForum(currentUser) || !ChatObject.canWriteToChat(currentChat)) && (currentChat.join_to_send || !isThreadChat() || ChatObject.isForum(currentChat)) || forumTopic != null && forumTopic.closed && !ChatObject.canManageTopic(currentAccount, currentChat, forumTopic) || shouldDisplaySwipeToLeftToReplyInForum()) ||
                     currentUser != null && (UserObject.isDeleted(currentUser) || userBlocked || UserObject.isReplyUser(currentUser))) {
                 if (chatActivityEnterView.isEditingMessage()) {
                     chatActivityEnterView.setVisibility(View.VISIBLE);
@@ -40521,12 +40548,14 @@ public class ChatActivity extends BaseFragment implements
             if (hashtagSearchTabs != null) {
                 hashtagSearchTabs.show(false);
             }
+            if (pureBookmarks != null) pureBookmarks.open(false); // PURE
             setFilterMessages(false);
         }
 
         @Override
         public void onSearchExpand() {
             searching = true;
+            if (pureBookmarks != null) pureBookmarks.open(true); // PURE
             updatePagedownButtonVisibility(true);
             updateSearchUpDownButtonVisibility(true);
             if ((threadMessageId != 0 && chatMode != MODE_SAVED || UserObject.isReplyUser(currentUser)) && !preventReopenSearchWithText) {
@@ -46857,6 +46886,10 @@ public class ChatActivity extends BaseFragment implements
         return !inPreviewMode;
     }
 
+    private float pureBookmarksHeight() { // PURE
+        return pureBookmarks == null ? 0 : dp(36 + 7) * pureBookmarks.shownT;
+    }
+
     private float getHashtagTabsShownT() {
         ChatActivity chatActivity = parentChatActivity != null ? parentChatActivity : this;
         if (chatActivity.hashtagSearchTabs == null) return 0;
@@ -47458,9 +47491,12 @@ public class ChatActivity extends BaseFragment implements
             options.add(OPTION_CANCEL_SENDING);
             icons.add(R.drawable.msg_delete);
         } else if (type == 0) {
-            items.add(LocaleController.getString(R.string.Retry));
-            options.add(OPTION_RETRY);
-            icons.add(R.drawable.msg_retry);
+            final boolean pureLocal = org.puregram.messages.LocalCreator.isLocal(selectedObject); // PURE
+            if (!pureLocal || !TextUtils.isEmpty(selectedObject.caption)) {
+                items.add(LocaleController.getString(pureLocal ? R.string.Copy : R.string.Retry));
+                options.add(pureLocal ? OPTION_COPY : OPTION_RETRY);
+                icons.add(pureLocal ? R.drawable.msg_copy : R.drawable.msg_retry);
+            }
 
             items.add(LocaleController.getString(chatMode == MODE_SAVED && threadMessageId != getUserConfig().getClientUserId() ? R.string.Remove : R.string.Delete));
             options.add(OPTION_DELETE);
@@ -47542,9 +47578,11 @@ public class ChatActivity extends BaseFragment implements
                 icons.add(deleteIconRes);
             }
         } else if (type == 20) {
-            items.add(LocaleController.getString(R.string.Retry));
-            options.add(OPTION_RETRY);
-            icons.add(R.drawable.msg_retry);
+            if (!org.puregram.messages.LocalCreator.isLocal(selectedObject)) { // PURE
+                items.add(LocaleController.getString(R.string.Retry));
+                options.add(OPTION_RETRY);
+                icons.add(R.drawable.msg_retry);
+            }
             if (!noforwardsOrPaidMedia || isEphemeral) {
                 items.add(LocaleController.getString(R.string.Copy));
                 options.add(OPTION_COPY);
@@ -48217,7 +48255,7 @@ public class ChatActivity extends BaseFragment implements
         if (actionBarSearchTags != null) {
             fadeHeight += dp(28 + 7) * actionBarSearchTags.shownT;
         }
-        fadeHeight += dp(36 + 7) * getHashtagTabsShownT();
+        fadeHeight += dp(36 + 7) * getHashtagTabsShownT() + pureBookmarksHeight(); // PURE
 
         chatActivityFadeView.setFadeZoneTop((int) fadeHeight);
     }
@@ -48230,7 +48268,7 @@ public class ChatActivity extends BaseFragment implements
         final int top = AndroidUtilities.statusBarHeight + ActionBar.getCurrentActionBarHeight() + dp(2)
             + ((int) getTopPanelHeightWithPadding(dp(7)))
             + (actionBarSearchTags != null ? dp((28 + 7) * actionBarSearchTags.shownT) : 0)
-            + dp((36 + 7) * getHashtagTabsShownT());
+            + dp((36 + 7) * getHashtagTabsShownT()) + (int) pureBookmarksHeight(); // PURE
 
         final int bottom = (int) windowInsetsStateHolder.getAnimatedMaxBottomInset() + dp(60);
         if (messagesSearchListView != null) {

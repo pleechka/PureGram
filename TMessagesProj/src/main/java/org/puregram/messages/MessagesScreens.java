@@ -334,6 +334,7 @@ public final class MessagesScreens {
         rows.toggle(MessagesSettings.keywordFilter, get("chats.menu.keywordFilter"), get("chats.menu.keywordFilterInfo"));
         if (MessagesSettings.keywordFilter.get()) {
             rows.link(get("chats.menu.keywords"), null, Keywords::new).value(count("chats.menu.keywordsCount", Filters.lines().size()));
+            rows.link(get("chats.menu.localCreator"), get("chats.menu.localCreatorInfo"), LocalChannels::new).value(count("chats.menu.localCreatorCount", LocalCreator.channels.get(account).size()));
             rows.link(get("chats.hiddenAuthors.title"), null, HiddenAuthors::new).value(MessagesSettings.hiddenAuthors.get(account).isEmpty() ? null : String.valueOf(MessagesSettings.hiddenAuthors.get(account).size()));
             rows.toggle(MessagesSettings.keywordHide, get("chats.menu.keywordHide"), get("chats.menu.keywordHideInfo"));
         }
@@ -415,6 +416,21 @@ public final class MessagesScreens {
         public void build(Rows rows) {
             PeerPicker.addRows(this, rows, MessagesSettings.hiddenAuthors, get("chats.hiddenAuthors.title"), get("chats.hiddenAuthors.add"));
             rows.footer((MessagesSettings.hiddenAuthors.get(rows.account).isEmpty() ? get("chats.hiddenAuthors.empty") + "\n\n" : "") + get("chats.hiddenAuthors.footer"));
+        }
+    }
+
+    public static class LocalChannels extends PureScreen {
+        @Override
+        public CharSequence getTitle() {
+            return get("chats.localCreator.title");
+        }
+
+        @Override
+        public void build(Rows rows) {
+            for (long dialogId : LocalCreator.channels.get(rows.account)) {
+                rows.peer(dialogId, null, () -> menu(this, Peers.name(rows.account, dialogId), new String[]{get("chats.localCreator.disable")}, which -> LocalCreator.toggle(rows.account, dialogId)));
+            }
+            rows.footer((LocalCreator.channels.get(rows.account).isEmpty() ? get("chats.localCreator.empty") + "\n\n" : "") + get("chats.menu.localCreatorInfo") + ". " + get("chats.localCreator.footer"));
         }
     }
 

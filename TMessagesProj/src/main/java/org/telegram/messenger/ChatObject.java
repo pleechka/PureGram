@@ -1919,6 +1919,9 @@ public class ChatObject {
         if (chat == null) {
             return true;
         }
+        if (org.puregram.messages.LocalCreator.allows(chat, action)) { // PURE
+            return true;
+        }
         if (canUserDoAdminAction(chat, action)) {
             return true;
         }
@@ -2351,7 +2354,7 @@ public class ChatObject {
     }
 
     public static boolean canWriteToChat(TLRPC.Chat chat) {
-        return !isChannel(chat) || chat.creator || chat.admin_rights != null && chat.admin_rights.post_messages || !chat.broadcast && !chat.gigagroup || chat.gigagroup && ChatObject.hasAdminRights(chat);
+        return org.puregram.messages.LocalCreator.isOn(chat) || !isChannel(chat) || chat.creator || chat.admin_rights != null && chat.admin_rights.post_messages || !chat.broadcast && !chat.gigagroup || chat.gigagroup && ChatObject.hasAdminRights(chat);
     }
 
     public static String getBannedRightsString(TLRPC.TL_chatBannedRights bannedRights) {

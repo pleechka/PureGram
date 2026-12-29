@@ -47,6 +47,11 @@ public final class Outgoing {
         if (params.document != null) {
             AnonymousStickers.apply(account, params);
         }
+        transform(account, params);
+        DeletedReply.apply(account, params);
+    }
+
+    private static void transform(int account, SendMessagesHelper.SendMessageParams params) {
         if (verbatim || params.richMessage != null || params.peer == 0) {
             return;
         }

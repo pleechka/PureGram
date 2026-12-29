@@ -10567,7 +10567,7 @@ public class MessageObject {
     }
 
     public boolean canSetReaction() {
-        if (isEphemeral()) {
+        if (isEphemeral() || org.puregram.messages.LocalCreator.isLocal(this)) { // PURE
             return false;
         }
         if (messageOwner instanceof TLRPC.TL_messageService)
