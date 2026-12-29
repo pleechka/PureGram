@@ -26,6 +26,7 @@ android {
     buildToolsVersion '36.0.0'
 
     defaultConfig.applicationId = APP_PACKAGE
+    defaultConfig.manifestPlaceholders["PUREGRAM_MAPS_KEY"] = System.getenv("PUREGRAM_MAPS_KEY") ?: ""
 
 
     lint {
@@ -53,7 +54,7 @@ android {
         }
 
         release {
-            storeFile file("../TMessagesProj/config/release.keystore")
+            storeFile file(System.getenv("PUREGRAM_KEYSTORE") ?: "../TMessagesProj/config/release.keystore")
             storePassword RELEASE_STORE_PASSWORD
             keyAlias RELEASE_KEY_ALIAS
             keyPassword RELEASE_KEY_PASSWORD
@@ -126,7 +127,7 @@ android {
         }
         afat {
             ndk {
-                abiFilters "armeabi-v7a", "arm64-v8a", "x86", "x86_64"
+                abiFilters.addAll(PUREGRAM_ABIS.split(","))
             }
             sourceSets.debug {
                 manifest.srcFile '../TMessagesProj/config/debug/AndroidManifest_SDK23.xml'
@@ -177,4 +178,6 @@ telegramApp {
     apkName = "app.apk"
 }
 
-apply plugin: 'com.google.gms.google-services'
+if (file('google-services.json').exists()) {
+    apply plugin: 'com.google.gms.google-services'
+}

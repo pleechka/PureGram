@@ -1,46 +1,43 @@
-## Telegram messenger for Android
+# PureGram for Android
 
-[Telegram](https://telegram.org) is a messaging app with a focus on speed and security. It’s superfast, simple and free.
-This repo contains the official source code for [Telegram App for Android](https://play.google.com/store/apps/details?id=org.telegram.messenger).
+A fork of the official [Telegram for Android](https://github.com/DrKLO/Telegram), version 13.4.6. It is an unofficial
+client and is not affiliated with Telegram. The iPhone version is on the branch
+[main](https://github.com/pleechka/PureGram).
 
-## Creating your Telegram Application
+**State: preparation.** The app has its own name, application id, icon and keys. PureGram's functions are not in it yet;
+the order in which they come is in [PLAN.ru.md](PLAN.ru.md) (Russian).
 
-We welcome all developers to use our API and source code to create applications on our platform.
-There are several things we require from **all developers** for the moment.
+## Build on GitHub
 
-1. [**Obtain your own api_id**](https://core.telegram.org/api/obtaining_api_id) for your application.
-2. Please **do not** use the name Telegram for your app — or make sure your users understand that it is unofficial.
-3. Kindly **do not** use our standard logo (white paper plane in a blue circle) as your app's logo.
-3. Please study our [**security guidelines**](https://core.telegram.org/mtproto/security_guidelines) and take good care of your users' data and privacy.
-4. Please remember to publish **your** code too in order to comply with the licences.
+**Actions → Build PureGram APK** on the main branch builds this branch and puts the APK into a draft release. It takes
+the secrets `TELEGRAM_API_ID` and `TELEGRAM_API_HASH` ([my.telegram.org](https://my.telegram.org)). To let a new APK
+install over the old one, add your own signing key: `ANDROID_KEYSTORE` (the file in base64),
+`ANDROID_KEYSTORE_PASSWORD` and `ANDROID_KEY_ALIAS`. Do not publish the draft: the keys can be read out of any APK.
 
-### API, Protocol documentation
+## Build on a computer
 
-Telegram API manuals: https://core.telegram.org/api
+Android Studio 2025.1.4, Android SDK 36, NDK 27.2.12479018, CMake 3.22.1, JDK 17.
 
-MTproto protocol manuals: https://core.telegram.org/mtproto
+1. `git clone --branch android --recursive --shallow-submodules https://github.com/pleechka/PureGram.git`
+2. Put your keys into `local.properties`: `PUREGRAM_API_ID=…` and `PUREGRAM_API_HASH=…`.
+3. `./gradlew :TMessagesProj_App:assembleAfatRelease`
 
-### Compilation Guide
+`PUREGRAM_ABIS` in `gradle.properties` sets the processors: only 64-bit ARM by default, which every phone of the last
+years has.
 
-**Note**: In order to support [reproducible builds](https://core.telegram.org/reproducible-builds), this repo contains dummy release.keystore,  google-services.json and filled variables inside BuildVars.java. Before publishing your own APKs please make sure to replace all these files with your own.
+## Optional
 
-You will require Android Studio 2025.1.4, Android NDK 27.2.12479018 and Android SDK 36.
+- **Push notifications** need a Firebase project with the application id `org.puregram.android`: put its
+  `google-services.json` into `TMessagesProj_App` and add the project's key to your app on my.telegram.org. Without it
+  the app keeps its own connection in the background.
+- **Maps** need a Google Maps key in the variable `PUREGRAM_MAPS_KEY`.
 
-1. Clone the Telegram source code with its submodules:
-   ```bash
-   git clone --recursive --shallow-submodules https://github.com/DrKLO/Telegram.git Telegram
-   ```
-   In case you forgot the `--recursive` flag, change to the `Telegram` directory and run:
-   ```bash
-   git submodule init && git submodule update --init --recursive --depth=1
-   ```
-2. Copy your release.keystore into TMessagesProj/config
-3. Fill out RELEASE_KEY_PASSWORD, RELEASE_KEY_ALIAS, RELEASE_STORE_PASSWORD in gradle.properties to access your  release.keystore
-4.  Go to https://console.firebase.google.com/, create two android apps with application IDs org.telegram.messenger and org.telegram.messenger.beta, turn on firebase messaging and download google-services.json, which should be copied to the same folder as TMessagesProj.
-5. Open the project in the Studio (note that it should be opened, NOT imported).
-6. Fill out values in TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java – there’s a link for each of the variables showing where and which data to obtain.
-7. You are ready to compile Telegram.
+## Updating to a new Telegram
 
-### Localization
+The branch `android-upstream` holds the unchanged official sources, one commit for each version. Commit the next version
+there and merge that branch into `android`.
 
-We moved all translations to https://translations.telegram.org/en/android/. Please use it.
+## License
+
+GNU GPL version 2 or later, see [LICENSE](LICENSE). Based on Telegram for Android, © Nikolai Kudashov, changed since
+December 2026.

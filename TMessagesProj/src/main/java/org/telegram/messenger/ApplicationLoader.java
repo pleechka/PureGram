@@ -391,6 +391,9 @@ public class ApplicationLoader extends Application {
 
     public static void startPushService() {
         SharedPreferences preferences = MessagesController.getGlobalNotificationsSettings();
+        if (!BuildConfig.PUREGRAM_PUSH && !preferences.contains("pushService")) {
+            preferences.edit().putBoolean("pushService", true).putBoolean("pushConnection", true).commit();
+        }
         boolean enabled;
         if (preferences.contains("pushService")) {
             enabled = preferences.getBoolean("pushService", true);

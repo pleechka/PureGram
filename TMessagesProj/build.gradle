@@ -158,6 +158,11 @@ android {
     defaultConfig {
         minSdk 23
 
+        ndk.abiFilters.addAll(PUREGRAM_ABIS.split(","))
+        buildConfigField "int", "PUREGRAM_API_ID", pureGramSetting("PUREGRAM_API_ID", "0")
+        buildConfigField "String", "PUREGRAM_API_HASH", "\"" + pureGramSetting("PUREGRAM_API_HASH", "") + "\""
+        buildConfigField "boolean", "PUREGRAM_PUSH", "" + rootProject.file("TMessagesProj_App/google-services.json").exists()
+
         vectorDrawables.generatedDensities = ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi']
 
         multiDexEnabled true
@@ -265,7 +270,10 @@ def getProps(String propName) {
         return "";
     }
 }
-apply plugin: 'com.google.gms.google-services'
+
+def pureGramSetting(String name, String fallback) {
+    return System.getenv(name) ?: getProps(name) ?: fallback
+}
 
 task checkVisibility {
     doFirst {
