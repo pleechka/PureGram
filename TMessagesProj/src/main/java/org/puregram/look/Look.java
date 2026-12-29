@@ -209,8 +209,8 @@ public final class Look {
         if (container != null) {
             container.pureHide(LookSettings.hideTitle.get(), LookSettings.hideAvatar.get());
         }
-        if (LookSettings.hideBack.get() && actionBar != null && actionBar.getBackButton() != null) {
-            actionBar.getBackButton().setAlpha(0f);
+        if (actionBar != null) {
+            actionBar.pureHide(LookSettings.hideBack.get(), container != null && LookSettings.hideTitle.get() && LookSettings.hideAvatar.get());
         }
     }
 

@@ -2431,6 +2431,30 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
     }
 
     public boolean doNotDrawGlassMenu;
+    private boolean pureNoBack; // PURE
+    private boolean pureNoTitle; // PURE
+
+    public void pureHide(boolean back, boolean title) { // PURE
+        if (pureNoBack && !back) {
+            pureSetBackAlpha(1f);
+        }
+        if (pureNoTitle && !title && glassDrawable != null) {
+            glassDrawable.setAlpha(255);
+        }
+        pureNoBack = back;
+        pureNoTitle = title;
+        invalidate();
+    }
+
+    private void pureSetBackAlpha(float alpha) { // PURE
+        if (backButtonImageView != null) {
+            backButtonImageView.setAlpha(alpha);
+        }
+        if (glassDrawableBack != null) {
+            glassDrawableBack.setAlpha((int) (255 * alpha));
+        }
+    }
+
     private boolean drawGlassTitle = true;
 
     public void setDrawGlassTitle(boolean draw) {
@@ -2486,6 +2510,12 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
         final int s = dp(46);
 
         final float actionModeFactor = getActionModeFactor();
+        if (pureNoBack) { // PURE
+            pureSetBackAlpha(Math.max(searchFactor, actionModeFactor));
+        }
+        if (pureNoTitle && glassDrawable != null) { // PURE
+            glassDrawable.setAlpha((int) (255 * Math.max(searchFactor, actionModeFactor)));
+        }
         final int menuWidthA = hasForcedMenuWidth ? forcedMenuWidth : (int) animatorMenuItemsWidth.getFactor();
         final int menuWidth = hasForcedMenuMinWidth ? Math.max((int) (forcedMenuMinWidth * (1f - searchFactor)), menuWidthA) : menuWidthA;
 

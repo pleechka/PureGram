@@ -56,7 +56,7 @@ public final class SelfCheck {
     private static final long BOT = 5000000003L;
     private static final long GROUP = 5000000010L;
     private static final long CHANNEL = 5000000011L;
-    private static final String[] KEPT = {"security.", "vless.", "usage.", "networkSpoof.", "smoothness.", "antiDelete.exclude", "ghostMode.warn"};
+    private static final String[] KEPT = {"security.", "vless.", "usage.", "networkSpoof.", "smoothness.", "antiDelete.exclude", "ghostMode.warn", "appearance.chatTopBar.", "interface.chatList.hidePreview", "interface.tabBar.hide"};
 
     private static boolean started;
 
@@ -82,6 +82,7 @@ public final class SelfCheck {
     private final int mode;
     private int lastId = 100;
     private int asked;
+    private boolean touched;
     private long deadline;
     private final int now = ConnectionsManager.getInstance(0).getCurrentTime();
     private String current = "start";
@@ -204,6 +205,7 @@ public final class SelfCheck {
 
     private void touch(String name, String how, Callable<View> target) {
         step(name, 50, () -> {
+            touched = false;
             final View view = target.call();
             if (view == null || view.getWidth() == 0) {
                 Log.i(TAG, "SKIP " + name);
@@ -215,13 +217,18 @@ public final class SelfCheck {
             if (view instanceof ChatMessageCell) {
                 x = place[0] + (((ChatMessageCell) view).getBackgroundDrawableLeft() + ((ChatMessageCell) view).getBackgroundDrawableRight()) / 2;
             }
+            touched = true;
             ask(how + " " + x + " " + (place[1] + view.getHeight() / 2));
         });
         shot(name);
     }
 
     private void back() {
-        step("back", 50, () -> ask("BACK"));
+        step("back", 50, () -> {
+            if (touched) {
+                ask("BACK");
+            }
+        });
         step("back", 700, () -> {
         });
     }
@@ -274,6 +281,15 @@ public final class SelfCheck {
         return items.isEmpty() ? null : items.get(items.size() - 1);
     }
 
+    private static void tab(int index) {
+        final ArrayList<GlassTabView> tabs = all(GlassTabView.class);
+        if (index < tabs.size()) {
+            tabs.get(index).performClick();
+        } else {
+            Log.i(TAG, "SKIP tab " + index);
+        }
+    }
+
     private static ChatActivity chat() {
         return (ChatActivity) LaunchActivity.getLastFragment();
     }
@@ -286,12 +302,12 @@ public final class SelfCheck {
         back();
         for (int i = 1; i < 4; i++) {
             final int index = i;
-            step("tab " + index, 2000, () -> all(GlassTabView.class).get(index).performClick());
+            step("tab " + index, 2000, () -> tab(index));
             shot("tab " + index);
             step("tab end " + index, 1000, SelfCheck::scrollToEnd);
             shot("tab end " + index);
         }
-        step("first tab", 1500, () -> all(GlassTabView.class).get(0).performClick());
+        step("first tab", 1500, () -> tab(0));
 
         open("private chat", () -> ChatActivity.of(FRIEND), () -> {
             for (int i = 0; i < 5; i++) {
