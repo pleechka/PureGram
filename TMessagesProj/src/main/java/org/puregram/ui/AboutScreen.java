@@ -18,7 +18,7 @@ public class AboutScreen extends PureScreen {
 
     @Override
     public void build(Rows rows) {
-        final String version = BuildVars.BUILD_VERSION_STRING + " (" + org.telegram.messenger.SharedConfig.buildVersion() + ")";
+        final String version = BuildVars.BUILD_VERSION_STRING + " (" + org.telegram.messenger.SharedConfig.buildVersion() / 10 + ")";
         rows.action(get("menu.about.version"), null, () -> {
             AndroidUtilities.addToClipboard(version);
             toast(get("menu.about.versionCopied"));
