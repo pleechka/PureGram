@@ -8,6 +8,7 @@ import org.puregram.camera.CameraScreens;
 import org.puregram.camera.MaskStudio;
 import org.puregram.export.ExportScreens;
 import org.puregram.ghost.GhostScreens;
+import org.puregram.icons.IconPackScreens;
 import org.puregram.media.MediaScreens;
 import org.puregram.look.LookScreens;
 import org.puregram.messages.MessagesScreens;
@@ -77,6 +78,7 @@ public final class Screens {
         list.add(new Entry(panels + " › " + get("interface.tabBar.organizerTitle"), ShellScreens.TabsScreen::new));
         list.add(new Entry(panels + " › " + get("interface.menu.inputEditor"), ShellScreens.InputPlace::new));
         list.add(new Entry(appearance + " › " + get("menu.tab.appearance.icons"), ShellScreens.Icons::new));
+        list.add(new Entry(appearance + " › " + get("menu.tab.appearance.icons") + " › " + get("interface.iconPacks.title"), IconPackScreens.Packs::new));
         list.add(new Entry(appearance + " › " + get("menu.tab.appearance.themeBackground"), LookScreens.Background::new));
         list.add(new Entry(appearance + " › " + get("menu.tab.appearance.profileSettings"), LookScreens.Profile::new));
         final String media = get("menu.category.media");

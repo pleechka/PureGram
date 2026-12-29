@@ -412,8 +412,14 @@ public class ApplicationLoader extends Application {
     }
 
     @Override
+    public android.content.res.Resources getResources() { // PURE
+        return org.puregram.icons.IconPacks.wrap(this, super.getResources());
+    }
+
+    @Override
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
+        org.puregram.icons.IconPacks.onConfiguration(); // PURE
         // The widget engine's isolated process skips the client's start in onCreate, and so does every callback after it.
         if (org.telegram.utils.twidget.WidgetEngineService.isEngineProcess()) {
             return;

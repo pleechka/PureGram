@@ -16,6 +16,7 @@ import android.widget.FrameLayout;
 
 import org.puregram.extras.Extras;
 import org.puregram.core.Peers;
+import org.puregram.icons.IconPackScreens;
 import org.puregram.security.SecretFolder;
 import org.puregram.ui.PeerPicker;
 import org.puregram.ui.Prompt;
@@ -91,6 +92,7 @@ public final class ShellScreens {
             rows.choice(ShellSettings.avatarScale, get("interface.menu.avatarScale"), null, AVATARS, percents(AVATARS));
             rows.toggle(ShellSettings.senderAvatars, get("interface.menu.senderAvatars"), get("interface.menu.senderAvatarsInfo"));
             rows.toggle(ShellSettings.hideEmojiStatus, get("interface.menu.hideEmojiStatus"), null);
+            rows.toggle(ShellSettings.hideSearchField, get("interface.menu.hideSearchField"), get("android.interface.hideSearchInfo"));
             rows.toggle(ShellSettings.searchById, get("interface.menu.searchById"), get("interface.menu.searchByIdInfo"));
             rows.toggle(ShellSettings.hideConnectionText, get("interface.menu.hideConnectionText"), get("interface.menu.hideConnectionTextInfo"));
             rows.toggle(ShellSettings.hideProxySponsor, get("interface.menu.hideProxySponsor"), get("interface.menu.hideProxySponsorInfo"));
@@ -132,6 +134,7 @@ public final class ShellScreens {
             }
             rows.link(get("interface.folderIcons.title"), get("interface.folderIcons.info"), FolderIcons::new);
             rows.toggle(ShellSettings.rememberLastFolder, get("interface.menu.rememberLastFolder"), get("interface.menu.rememberLastFolderInfo"));
+            rows.toggle(ShellSettings.foldersAtBottom, get("interface.menu.foldersAtBottom"), get("interface.menu.foldersAtBottomInfo"));
             rows.toggle(ShellSettings.compactFolders, get("interface.menu.compactFolderTabs"), null);
             rows.slider(ShellSettings.folderBarHeight, get("interface.menu.folderBarHeight"), 0, 24, 2, value -> value == 0 ? get("interface.menu.offLabel") : "+" + points(value));
             rows.footer(get("android.interface.foldersRestart"));
@@ -261,6 +264,7 @@ public final class ShellScreens {
             rows.header(get("interface.menu.tabBarHeader"));
             rows.link(get("interface.tabBar.organizerTitle"), get("interface.menu.tabOrganizerInfo"), TabsScreen::new).keywords(get("interface.menu.tabKeywords")).value(Tabs.summary());
             rows.toggle(ShellSettings.hideTabTitles, get("interface.menu.hideTabTitles"), get("interface.menu.hideTabTitlesInfo"));
+            rows.toggle(ShellSettings.tabBarSearch, get("interface.menu.tabBarSearch"), get("interface.menu.tabBarSearchInfo"));
             rows.toggle(ShellSettings.wideTabBar, get("interface.menu.wideTabBar"), null);
             rows.toggle(ShellSettings.hideTabBar, get("interface.menu.hideTabBar"), get("interface.menu.hideTabBarInfo"));
             if (!ShellSettings.hideTabBar.get()) {
@@ -743,6 +747,8 @@ public final class ShellScreens {
                 rows.view(icons);
             }
             rows.footer(get("android.interface.iconFooter"));
+            rows.link(get("interface.iconPacks.title"), get("interface.menu.iconPacksInfo"), IconPackScreens.Packs::new).keywords(get("interface.menu.iconPacksKeywords"));
+            rows.gap();
         }
     }
 }

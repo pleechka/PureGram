@@ -1,10 +1,23 @@
 package org.puregram.shell;
 
 import static org.puregram.core.PureStrings.get;
+import static org.telegram.messenger.AndroidUtilities.dp;
+
+import android.content.Context;
+import android.graphics.PorterDuff;
+import android.graphics.PorterDuffColorFilter;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 
 import org.puregram.core.Setting;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
+import org.telegram.ui.ActionBar.Theme;
+import org.telegram.ui.Components.LayoutHelper;
+import org.telegram.ui.Components.ScaleStateListAnimator;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -28,6 +41,7 @@ public final class Tabs {
     public static final int LIFT = barHidden ? 0 : clamp(ShellSettings.tabBarLift.get(), 60);
     public static final int BOTTOM = barHidden ? 0 : MARGIN + LIFT;
     public static final int FULL = BAR + LIFT;
+    public static final boolean SEARCH = !barHidden && ShellSettings.tabBarSearch.get();
     public static final int WIDTH = ShellSettings.wideTabBar.get() ? 2000 : 328 + MARGIN * 2;
 
     private Tabs() {
@@ -153,6 +167,38 @@ public final class Tabs {
             }
         }
         return result;
+    }
+
+    public static View searchButton(Context context, Theme.ResourcesProvider resources, Runnable open) {
+        final FrameLayout layout = new FrameLayout(context);
+        final ImageView image = new ImageView(context);
+        image.setScaleType(ImageView.ScaleType.CENTER);
+        image.setImageResource(R.drawable.outline_header_search);
+        image.setContentDescription(LocaleController.getString(R.string.Search));
+        image.setOnClickListener(v -> open.run());
+        ScaleStateListAnimator.apply(image);
+        layout.addView(image, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.CENTER, MARGIN, MARGIN, MARGIN, MARGIN));
+        colorSearch(layout, resources);
+        return layout;
+    }
+
+    public static void colorSearch(View button, Theme.ResourcesProvider resources) {
+        final ImageView image = (ImageView) ((FrameLayout) button).getChildAt(0);
+        image.setColorFilter(new PorterDuffColorFilter(Theme.getColor(Theme.key_glass_tabUnselected, resources), PorterDuff.Mode.SRC_IN));
+        image.setBackground(Theme.createSelectorDrawable(Theme.getColor(Theme.key_listSelector, resources), 1, dp(HEIGHT / 2f)));
+    }
+
+    public static View withSearch(Context context, View tabs, View search) {
+        final LinearLayout row = new LinearLayout(context);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER);
+        row.setClipChildren(false);
+        row.setClipToPadding(false);
+        row.addView(tabs, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1));
+        final LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(dp(BAR), LinearLayout.LayoutParams.MATCH_PARENT);
+        params.leftMargin = -dp(MARGIN);
+        row.addView(search, params);
+        return row;
     }
 
     public static CharSequence summary() {

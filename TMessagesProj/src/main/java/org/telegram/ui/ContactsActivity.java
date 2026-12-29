@@ -1372,6 +1372,15 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
 
     private boolean lastIsEmpty;
 
+    @Override
+    public boolean pureOpenSearch() { // PURE
+        if (simpleActionBar == null || simpleActionBar.isSearchFieldVisible()) {
+            return false;
+        }
+        simpleActionBar.openSearchField("", true);
+        return true;
+    }
+
     private void checkUi_searchFieldHint() {
         final boolean isEmpty = listViewAdapter != null && listViewAdapter.isEmpty();
 

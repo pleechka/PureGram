@@ -14,7 +14,7 @@ import org.telegram.ui.Components.UniversalAdapter;
 
 import java.util.ArrayList;
 
-abstract class Reorder extends PureScreen {
+public abstract class Reorder extends PureScreen {
 
     abstract int movable();
 
@@ -50,7 +50,7 @@ abstract class Reorder extends PureScreen {
         items.addAll(all.subList(count, all.size()));
     }
 
-    static void menu(PureScreen screen, CharSequence title, CharSequence[] names, Runnable... actions) {
+    public static void menu(PureScreen screen, CharSequence title, CharSequence[] names, Runnable... actions) {
         if (screen.getParentActivity() == null) {
             return;
         }

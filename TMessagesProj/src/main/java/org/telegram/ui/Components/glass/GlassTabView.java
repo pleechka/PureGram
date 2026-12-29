@@ -505,9 +505,15 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
 
     private float pureShift; // PURE
 
-    public void pureTab(String title) {
+    public void pureTab(String title, String icon) {
         if (!TextUtils.isEmpty(title)) {
             textView.setText(title);
+        }
+        final android.graphics.drawable.Drawable own = icon == null ? null : org.puregram.icons.IconPacks.icon(icon, 24);
+        if (own != null) {
+            tabAnimation = null;
+            imageView.clearAnimationDrawable();
+            imageView.setImageDrawable(own);
         }
         final int inner = org.puregram.shell.Tabs.HEIGHT - 8;
         if (org.puregram.shell.Tabs.titlesHidden()) {

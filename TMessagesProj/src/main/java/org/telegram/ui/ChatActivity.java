@@ -47070,6 +47070,12 @@ public class ChatActivity extends BaseFragment implements
             } else {
                 scrimPopupContainerLayout.setVisibility(View.GONE);
             }
+            if (!tags) { // PURE
+                forceBottom |= org.puregram.shell.Reactions.fillMenu(getContext(), themeDelegate, scrimPopupContainerLayout, reactionObj, () -> {
+                    closeMenu();
+                    BulletinFactory.of(this).createSimpleBulletin(R.raw.done, org.puregram.core.PureStrings.get("interface.reactions.addedToSet")).show();
+                });
+            }
 
             scrimPopupWindow = new ActionBarPopupWindow(scrimPopupContainerLayout, LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT) {
                 @Override

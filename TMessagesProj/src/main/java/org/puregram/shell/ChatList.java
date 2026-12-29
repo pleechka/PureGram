@@ -18,6 +18,7 @@ import java.util.ArrayList;
 
 public final class ChatList {
 
+    public static final boolean SEARCH_HIDDEN = ShellSettings.hideSearchField.get();
     private static float row = readRow();
     private static float avatar = readAvatar();
 

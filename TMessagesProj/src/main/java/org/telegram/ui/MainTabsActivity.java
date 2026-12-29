@@ -150,6 +150,8 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
     private UpdateLayoutWrapper updateLayoutWrapper;
     private FrameLayout tabsViewWrapper;
+    private View pureSearch; // PURE
+    private BlurredBackgroundDrawable pureSearchBackground; // PURE
     private MainTabsLayout tabsView;
     private BlurredBackgroundDrawable tabsViewBackground;
     private View fadeView;
@@ -380,12 +382,12 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         tabs[INDEX_SETTINGS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.SETTINGS, R.string.Settings);
         tabs[INDEX_CALLS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CALLS, R.string.MainTabsCalls);
         tabs[INDEX_PROFILE] = GlassTabView.createAvatar(context, resourceProvider, currentAccount, R.string.MainTabsProfile);
-        tabs[INDEX_CHATS].pureTab(org.puregram.shell.Tabs.title(org.puregram.shell.Tabs.CHATS)); // PURE
-        tabs[INDEX_NEWS].pureTab(org.puregram.shell.Tabs.title(org.puregram.shell.Tabs.CONTACTS));
-        tabs[INDEX_CONTACTS].pureTab(org.puregram.shell.Tabs.title(org.puregram.shell.Tabs.CONTACTS));
-        tabs[INDEX_SETTINGS].pureTab(org.puregram.shell.Tabs.title(org.puregram.shell.Tabs.SETTINGS));
-        tabs[INDEX_CALLS].pureTab(org.puregram.shell.Tabs.title(org.puregram.shell.Tabs.SETTINGS));
-        tabs[INDEX_PROFILE].pureTab(org.puregram.shell.Tabs.title(org.puregram.shell.Tabs.PROFILE));
+        tabs[INDEX_CHATS].pureTab(org.puregram.shell.Tabs.title(org.puregram.shell.Tabs.CHATS), "tabs_chats_24"); // PURE
+        tabs[INDEX_NEWS].pureTab(org.puregram.shell.Tabs.title(org.puregram.shell.Tabs.CONTACTS), null);
+        tabs[INDEX_CONTACTS].pureTab(org.puregram.shell.Tabs.title(org.puregram.shell.Tabs.CONTACTS), "tabs_contacts_24");
+        tabs[INDEX_SETTINGS].pureTab(org.puregram.shell.Tabs.title(org.puregram.shell.Tabs.SETTINGS), "msg_settings");
+        tabs[INDEX_CALLS].pureTab(org.puregram.shell.Tabs.title(org.puregram.shell.Tabs.SETTINGS), "tabs_calls_24");
+        tabs[INDEX_PROFILE].pureTab(org.puregram.shell.Tabs.title(org.puregram.shell.Tabs.PROFILE), null);
         tabs[INDEX_CHATS].setOnLongClickListener(this::openFoldersSelector);
         tabs[INDEX_NEWS].setOnLongClickListener(this::openNewsSettings);
         tabs[INDEX_CONTACTS].setOnLongClickListener(this::openContactsSelector);
@@ -455,7 +457,16 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
         tabsViewWrapper = new FrameLayout(context);
         tabsViewWrapper.setOnClickListener(v -> {});
-        tabsViewWrapper.addView(tabsView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, org.puregram.shell.Tabs.BAR, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL, 0, 0, 0, org.puregram.shell.Tabs.LIFT)); // PURE
+        if (org.puregram.shell.Tabs.SEARCH) { // PURE
+            pureSearch = org.puregram.shell.Tabs.searchButton(context, resourceProvider, this::pureOpenSearch);
+            pureSearchBackground = iBlur3FactoryGlass.create(pureSearch, BlurredBackgroundProviderImpl.mainTabs(resourceProvider));
+            pureSearchBackground.setRadius(dp(org.puregram.shell.Tabs.HEIGHT / 2f));
+            pureSearchBackground.setPadding(dp(DialogsActivity.MAIN_TABS_MARGIN - 0.334f));
+            pureSearch.setBackground(pureSearchBackground);
+            tabsViewWrapper.addView(org.puregram.shell.Tabs.withSearch(context, tabsView, pureSearch), LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, org.puregram.shell.Tabs.BAR, Gravity.BOTTOM, 0, 0, 0, org.puregram.shell.Tabs.LIFT));
+        } else {
+            tabsViewWrapper.addView(tabsView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, org.puregram.shell.Tabs.BAR, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL, 0, 0, 0, org.puregram.shell.Tabs.LIFT)); // PURE
+        }
         tabsViewWrapper.setClipToPadding(false);
         contentView.addView(tabsViewWrapper, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM));
 
@@ -470,6 +481,27 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         updateLayout();
         checkUnreadCount(false);
         return contentView;
+    }
+
+    private void pureOpenSearch() { // PURE
+        if (viewPager.isManualScrolling() || viewPager.isTouch()) {
+            return;
+        }
+        final BaseFragment fragment = getCurrentVisibleFragment();
+        if (fragment instanceof TabFragmentDelegate && ((TabFragmentDelegate) fragment).pureOpenSearch()) {
+            return;
+        }
+        if (fragment instanceof DialogsActivity) {
+            return;
+        }
+        selectTab(positionChats(), true);
+        viewPager.scrollToPosition(positionChats());
+        AndroidUtilities.runOnUIThread(() -> {
+            final BaseFragment chats = getCurrentVisibleFragment();
+            if (chats instanceof DialogsActivity) {
+                ((DialogsActivity) chats).pureOpenSearch();
+            }
+        }, 350);
     }
 
     private void checkUnreadCount(boolean animated) {
@@ -974,6 +1006,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
         }
 
+        default boolean pureOpenSearch() { // PURE
+            return false;
+        }
+
         default GlassSourceRenderNode getGlassSource() {
             return null;
         }
@@ -1273,6 +1309,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         tabsView.setEnabled(factor > 1);
         tabsView.setAlpha(factor);
         tabsView.setVisibility(factor > 0 ? View.VISIBLE : View.GONE);
+        if (pureSearch != null) { // PURE
+            pureSearch.setAlpha(factor);
+            pureSearch.setVisibility(factor > 0 ? View.VISIBLE : View.GONE);
+        }
     }
 
     @Override
@@ -1447,6 +1487,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         blur3_updateFadeColors();
         if (tabsViewBackground != null) {
             tabsViewBackground.updateColors();
+        }
+        if (pureSearchBackground != null) { // PURE
+            pureSearchBackground.updateColors();
+            org.puregram.shell.Tabs.colorSearch(pureSearch, resourceProvider);
         }
         blur3_invalidateBlur();
         if (fadeView != null) {

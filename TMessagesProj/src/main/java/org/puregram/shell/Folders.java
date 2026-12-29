@@ -59,6 +59,7 @@ public final class Folders {
     }
 
     public static final float TAB_PADDING = ShellSettings.compactFolders.get() ? 14 : 24;
+    public static final boolean BELOW = ShellSettings.foldersAtBottom.get();
     public static final int HEIGHT = 36 + Math.max(0, Math.min(24, ShellSettings.folderBarHeight.get()));
 
     private Folders() {

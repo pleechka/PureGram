@@ -16,6 +16,7 @@ public final class ShellSettings {
     public static final Setting.Bool hideStoryRings = flag("chatList.hideStoryRings");
     public static final Setting.Bool hideProxySponsor = flag("chatList.hideProxySponsor");
     public static final Setting.Bool hideConnectionText = flag("chatList.hideConnectionText");
+    public static final Setting.Bool hideSearchField = flag("chatList.hideSearchField");
     public static final Setting.Bool searchById = new Setting.Bool("interface.chatList.searchById", true);
 
     public static final Setting.Str avatarCorners = new Setting.Str("interface.avatars.corners", "0", false);
@@ -28,6 +29,7 @@ public final class ShellSettings {
     public static final Setting.Bool rememberLastFolder = flag("folders.rememberLast");
     public static final Setting.Int lastFolder = new Setting.Int("interface.folders.lastFolder", 0, true);
     public static final Setting.Json folderIcons = new Setting.Json("interface.folders.icons", true);
+    public static final Setting.Bool foldersAtBottom = flag("folders.atBottom");
     public static final Setting.Bool folderIconsOnly = flag("folders.iconsOnly");
     public static final Setting.Int folderBarHeight = new Setting.Int("interface.folders.barHeightOffset", 0, false);
 
@@ -35,6 +37,7 @@ public final class ShellSettings {
     public static final Setting.Json tabTitles = new Setting.Json("interface.tabBar.titles", false);
     public static final Setting.Str hiddenTabs = new Setting.Str("interface.tabBar.hidden", "", false);
     public static final Setting.Bool hideTabTitles = flag("tabBar.hideTitles");
+    public static final Setting.Bool tabBarSearch = flag("tabBar.search");
     public static final Setting.Bool wideTabBar = flag("tabBar.wide");
     public static final Setting.Bool hideTabBar = flag("tabBar.hide");
     public static final Setting.Int tabBarHeight = new Setting.Int("interface.tabBar.heightOffset", 0, false);

@@ -416,6 +416,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
 
         instance = this;
         ApplicationLoader.postInitApplication();
+        org.puregram.icons.IconPacks.load(); // PURE
         AndroidUtilities.checkDisplaySize(this, getResources().getConfiguration());
         currentAccount = UserConfig.selectedAccount;
         if (BuildVars.DEBUG_VERSION || BuildVars.DEBUG_PRIVATE_VERSION) {
@@ -7404,7 +7405,13 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     }
 
     @Override
+    public android.content.res.Resources getResources() { // PURE
+        return org.puregram.icons.IconPacks.wrap(this, super.getResources());
+    }
+
+    @Override
     public void onConfigurationChanged(Configuration newConfig) {
+        org.puregram.icons.IconPacks.onConfiguration(); // PURE
         AndroidUtilities.checkDisplaySize(this, newConfig);
         orientationController.update();
         AndroidUtilities.setPreferredMaxRefreshRate(getWindow());

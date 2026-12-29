@@ -12,6 +12,7 @@ import org.puregram.export.ExportSettings;
 import org.puregram.export.Exports;
 import org.puregram.ghost.GhostPeek;
 import org.puregram.ghost.GhostSettings;
+import org.puregram.icons.IconPacks;
 import org.puregram.look.Look;
 import org.puregram.look.LookSettings;
 import org.puregram.messages.ChatHooks;
@@ -93,6 +94,7 @@ public final class PureGram {
         SecuritySettings.chatLock.get();
         LookSettings.bubbles.get();
         ShellSettings.compactList.get();
+        IconPacks.start();
         VoiceSettings.morph.get();
         CallSettings.record.get();
         MediaSettings.weakNetwork.get();

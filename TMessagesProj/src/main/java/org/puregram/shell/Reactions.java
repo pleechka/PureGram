@@ -1,9 +1,20 @@
 package org.puregram.shell;
 
+import android.content.Context;
+import android.view.View;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+
 import org.json.JSONArray;
+import org.puregram.core.PureStrings;
 import org.telegram.messenger.MediaDataController;
+import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.ui.ActionBar.ActionBarMenuSubItem;
+import org.telegram.ui.ActionBar.ActionBarPopupWindow;
+import org.telegram.ui.ActionBar.Theme;
+import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.Reactions.ReactionsLayoutInBubble.VisibleReaction;
 
 import java.util.ArrayList;
@@ -76,6 +87,42 @@ public final class Reactions {
             }
         }
         return added > 0 && !ShellSettings.appendReactions.get();
+    }
+
+    private static boolean canAdd(VisibleReaction reaction) {
+        final String key = key(reaction);
+        final ArrayList<String> list = list();
+        return ShellSettings.reactions.get() && key != null && !list.contains(key) && list.size() < MAX;
+    }
+
+    public static boolean fillMenu(Context context, Theme.ResourcesProvider resources, FrameLayout menu, VisibleReaction reaction, Runnable added) {
+        if (!canAdd(reaction)) {
+            return false;
+        }
+        final ActionBarMenuSubItem item = new ActionBarMenuSubItem(context, true, true, resources);
+        item.setTextAndIcon(PureStrings.get("interface.reactions.addToSet"), R.drawable.msg_add);
+        item.setOnClickListener(v -> {
+            if (add(reaction)) {
+                added.run();
+            }
+        });
+        final View content = menu.getChildCount() > 0 ? menu.getChildAt(0) : null;
+        if (content instanceof LinearLayout) {
+            final LinearLayout list = (LinearLayout) content;
+            list.addView(new ActionBarPopupWindow.GapView(context, resources), 0, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 8));
+            list.addView(item, 0, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 48));
+            return false;
+        }
+        final LinearLayout layout = new LinearLayout(context);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.addView(item, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 48));
+        if (content != null) {
+            menu.removeView(content);
+            layout.addView(content, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+        }
+        menu.addView(layout, LayoutHelper.createFrame(240, LayoutHelper.WRAP_CONTENT));
+        menu.setVisibility(View.VISIBLE);
+        return true;
     }
 
     public static boolean add(VisibleReaction reaction) {

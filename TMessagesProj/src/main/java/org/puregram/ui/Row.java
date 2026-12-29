@@ -30,6 +30,7 @@ public final class Row {
     public String keywords;
     public int icon;
     public android.graphics.drawable.Drawable picture;
+    public boolean glyph;
     public int iconTop;
     public int iconBottom;
     public boolean red;
@@ -70,6 +71,16 @@ public final class Row {
         this.iconTop = top;
         this.iconBottom = bottom;
         return this;
+    }
+
+    public Row glyph(android.graphics.drawable.Drawable picture) {
+        this.picture = picture;
+        this.glyph = true;
+        return this;
+    }
+
+    boolean hasPicture() {
+        return picture != null && !glyph;
     }
 
     public Row value(CharSequence value) {

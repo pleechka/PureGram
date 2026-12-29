@@ -152,6 +152,15 @@ import java.util.HashSet;
 
 public class SettingsActivity extends BaseFragment implements NotificationCenter.NotificationCenterDelegate, ImageUpdater.ImageUpdaterDelegate, MainTabsActivity.TabFragmentDelegate, FactorAnimator.Target {
 
+    @Override
+    public boolean pureOpenSearch() { // PURE
+        if (searchItem == null || searchItem.isSearchFieldVisible2()) {
+            return false;
+        }
+        searchItem.openSearch(true);
+        return true;
+    }
+
     private static final int ANIMATOR_ID_SEARCH_PAGE_VISIBLE = 0;
 
     private final BoolAnimator animatorSearchPageVisible = new BoolAnimator(ANIMATOR_ID_SEARCH_PAGE_VISIBLE,
