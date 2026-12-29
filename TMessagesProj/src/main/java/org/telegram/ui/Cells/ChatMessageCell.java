@@ -12310,7 +12310,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         } else if (SharedConfig.bubbleRadius >= 11) {
             pad += dp(1);
         }
-        return pad;
+        return pad + org.puregram.look.Bubbles.padding(); // PURE
     }
 
     int getExtraTimeX() {

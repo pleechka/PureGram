@@ -13,6 +13,9 @@ public final class LookSettings {
     public static final Setting.Int incomingRadius = new Setting.Int("appearance.bubbles.incomingRadius", 16);
     public static final Setting.Int outgoingRadius = new Setting.Int("appearance.bubbles.outgoingRadius", 16);
     public static final Setting.Int bubbleWidth = new Setting.Int("appearance.bubbles.width", 100);
+    public static final Setting.Int bubblePadding = new Setting.Int("appearance.bubbles.padding", 11);
+    public static final Setting.Str bubbleStyle = new Setting.Str("appearance.bubbles.style", "solid");
+    public static final Setting.Int bubbleGlass = new Setting.Int("appearance.bubbles.glassTransparency", 35);
     public static final Setting.Int bubbleOpacity = new Setting.Int("appearance.bubbles.backgroundOpacity", 100);
     public static final Setting.Int outlineOpacity = new Setting.Int("appearance.bubbles.outlineOpacity", 0);
     public static final Setting.Int outlineWidth = new Setting.Int("appearance.bubbles.outlineWidth", 1);

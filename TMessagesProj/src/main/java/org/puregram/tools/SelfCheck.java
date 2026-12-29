@@ -11,6 +11,7 @@ import android.view.ViewGroup;
 
 import org.puregram.core.PureStrings;
 import org.puregram.core.Setting;
+import org.puregram.look.LookSettings;
 import org.puregram.people.PeopleScreens;
 import org.puregram.shell.ShellScreens;
 import org.puregram.spy.FeedScreen;
@@ -138,6 +139,9 @@ public final class SelfCheck {
                 }
             }
             PureStrings.language.set("ru");
+            LookSettings.bubbleStyle.set("glass");
+            LookSettings.bubblePadding.set(18);
+            LookSettings.tripleTap.set("local");
             step("settings are on", 3000, () -> {
             });
             step("settings are on", 50, () -> Log.i(TAG, "DONE"));

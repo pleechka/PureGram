@@ -35,7 +35,7 @@ import java.util.ArrayList;
 
 public final class LookScreens {
 
-    private static final Setting<?>[] BUBBLES = {LookSettings.incomingRadius, LookSettings.outgoingRadius, LookSettings.bubbleWidth, LookSettings.bubbleOpacity, LookSettings.outlineOpacity, LookSettings.outlineWidth, LookSettings.outlineColor, LookSettings.hideTails};
+    private static final Setting<?>[] BUBBLES = {LookSettings.bubbleStyle, LookSettings.bubbleGlass, LookSettings.incomingRadius, LookSettings.outgoingRadius, LookSettings.bubblePadding, LookSettings.bubbleWidth, LookSettings.bubbleOpacity, LookSettings.outlineOpacity, LookSettings.outlineWidth, LookSettings.outlineColor, LookSettings.hideTails};
 
     private LookScreens() {
     }
@@ -234,12 +234,22 @@ public final class LookScreens {
             if (!LookSettings.bubbles.get()) {
                 return;
             }
+            rows.choice(LookSettings.bubbleStyle, get("appearance.bubbles.style"), null, new String[]{"solid", "glass"}, new String[]{get("appearance.bubbles.styleSolid"), get("appearance.bubbles.styleGlass")});
+            if (Bubbles.isGlass()) {
+                rows.slider(LookSettings.bubbleGlass, get("appearance.bubbles.glassTransparency"), 0, 100, 5, LookScreens::percent);
+                rows.footer(get("android.bubbles.glassInfo"));
+            } else {
+                rows.gap();
+            }
             rows.slider(LookSettings.incomingRadius, get("appearance.bubbles.incomingRadius"), 0, 16, 1, LookScreens::points);
             rows.slider(LookSettings.outgoingRadius, get("appearance.bubbles.outgoingRadius"), 0, 16, 1, LookScreens::points);
+            rows.slider(LookSettings.bubblePadding, get("appearance.bubbles.padding"), 4, 24, 1, LookScreens::points);
             rows.slider(LookSettings.bubbleWidth, get("appearance.bubbles.width"), 40, 100, 5, LookScreens::percent);
             rows.toggle(LookSettings.hideTails, get("appearance.bubbles.hideTails"), get("appearance.bubbles.hideTailsInfo"));
             rows.gap();
-            rows.slider(LookSettings.bubbleOpacity, get("appearance.bubbles.backgroundOpacity"), 0, 100, 5, LookScreens::percent);
+            if (!Bubbles.isGlass()) {
+                rows.slider(LookSettings.bubbleOpacity, get("appearance.bubbles.backgroundOpacity"), 0, 100, 5, LookScreens::percent);
+            }
             rows.slider(LookSettings.outlineOpacity, get("appearance.bubbles.outlineOpacity"), 0, 100, 5, LookScreens::percent);
             if (LookSettings.outlineOpacity.get() > 0) {
                 rows.slider(LookSettings.outlineWidth, get("appearance.bubbles.outlineWidth"), 1, 3, 1, LookScreens::points);
