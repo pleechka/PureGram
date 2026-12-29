@@ -128,6 +128,7 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
     }
 
     public BlurredBackgroundDrawable setRadius(float radius) {
+        radius = org.puregram.look.Glass.radius(radius); // PURE
         Arrays.fill(boundProps.radii, radius);
         Arrays.fill(boundProps.shaderRadii, radius);
         boundProps.build();
@@ -137,6 +138,10 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
     }
 
     public BlurredBackgroundDrawable setRadius(float topLeft, float topRight, float bottomRight, float bottomLeft) {
+        topLeft = org.puregram.look.Glass.radius(topLeft); // PURE
+        topRight = org.puregram.look.Glass.radius(topRight);
+        bottomRight = org.puregram.look.Glass.radius(bottomRight);
+        bottomLeft = org.puregram.look.Glass.radius(bottomLeft);
         boundProps.radii[0] = boundProps.radii[1] = topLeft;
         boundProps.radii[2] = boundProps.radii[3] = topRight;
         boundProps.radii[4] = boundProps.radii[5] = bottomRight;
@@ -148,6 +153,10 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
     }
 
     public void setRadius(float topLeft, float topRight, float bottomRight, float bottomLeft, boolean forceBottomZero) {
+        topLeft = org.puregram.look.Glass.radius(topLeft); // PURE
+        topRight = org.puregram.look.Glass.radius(topRight);
+        bottomRight = org.puregram.look.Glass.radius(bottomRight);
+        bottomLeft = org.puregram.look.Glass.radius(bottomLeft);
         boundProps.radii[0] = boundProps.radii[1] = topLeft;
         boundProps.radii[2] = boundProps.radii[3] = topRight;
         boundProps.radii[4] = boundProps.radii[5] = forceBottomZero ? 0 : bottomRight;
@@ -324,7 +333,7 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
             ((BlurredBackgroundColorProviderThemed) colorProvider).updateColors();
         }
 
-        backgroundColor = colorProvider.getBackgroundColor();
+        backgroundColor = org.puregram.look.Glass.color(colorProvider.getBackgroundColor()); // PURE
         shadowColor = colorProvider.getShadowColor();
         strokeColorTop = colorProvider.getStrokeColorTop();
         strokeColorBottom = colorProvider.getStrokeColorBottom();

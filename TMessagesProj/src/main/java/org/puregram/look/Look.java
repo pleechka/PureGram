@@ -52,7 +52,7 @@ public final class Look {
         if (setting == null || setting.key.startsWith("appearance.bubbles.")) {
             Bubbles.changed();
         }
-        if (setting == null || setting.key.startsWith("appearance.theme.") || setting.key.startsWith("appearance.checkmarks.")) {
+        if (setting == null || setting.key.startsWith("appearance.theme.") || setting.key.startsWith("appearance.liquidGlass.") || setting.key.startsWith("appearance.checkmarks.")) {
             Theme.refreshThemeColors(false, setting != null && !setting.key.equals(LookSettings.amoled.key));
         }
         if (setting == null || setting.key.contains("ackground")) {

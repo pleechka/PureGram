@@ -17,6 +17,8 @@ import android.widget.FrameLayout;
 import org.puregram.extras.Extras;
 import org.puregram.core.Peers;
 import org.puregram.icons.IconPackScreens;
+import org.puregram.look.LookScreens;
+import org.puregram.look.LookSettings;
 import org.puregram.security.SecretFolder;
 import org.puregram.ui.PeerPicker;
 import org.puregram.ui.Prompt;
@@ -272,6 +274,8 @@ public final class ShellScreens {
                 rows.slider(ShellSettings.tabBarLift, get("interface.menu.tabBarLift"), 0, 60, 4, value -> value == 0 ? get("interface.menu.offLabel") : "+" + points(value));
             }
             rows.footer(get("android.interface.tabsRestart"));
+            rows.link(get("appearance.liquidGlass.title"), get("appearance.liquidGlass.subtitle"), LookScreens.GlassScreen::new).keywords(get("appearance.liquidGlass.keywords")).value(LookSettings.glassFollow.get() ? null : get("interface.menu.changedLabel"));
+            rows.gap();
 
             rows.header(get("interface.menu.inputHeader"));
             final boolean moved = ShellSettings.inputLift.get() + ShellSettings.inputLeft.get() + ShellSettings.inputRight.get() > 0;

@@ -1970,6 +1970,7 @@ public class ChatActivity extends BaseFragment implements
             if (isQuickRepliesOrWelcomeMessagesMode()) return false;
             // A double tap over a widget is the widget's (dblclick, docs/sdk-v1.md §5.5): the reaction is outside it.
             if (view instanceof ChatMessageCell && ((ChatMessageCell) view).isWidgetPress()) return false;
+            if (!pureTripleTapOver && org.puregram.messages.TripleTap.message(ChatActivity.this, view) != null) return true; // PURE
             if (pureDoubleTapEdit(view) != null) return true; // PURE
             String reactionStringSetting = getMediaDataController().getDoubleTapReaction();
             TLRPC.TL_availableReaction reaction = getMediaDataController().getReactionsMap().get(reactionStringSetting);
@@ -1994,8 +1995,25 @@ public class ChatActivity extends BaseFragment implements
             return messageObject != null && !messageObject.isDateObject && !messageObject.isSending() && messageObject.canSetReaction() && !messageObject.isEditing() && !actionBar.isActionModeShowed() && !isSecretChat() && !isInScheduleMode() && !messageObject.isSponsored();
         }
 
+        private boolean pureTripleTapOver; // PURE
+
+        @Override
+        public boolean pureTap(View view) { // PURE
+            return org.puregram.messages.TripleTap.third(ChatActivity.this, view);
+        }
+
         @Override
         public void onDoubleTap(View view, int position, float x, float y) {
+            if (!pureTripleTapOver && getParentActivity() != null && org.puregram.messages.TripleTap.message(ChatActivity.this, view) != null) { // PURE
+                org.puregram.messages.TripleTap.second(view, () -> {
+                    pureTripleTapOver = true;
+                    if (hasDoubleTap(view, position)) {
+                        onDoubleTap(view, position, x, y);
+                    }
+                    pureTripleTapOver = false;
+                });
+                return;
+            }
             if (getParentActivity() == null || isSecretChat() || isInScheduleMode() || isInPreviewMode() || isQuickRepliesOrWelcomeMessagesMode()) {
                 return;
             }

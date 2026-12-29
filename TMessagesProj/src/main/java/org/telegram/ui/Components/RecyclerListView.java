@@ -261,6 +261,10 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
         default void onDoubleTap(View view, int position, float x, float y) {
         }
 
+        default boolean pureTap(View view) { // PURE
+            return false;
+        }
+
         void onItemClick(View view, int position, float x, float y);
     }
 
@@ -1126,6 +1130,9 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
                 @Override
                 public boolean onSingleTapUp(MotionEvent e) {
                     if (currentChildView != null) {
+                        if (onItemClickListenerExtended != null && onItemClickListenerExtended.pureTap(currentChildView)) { // PURE
+                            return false;
+                        }
                         if (onItemClickListenerExtended != null && onItemClickListenerExtended.hasDoubleTap(currentChildView, currentChildPosition)) {
                             doubleTapView = currentChildView;
                         } else {

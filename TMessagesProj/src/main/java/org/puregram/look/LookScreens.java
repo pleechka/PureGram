@@ -28,6 +28,7 @@ import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.Cells.ChatMessageCell;
 import org.telegram.ui.Cells.ThemePreviewMessagesCell;
 import org.telegram.ui.Components.TypefaceSpan;
+import org.telegram.ui.LaunchActivity;
 
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -113,6 +114,8 @@ public final class LookScreens {
             rows.slider(LookSettings.stickerSize, get("appearance.stickers.size"), 50, 200, 5, LookScreens::percent);
             rows.toggle(LookSettings.stickerHideTime, get("appearance.stickers.hideTime"), null);
             rows.gap();
+            rows.choice(LookSettings.tripleTap, get("appearance.messages.tripleTapDelete"), null, new String[]{"off", "local", "everyone"}, new String[]{get("appearance.messages.tripleTapOff"), get("appearance.messages.tripleTapLocal"), get("appearance.messages.tripleTapEveryone")});
+            rows.gap();
 
             rows.header(get("appearance.messages.header"));
             rows.toggle(LookSettings.widePosts, get("appearance.messages.wideChannelPosts"), null);
@@ -140,6 +143,57 @@ public final class LookScreens {
             rows.toggle(LookSettings.hideAvatar, get("appearance.topBar.avatar"), null).keywords(bar);
             rows.toggle(LookSettings.hidePinned, get("appearance.topBar.pinned"), null).keywords(bar);
             rows.footer(get("appearance.topBar.footer"));
+        }
+    }
+
+    public static class GlassScreen extends PureScreen {
+
+        private final int radius = LookSettings.glassRadius.get();
+        private final boolean follow = LookSettings.glassFollow.get();
+
+        @Override
+        public CharSequence getTitle() {
+            return get("appearance.liquidGlass.title");
+        }
+
+        @Override
+        public void build(Rows rows) {
+            rows.toggle(LookSettings.glassFollow, get("appearance.liquidGlass.followSystem"), null);
+            rows.footer(get("appearance.liquidGlass.footer"));
+            if (LookSettings.glassFollow.get()) {
+                return;
+            }
+            rows.header(get("appearance.liquidGlass.colorHeader"));
+            color(this, rows, LookSettings.glassColor, get("appearance.liquidGlass.color"), get("appearance.liquidGlass.colorNone"));
+            if (!LookSettings.glassColor.get().isEmpty()) {
+                rows.slider(LookSettings.glassColorIntensity, get("appearance.liquidGlass.colorIntensity"), 0, 100, 5, LookScreens::percent);
+                rows.action(get("appearance.liquidGlass.colorReset"), null, () -> LookSettings.glassColor.set(""));
+            }
+            rows.footer(get("appearance.liquidGlass.colorFooter"));
+            rows.slider(LookSettings.glassTransparency, get("appearance.liquidGlass.transparency"), 0, 100, 5, LookScreens::percent);
+            rows.footer(get("appearance.liquidGlass.transparencyFooter"));
+            rows.slider(LookSettings.glassRadius, get("appearance.liquidGlass.cornerRadius"), 0, 100, 5, LookScreens::percent);
+            rows.footer(get("appearance.liquidGlass.cornerRadiusFooter"));
+            rows.action(get("appearance.liquidGlass.reset"), null, () -> {
+                LookSettings.glassColor.set("");
+                LookSettings.glassColorIntensity.set(35);
+                LookSettings.glassTransparency.set(50);
+                LookSettings.glassRadius.set(100);
+            });
+            rows.gap();
+        }
+
+        @Override
+        public void onFragmentDestroy() {
+            super.onFragmentDestroy();
+            if (radius == LookSettings.glassRadius.get() && follow == LookSettings.glassFollow.get()) {
+                return;
+            }
+            AndroidUtilities.runOnUIThread(() -> {
+                if (LaunchActivity.instance != null) {
+                    LaunchActivity.instance.rebuildAllFragments(true);
+                }
+            }, 100);
         }
     }
 

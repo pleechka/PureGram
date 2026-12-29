@@ -39,6 +39,14 @@ public final class LookSettings {
     public static final Setting.Bool authorOnline = new Setting.Bool("appearance.messages.authorOnline", false);
     public static final Setting.Bool exactLastSeen = new Setting.Bool("appearance.messages.exactLastSeen", false);
 
+    public static final Setting.Str tripleTap = new Setting.Str("appearance.messages.tripleTapDelete", "off");
+
+    public static final Setting.Bool glassFollow = new Setting.Bool("appearance.liquidGlass.followSystem", true);
+    public static final Setting.Int glassTransparency = new Setting.Int("appearance.liquidGlass.transparency", 50);
+    public static final Setting.Str glassColor = new Setting.Str("appearance.liquidGlass.tintColor", "");
+    public static final Setting.Int glassColorIntensity = new Setting.Int("appearance.liquidGlass.tintIntensity", 35);
+    public static final Setting.Int glassRadius = new Setting.Int("appearance.liquidGlass.cornerRadius", 100);
+
     public static final Setting.Bool hideBack = new Setting.Bool("appearance.chatTopBar.hideBackButton", false);
     public static final Setting.Bool hideTitle = new Setting.Bool("appearance.chatTopBar.hideTitle", false);
     public static final Setting.Bool hideAvatar = new Setting.Bool("appearance.chatTopBar.hideAvatar", false);

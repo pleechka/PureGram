@@ -75,6 +75,7 @@ public final class Screens {
         list.add(new Entry(chats + " › " + get("interface.folderIcons.title"), ShellScreens.FolderIcons::new));
         final String panels = appearance + " › " + get("menu.tab.appearance.panels");
         list.add(new Entry(panels, ShellScreens.Panels::new));
+        list.add(new Entry(appearance + " › " + get("menu.tab.appearance.panels") + " › " + get("appearance.liquidGlass.title"), LookScreens.GlassScreen::new));
         list.add(new Entry(panels + " › " + get("interface.tabBar.organizerTitle"), ShellScreens.TabsScreen::new));
         list.add(new Entry(panels + " › " + get("interface.menu.inputEditor"), ShellScreens.InputPlace::new));
         list.add(new Entry(appearance + " › " + get("menu.tab.appearance.icons"), ShellScreens.Icons::new));
