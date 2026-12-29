@@ -15,6 +15,11 @@ public func pgPreviewOutlineColor(theme: PresentationTheme) -> UIColor {
     return theme.list.itemPrimaryTextColor.withAlphaComponent((theme.overallDarkAppearance ? 0.05 : 0.035) + 0.085)
 }
 
+/// A row that shows `make()`'s view in the usual block, for screens outside the generated menu.
+public func pgMakeViewItem(presentationData: ItemListPresentationData, sectionId: ItemListSectionId, height: CGFloat, make: @escaping () -> UIView, update: @escaping (UIView) -> Void) -> ListViewItem {
+    return PGPreviewHostItem(theme: presentationData.theme, sectionId: sectionId, height: height, make: make, update: update)
+}
+
 /// The one preview host: a plain UIView inside a block with glass corners, constant height.
 /// The view is created once per node (`make`) and refreshed on every apply (`update`).
 final class PGPreviewHostItem: ListViewItem, ItemListItem {

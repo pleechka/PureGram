@@ -34,6 +34,8 @@ swift_library(
         "//PureGram/Features/TikTok:PGTikTok",
         # «Замер плавности»
         "//PureGram/Features/Smoothness:PGSmoothness",
+        # The anonymous counter and the creators' screen
+        "//PureGram/Features/Usage:PGUsage",
     ],
     visibility = [
         "//visibility:public",

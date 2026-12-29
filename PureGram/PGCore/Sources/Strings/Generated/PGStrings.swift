@@ -13297,6 +13297,216 @@ public enum PGStrings {
         }
     }
 
+    public enum Usage {
+        public enum Chart {
+            /// Users by day
+            public static var days: Swift.String {
+                return PGLocalization.shared.string("usage.chart.days")
+            }
+
+            /// Online in the last 24 hours
+            public static var hours: Swift.String {
+                return PGLocalization.shared.string("usage.chart.hours")
+            }
+        }
+
+        public enum Groups {
+            /// Builds
+            public static var builds: Swift.String {
+                return PGLocalization.shared.string("usage.groups.builds")
+            }
+
+            /// Devices
+            public static var devices: Swift.String {
+                return PGLocalization.shared.string("usage.groups.devices")
+            }
+
+            /// Languages
+            public static var languages: Swift.String {
+                return PGLocalization.shared.string("usage.groups.languages")
+            }
+
+            /// Systems
+            public static var systems: Swift.String {
+                return PGLocalization.shared.string("usage.groups.systems")
+            }
+        }
+
+        public enum Menu {
+            /// Admin Menu
+            public static var admin: Swift.String {
+                return PGLocalization.shared.string("usage.menu.admin")
+            }
+
+            /// How many people use PureGram
+            public static var adminInfo: Swift.String {
+                return PGLocalization.shared.string("usage.menu.adminInfo")
+            }
+
+            /// Anonymous Counter
+            public static var counter: Swift.String {
+                return PGLocalization.shared.string("usage.menu.counter")
+            }
+
+            /// Tells the creators how many people use PureGram: a random number, the version, the model and the language. No account, chats or contacts
+            public static var counterInfo: Swift.String {
+                return PGLocalization.shared.string("usage.menu.counterInfo")
+            }
+
+            /// statistics analytics telemetry anonymous
+            public static var counterKeywords: Swift.String {
+                return PGLocalization.shared.string("usage.menu.counterKeywords")
+            }
+        }
+
+        public enum Online {
+            /// Loading…
+            public static var loading: Swift.String {
+                return PGLocalization.shared.string("usage.online.loading")
+            }
+
+            /// Refresh
+            public static var refresh: Swift.String {
+                return PGLocalization.shared.string("usage.online.refresh")
+            }
+
+            /// in PureGram now
+            public static var title: Swift.String {
+                return PGLocalization.shared.string("usage.online.title")
+            }
+
+            /// Updated at {time}. Refreshes by itself every 15 seconds.
+            public static func updated(time: Swift.String) -> Swift.String {
+                return PGLocalization.shared.format("usage.online.updated", [("time", time)])
+            }
+        }
+
+        public enum Pair {
+            /// Connect
+            public static var action: Swift.String {
+                return PGLocalization.shared.string("usage.pair.action")
+            }
+
+            /// The server gives a code that works once within 15 minutes. After that the numbers open on this device without a code.
+            public static var footer: Swift.String {
+                return PGLocalization.shared.string("usage.pair.footer")
+            }
+
+            /// Code from the server
+            public static var header: Swift.String {
+                return PGLocalization.shared.string("usage.pair.header")
+            }
+
+            /// XXXXX-XXXXX
+            public static var placeholder: Swift.String {
+                return PGLocalization.shared.string("usage.pair.placeholder")
+            }
+
+            /// Connecting…
+            public static var waiting: Swift.String {
+                return PGLocalization.shared.string("usage.pair.waiting")
+            }
+        }
+
+        public enum People {
+            /// Installations with the counter on. Those who turned it off or use an MTProto proxy are not here.
+            public static var footer: Swift.String {
+                return PGLocalization.shared.string("usage.people.footer")
+            }
+
+            /// Users
+            public static var header: Swift.String {
+                return PGLocalization.shared.string("usage.people.header")
+            }
+
+            /// In 30 days
+            public static var month: Swift.String {
+                return PGLocalization.shared.string("usage.people.month")
+            }
+
+            /// {count} new
+            public static func new(count: Swift.Int) -> Swift.String {
+                return PGLocalization.shared.format("usage.people.new", [("count", Swift.String(count))])
+            }
+
+            /// Most online
+            public static var peak: Swift.String {
+                return PGLocalization.shared.string("usage.people.peak")
+            }
+
+            /// Today
+            public static var today: Swift.String {
+                return PGLocalization.shared.string("usage.people.today")
+            }
+
+            /// Installations ever
+            public static var total: Swift.String {
+                return PGLocalization.shared.string("usage.people.total")
+            }
+
+            /// In 7 days
+            public static var week: Swift.String {
+                return PGLocalization.shared.string("usage.people.week")
+            }
+        }
+
+        public enum Problem {
+            /// This device no longer has access. Enter a new code.
+            public static var notPaired: Swift.String {
+                return PGLocalization.shared.string("usage.problem.notPaired")
+            }
+
+            /// The server did not answer. Check the connection.
+            public static var offline: Swift.String {
+                return PGLocalization.shared.string("usage.problem.offline")
+            }
+
+            /// Too many attempts. Try again in a few minutes.
+            public static var tooOften: Swift.String {
+                return PGLocalization.shared.string("usage.problem.tooOften")
+            }
+
+            /// The code is wrong or too old. Get a new one.
+            public static var wrongCode: Swift.String {
+                return PGLocalization.shared.string("usage.problem.wrongCode")
+            }
+        }
+
+        public enum Server {
+            /// Server
+            public static var header: Swift.String {
+                return PGLocalization.shared.string("usage.server.header")
+            }
+
+            /// Database
+            public static var size: Swift.String {
+                return PGLocalization.shared.string("usage.server.size")
+            }
+
+            /// Running for
+            public static var uptime: Swift.String {
+                return PGLocalization.shared.string("usage.server.uptime")
+            }
+        }
+
+        public enum Unpair {
+            /// Disconnect This Device
+            public static var action: Swift.String {
+                return PGLocalization.shared.string("usage.unpair.action")
+            }
+
+            /// To see the numbers again you will need a new code from the server.
+            public static var text: Swift.String {
+                return PGLocalization.shared.string("usage.unpair.text")
+            }
+
+            /// Disconnect?
+            public static var title: Swift.String {
+                return PGLocalization.shared.string("usage.unpair.title")
+            }
+        }
+    }
+
     public enum Vless {
         public enum Add {
             /// Add

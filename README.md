@@ -9,6 +9,8 @@
 PureGram is a fork of the official [Telegram for iOS](https://github.com/TelegramMessenger/Telegram-iOS), now on
 version 13.5. It works with your usual account and chats. It is an unofficial client and is not affiliated with Telegram.
 
+The Android version is being prepared on the branch [android](https://github.com/pleechka/PureGram/tree/android).
+
 News: the channel [@PureGramChannel](https://t.me/PureGramChannel).
 
 ## What PureGram can do
@@ -99,6 +101,9 @@ Everything is in **Settings → PureGram**. Most of it is off until you turn it 
 
 The app icon is chosen in **Settings → Appearance**, at the bottom. A folder's icon: press and hold the folder.
 
+PureGram counts anonymously how many people use it: no account, chats or contacts. What exactly is sent and how to turn it
+off is in [PRIVACY.md](PRIVACY.md).
+
 ## Installing
 
 Build the app from this repository (below) and install the IPA with Sideloadly or AltStore, which sign it with your
@@ -110,6 +115,9 @@ Apple ID. With a free Apple ID the app has to be signed again every 7 days and g
 2. Add them to the repository's Actions secrets as `TELEGRAM_API_ID` and `TELEGRAM_API_HASH`.
 3. Run **Actions → Build PureGram IPA**. The IPA appears in a draft release, which only people who can write to the
    repository see. The keys can be read out of an IPA, so do not publish it.
+
+The counter of users and the admin menu need a server of your own: [server/stats](server/stats/README.md). Without it the
+app counts nothing.
 
 The draft also holds the names of the build's functions (`…-symbols.zip`). With them
 `PureGram/Features/Smoothness/Tools/read-report.py` explains a report of the smoothness test

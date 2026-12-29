@@ -85,24 +85,26 @@ enum PGShareHandoffReceiver {
         }
     }
 
-    /// Shared from PureGram itself, the system's sheet is still over the app: it closes once the extension is
-    /// done. What the app shows would be under it.
+    /// Shared from PureGram itself, the system's sheet and the file under it are over the app's window. The sheet
+    /// closes by itself once the extension is done, the file does not.
     private static func afterSystemShareSheet(context: AccountContext, attempt: Int = 0, _ body: @escaping () -> Void) {
-        var controller = context.sharedContext.mainWindow?.hostView.containerView.window?.rootViewController
-        while let current = controller, !(current is UIActivityViewController) {
-            controller = current.presentedViewController
-        }
-        guard let sheet = controller else {
+        guard let root = context.sharedContext.mainWindow?.hostView.containerView.window?.rootViewController, let presented = root.presentedViewController else {
             body()
             return
         }
-        if attempt == 20 {
-            sheet.dismiss(animated: true, completion: body)
+        var isBusy = false
+        var controller: UIViewController? = presented
+        while let current = controller {
+            isBusy = isBusy || current is UIActivityViewController || current.isBeingPresented || current.isBeingDismissed
+            controller = current.presentedViewController
+        }
+        if isBusy && attempt < 20 {
+            Queue.mainQueue().after(0.1) {
+                PGShareHandoffReceiver.afterSystemShareSheet(context: context, attempt: attempt + 1, body)
+            }
             return
         }
-        Queue.mainQueue().after(0.1) {
-            PGShareHandoffReceiver.afterSystemShareSheet(context: context, attempt: attempt + 1, body)
-        }
+        root.dismiss(animated: true, completion: body)
     }
 
     private static func present(_ files: [PGShareHandoffFile], directory: URL, context: AccountContext) {

@@ -1,7 +1,8 @@
 name: Build PureGram IPA
 
 # Started by hand only (Actions ▸ Build PureGram IPA ▸ Run workflow). Needs two repository secrets,
-# TELEGRAM_API_ID and TELEGRAM_API_HASH, from https://my.telegram.org.
+# TELEGRAM_API_ID and TELEGRAM_API_HASH, from https://my.telegram.org. PUREGRAM_USAGE_SERVER is optional:
+# the counter of users, see server/stats/README.md.
 #
 # The app is built twice on one machine. The long pass uses placeholder keys, and only that pass writes
 # the Bazel cache which GitHub keeps between runs: other workflows can read a cache, so the real keys
@@ -44,6 +45,7 @@ jobs:
         env:
           API_ID: ${{ secrets.TELEGRAM_API_ID }}
           API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+          USAGE_SERVER: ${{ secrets.PUREGRAM_USAGE_SERVER }}
         run: |
           if ! [[ "$API_ID" =~ ^[0-9]+$ ]]; then
             echo "::error::The secret TELEGRAM_API_ID is missing or is not a number."
@@ -53,6 +55,11 @@ jobs:
             echo "::error::The secret TELEGRAM_API_HASH is missing or is not 32 characters 0-9, a-f."
             exit 1
           fi
+          if ! [[ "$USAGE_SERVER" =~ ^[0-9a-f]*$ ]]; then
+            echo "::error::The secret PUREGRAM_USAGE_SERVER is not hex: see server/stats/README.md."
+            exit 1
+          fi
+          [ -n "$USAGE_SERVER" ] || echo "::notice::No PUREGRAM_USAGE_SERVER: this build has no counter of users."
 
       - name: Check out the sources
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -102,6 +109,7 @@ jobs:
               "premium_iap_product_id": "",
               "enable_siri": False,
               "enable_icloud": False,
+              "puregram_usage_server": os.environ.get("USAGE_SERVER", ""),
           }, open(sys.argv[1], "w"))
           PY
           cat > "$RUNNER_TEMP/build.sh" <<'SH'
@@ -181,6 +189,7 @@ jobs:
         env:
           API_ID: ${{ secrets.TELEGRAM_API_ID }}
           API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+          USAGE_SERVER: ${{ secrets.PUREGRAM_USAGE_SERVER }}
         run: |
           /usr/bin/python3 "$RUNNER_TEMP/write-config.py" "$CONFIG"
           bash "$RUNNER_TEMP/build.sh" "$RUNNER_TEMP/release.log" --cacheDir "$BAZEL_CACHE"

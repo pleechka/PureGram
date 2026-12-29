@@ -1,0 +1,112 @@
+import os
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from puregram_stats import DAY, Refused, Stats
+
+
+class StatsTests(unittest.TestCase):
+    def setUp(self):
+        self.now = 1798000000.0
+        self.folder = tempfile.TemporaryDirectory()
+        self.stats = self.open()
+
+    def tearDown(self):
+        self.stats.commit()
+        self.stats.db.close()
+        self.folder.cleanup()
+
+    def open(self):
+        return Stats(os.path.join(self.folder.name, "stats.db"), clock=lambda: self.now)
+
+    def ping(self, n, address="1.1.1.1", **other):
+        self.stats.ping(address, dict({"id": "%032x" % n, "platform": "ios", "build": 3757, "os": "26.4", "device": "iPhone18,2", "lang": "ru"}, **other))
+
+    def refused(self, status, call, *arguments, **named):
+        with self.assertRaises(Refused) as caught:
+            call(*arguments, **named)
+        self.assertEqual(caught.exception.status, status)
+
+    def test_online_ends_by_itself_and_on_leaving(self):
+        self.ping(1)
+        self.ping(2)
+        self.assertEqual(self.stats.report()["online"], 2)
+        self.ping(2, state="left")
+        self.assertEqual(self.stats.report()["online"], 1)
+        self.now += 201
+        report = self.stats.report()
+        self.assertEqual((report["online"], report["peak"]["count"], report["today"]), (0, 2, 2))
+
+    def test_days_count_each_device_once(self):
+        for _ in range(3):
+            self.ping(1)
+        self.now += DAY
+        self.ping(1)
+        self.ping(2)
+        report = self.stats.report()
+        self.assertEqual([(d["active"], d["new"]) for d in report["days"]], [(1, 1), (2, 1)])
+        self.assertEqual((report["total"], report["week"], report["new_today"], report["new_week"]), (2, 2, 1, 2))
+        self.now += 8 * DAY
+        self.ping(2)
+        report = self.stats.report()
+        self.assertEqual((report["week"], report["month"], report["today"], len(report["days"])), (1, 2, 1, 10))
+
+    def test_online_survives_a_restart(self):
+        self.ping(1)
+        self.stats.commit()
+        self.stats.db.close()
+        self.now += 60
+        self.stats = self.open()
+        self.assertEqual(self.stats.report()["online"], 1)
+
+    def test_groups(self):
+        self.ping(1)
+        self.ping(2, build=3758)
+        self.ping(1, build=3758)
+        self.ping(3, platform="android", build=1, os="16", device="Pixel 9")
+        self.assertEqual(self.stats.report()["builds"], [{"platform": "ios", "name": "3758", "count": 2}, {"platform": "android", "name": "1", "count": 1}])
+
+    def test_bad_requests(self):
+        for change in ({"id": "x"}, {"platform": "web"}, {"build": "1;"}, {"os": ""}, {"device": "<b>"}, {"lang": "RUS"}):
+            self.refused(400, self.ping, 1, **change)
+        self.refused(400, self.stats.ping, "1.1.1.1", [])
+        self.assertEqual(self.stats.report()["total"], 0)
+
+    def test_limits(self):
+        for n in range(120):
+            self.ping(n)
+        self.refused(429, self.ping, 200)
+        self.ping(200, address="2.2.2.2")
+        self.now += 1
+        self.ping(1)
+
+    def test_pairing(self):
+        code = self.stats.make_code("Михаил")
+        self.refused(403, self.stats.pair, "1.1.1.1", {"code": "AAAAA-AAAAA"})
+        token = self.stats.pair("1.1.1.1", {"code": code.lower().replace("-", " ")})["token"]
+        self.assertEqual(self.stats.admin(token)["online"], 0)
+        self.refused(403, self.stats.pair, "1.1.1.1", {"code": code})
+        self.refused(401, self.stats.admin, token + "x")
+        self.refused(401, self.stats.admin, "")
+        old = self.stats.make_code("x")
+        self.now += 901
+        self.refused(403, self.stats.pair, "1.1.1.1", {"code": old})
+
+    def test_guessing_codes_is_slow(self):
+        for n in range(5):
+            self.refused(403, self.stats.pair, "%d.1.1.1" % n, {"code": "AAAAAAAAAA"})
+        self.refused(429, self.stats.pair, "9.1.1.1", {"code": "AAAAAAAAAA"})
+
+    def test_clean(self):
+        self.ping(1)
+        self.now += 401 * DAY
+        self.ping(2)
+        self.stats.clean()
+        self.assertEqual(self.stats.db.execute("SELECT count(*) FROM devices").fetchone()[0], 1)
+        self.assertEqual(self.stats.report()["total"], 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

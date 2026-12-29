@@ -1,5 +1,6 @@
 import CryptoKit
 import Foundation
+import Security
 import SwiftSignalKit
 
 /// The proxy PureGram's own requests go through. Only SOCKS5 can carry a `URLSession` request;
@@ -20,14 +21,26 @@ public struct PGNetworkRequest {
     /// Bytes signed in front of the body (a domain-separation context, so a list signed by the
     /// same key for another purpose is not accepted here). Empty: the body alone is signed.
     public var signatureContext: Data
+    /// Not nil: sent with POST as JSON.
+    public var body: Data?
+    /// The `Authorization` header.
+    public var authorization: String?
+    /// SHA-256 of the one certificate the server may show, lowercase hex. It needs no known issuer then.
+    public var pinnedCertificate: String?
+    /// Asked for by the user: goes directly when the proxy that is on can not carry it.
+    public var isUserInitiated: Bool
 
-    public init(url: URL, etag: String? = nil, signingKeys: [Data] = [], maxBytes: Int = 8 * 1024 * 1024, signatureHeader: String? = nil, signatureContext: Data = Data()) {
+    public init(url: URL, etag: String? = nil, signingKeys: [Data] = [], maxBytes: Int = 8 * 1024 * 1024, signatureHeader: String? = nil, signatureContext: Data = Data(), body: Data? = nil, authorization: String? = nil, pinnedCertificate: String? = nil, isUserInitiated: Bool = false) {
         self.url = url
         self.etag = etag
         self.signingKeys = signingKeys
         self.maxBytes = maxBytes
         self.signatureHeader = signatureHeader
         self.signatureContext = signatureContext
+        self.body = body
+        self.authorization = authorization
+        self.pinnedCertificate = pinnedCertificate
+        self.isUserInitiated = isUserInitiated
     }
 }
 
@@ -56,12 +69,12 @@ public enum PGNetworkError: Error, Equatable {
 /// - Ephemeral `URLSession`: no cookies, no cache, no credential storage; a fixed user agent.
 /// - Only `https`, redirects only to `https`.
 /// - The user's SOCKS5 proxy from Telegram's settings (set by the TelegramCore bridge). While the
-///   user has an MTProxy or WEB proxy on, direct requests are refused: they would leave outside the
-///   proxy the user chose.
+///   user has an MTProxy or WEB proxy on, direct requests are refused (except `isUserInitiated`): they would
+///   leave outside the proxy the user chose.
 /// - Body signature: base64 DER ECDSA P-256 / SHA-256 over `signatureContext ‖ body`, in the
 ///   response header `signatureHeader` (by default the one that ends in `-Signature`, no context — the body alone).
-/// - Nothing about the user goes into a request: no ids, no device data, no telemetry. Callers
-///   must not put ids into URLs either.
+/// - Nothing about the user goes into a request: no ids, no device data. The one exception is the anonymous
+///   counter (PGUsage), described in PRIVACY.md. Callers must not put ids into URLs either.
 public final class PGNetwork {
     public static let shared = PGNetwork()
 
@@ -117,7 +130,7 @@ public final class PGNetwork {
                 return EmptyDisposable
             }
             let proxy = strongSelf.proxyProvider?()
-            if proxy == nil, let isDirectAllowed = strongSelf.isDirectConnectionAllowedProvider, !isDirectAllowed() {
+            if proxy == nil, !request.isUserInitiated, let isDirectAllowed = strongSelf.isDirectConnectionAllowedProvider, !isDirectAllowed() {
                 PGLog.info("network", "request skipped: the active proxy can not carry it")
                 subscriber.putError(.network)
                 return EmptyDisposable
@@ -152,6 +165,14 @@ public final class PGNetwork {
         urlRequest.setValue("application/json, */*", forHTTPHeaderField: "Accept")
         if let etag = request.etag, !etag.isEmpty {
             urlRequest.setValue(etag, forHTTPHeaderField: "If-None-Match")
+        }
+        if let body = request.body {
+            urlRequest.httpMethod = "POST"
+            urlRequest.httpBody = body
+            urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        }
+        if let authorization = request.authorization {
+            urlRequest.setValue(authorization, forHTTPHeaderField: "Authorization")
         }
         return urlRequest
     }
@@ -192,6 +213,10 @@ public final class PGNetwork {
             }
             return dictionary
         }
+    }
+
+    static func hexDigest(_ data: Data) -> String {
+        return SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
     }
 
     static func publicKey(from data: Data) -> P256.Signing.PublicKey? {
@@ -366,6 +391,18 @@ private final class PGNetworkSessionDelegate: NSObject, URLSessionDataDelegate, 
             completionHandler(redirected)
         } else {
             completionHandler(nil)
+        }
+    }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, didReceive challenge: URLAuthenticationChallenge, completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void) {
+        guard challenge.protectionSpace.authenticationMethod == NSURLAuthenticationMethodServerTrust, let pinned = self.context(for: task)?.request.pinnedCertificate else {
+            completionHandler(.performDefaultHandling, nil)
+            return
+        }
+        if let trust = challenge.protectionSpace.serverTrust, let certificate = (SecTrustCopyCertificateChain(trust) as? [SecCertificate])?.first, PGNetwork.hexDigest(SecCertificateCopyData(certificate) as Data) == pinned {
+            completionHandler(.useCredential, URLCredential(trust: trust))
+        } else {
+            completionHandler(.cancelAuthenticationChallenge, nil)
         }
     }
 

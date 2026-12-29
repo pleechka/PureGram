@@ -185,6 +185,38 @@ final class CompactDocumentPreviewController: QLPreviewController, QLPreviewCont
     }
 }
 
+/// QLPreviewController presented by itself appears only once it has loaded the file, a second or two later. // PURE
+private final class DocumentPreviewLoadingController: UIViewController {
+    private let preview: UIViewController
+    private let indicator = UIActivityIndicatorView(style: .medium)
+
+    init(preview: UIViewController) {
+        self.preview = preview
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    required init?(coder aDecoder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        self.view.backgroundColor = .systemBackground
+        self.view.addSubview(self.indicator)
+        self.indicator.startAnimating()
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        self.indicator.center = CGPoint(x: self.view.bounds.midX, y: self.view.bounds.midY)
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        self.navigationController?.setViewControllers([self.preview], animated: false)
+    }
+}
+
 func presentDocumentPreviewController(rootController: UIViewController, theme: PresentationTheme, strings: PresentationStrings, postbox: Postbox, file: TelegramMediaFile, canShare: Bool) {
     let navigationBar = UINavigationBar.appearance(whenContainedInInstancesOf: [QLPreviewController.self])
     navigationBar.barTintColor = theme.rootController.navigationBar.opaqueBackgroundColor
@@ -201,5 +233,20 @@ func presentDocumentPreviewController(rootController: UIViewController, theme: P
     })
     navigationBar.titleTextAttributes = [NSAttributedString.Key.font: Font.semibold(17.0), NSAttributedString.Key.foregroundColor: theme.rootController.navigationBar.primaryTextColor]
     
-    rootController.present(CompactDocumentPreviewController(theme: theme, strings: strings, postbox: postbox, file: file, canShare: canShare), animated: true, completion: nil)
+    let preview = CompactDocumentPreviewController(theme: theme, strings: strings, postbox: postbox, file: file, canShare: canShare)
+    if canShare { // PURE
+        let loading = DocumentPreviewLoadingController(preview: preview)
+        loading.navigationItem.title = file.fileName ?? strings.Message_File
+        let navigationController = UINavigationController(rootViewController: loading)
+        for controller in [loading, preview] as [UIViewController] {
+            controller.navigationItem.leftBarButtonItem = UIBarButtonItem(systemItem: .close, primaryAction: UIAction(handler: { [weak navigationController] _ in
+                navigationController?.dismiss(animated: true)
+            }))
+        }
+        navigationController.overrideUserInterfaceStyle = theme.overallDarkAppearance ? .dark : .light
+        navigationController.view.tintColor = theme.rootController.navigationBar.accentTextColor
+        rootController.present(navigationController, animated: true, completion: nil)
+        return
+    }
+    rootController.present(preview, animated: true, completion: nil)
 }
