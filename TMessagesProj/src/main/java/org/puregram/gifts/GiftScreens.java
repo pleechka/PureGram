@@ -243,6 +243,7 @@ public final class GiftScreens {
                 public void onTextChanged(EditText field) {
                     query = field.getText().toString().trim().toLowerCase();
                     update();
+                    listView.scrollToPosition(0);
                 }
             });
             search.setSearchFieldHint(get("fakeGifts.catalog.search"));

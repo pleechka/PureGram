@@ -7,6 +7,7 @@ import android.text.TextUtils;
 import android.view.View;
 import android.widget.EditText;
 
+import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.R;
 import org.telegram.messenger.Utilities;
 import org.telegram.ui.ActionBar.ActionBarMenuItem;
@@ -46,16 +47,26 @@ public class RootScreen extends PureScreen {
                 query = "";
                 index = null;
                 update();
+                scrollToTop();
             }
 
             @Override
             public void onTextChanged(EditText editText) {
                 query = editText.getText().toString().trim();
                 update();
+                scrollToTop();
             }
         });
         search.setSearchFieldHint(get("menu.root.searchPlaceholder"));
         return view;
+    }
+
+    private void scrollToTop() {
+        AndroidUtilities.runOnUIThread(() -> {
+            if (listView != null) {
+                listView.layoutManager.scrollToPositionWithOffset(0, 0);
+            }
+        });
     }
 
     private ArrayList<Found> buildIndex() {
