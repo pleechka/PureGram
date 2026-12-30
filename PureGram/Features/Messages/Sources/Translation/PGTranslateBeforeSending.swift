@@ -35,6 +35,9 @@ enum PGTranslateBeforeSending {
     /// second one, which puts the translation back after the first one was sent and sends it again.
     private static var isTranslating = false
 
+    /// Then the original text is offered instead.
+    private static let longestWait: Double = 15.0
+
     /// The entities the services must leave as they are: the composer's formatting plus what the send
     /// path detects itself — links, `/commands`, `#hashtags`, `@mentions`, phone numbers.
     static func protectedEntities(_ inputText: NSAttributedString) -> [MessageTextEntity] {
@@ -76,6 +79,7 @@ enum PGTranslateBeforeSending {
         context.sharedContext.mainWindow?.present(progress, on: .root)
 
         disposable.set((context.engine.messages.translate(text: text, toLang: toLang, entities: entities)
+        |> timeout(PGTranslateBeforeSending.longestWait, queue: .mainQueue(), alternate: .fail(.generic))
         |> deliverOnMainQueue).start(next: { [weak progress] result in
             PGTranslateBeforeSending.isTranslating = false
             progress?.dismiss()

@@ -19,6 +19,7 @@
   "usage.pair.header": "Код с сервера",
   "usage.pair.placeholder": "XXXXX-XXXXX",
   "usage.pair.waiting": "Подключение…",
+  "usage.people.badges": "Аккаунтов со значком",
   "usage.people.footer": "Установки с включённым счётчиком. Тех, кто его выключил или сидит через MTProto-прокси, здесь нет.",
   "usage.people.header": "Пользователи",
   "usage.people.month": "За 30 дней",

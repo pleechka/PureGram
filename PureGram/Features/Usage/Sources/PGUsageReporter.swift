@@ -3,13 +3,13 @@ import UIKit
 import SwiftSignalKit
 import DeviceModel
 import PGCore
-import PGUsageConfig
+import PGServerAccess
 
 enum PGUsageSettings {
     static let isEnabled = PGSetting<Bool>("usage.isEnabled", default: true, flags: [.noExport])
     static let installId = PGSetting<String>("usage.installId", default: "", flags: [.noExport])
 
-    static let server = PGUsageServer(setting: PGUsageServerSetting())
+    static let server = PGUsageServer.current
 }
 
 final class PGUsageReporter {

@@ -197,6 +197,7 @@
   "cameraMasks.masks.none": "بدون قناع",
   "cameraMasks.masks.ownSection": "أقنعتي",
   "cameraMasks.masks.refreshCatalog": "تحديث الكتالوج",
+  "cameraMasks.masks.takenOff": "أُغلق التطبيق أثناء استخدام القناع «{name}»، لذلك أُزيل",
   "cameraMasks.masks.title": "الأقنعة",
   "cameraMasks.palette.black": "أسود",
   "cameraMasks.palette.blue": "أزرق",

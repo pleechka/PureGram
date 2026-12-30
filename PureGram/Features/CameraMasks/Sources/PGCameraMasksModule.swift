@@ -17,6 +17,7 @@ public enum PGCameraMasksModule {
         PGCameraPipelineSettings.declare()
         PGMaskSettings.declare()
         PGVirtualCameraSettings.declare()
+        PGMaskGuard.register()
 
         // Round videos: the masks button, panel and processor exist only while masks are on (or
         // the anonymous mode of this account is). Otherwise the camera screen is upstream's.

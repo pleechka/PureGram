@@ -1,0 +1,8 @@
+{
+  "crashReport.menu.info": "Модель телефона й місце в програмі, де сталася помилка",
+  "crashReport.menu.title": "Звіт про збій",
+  "crashReport.offer.later": "Не зараз",
+  "crashReport.offer.send": "Надіслати",
+  "crashReport.offer.text": "Надішліть звіт тому, хто дав вам PureGram, — за ним помилку знайдуть і виправлять. У ньому модель телефона, версія iOS і місце в програмі, де сталася помилка. Повідомлень і контактів у ньому немає.",
+  "crashReport.offer.title": "PureGram закрився з помилкою"
+}

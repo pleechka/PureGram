@@ -28,6 +28,7 @@ public enum PGSmoothnessModule {
         assert(Thread.isMainThread)
         PGSmoothnessSettings.declare()
         PGSmoothnessRecorder.shared.register()
+        PGCrashReports.register()
 
         PGMenuRegistry.register(tab: PGMenuTabDescriptor(
             id: PGMenuTabID("more.puregramSettings.smoothness"),

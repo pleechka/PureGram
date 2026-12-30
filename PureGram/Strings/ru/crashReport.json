@@ -1,0 +1,8 @@
+{
+  "crashReport.menu.info": "Модель телефона и место в программе, где случилась ошибка",
+  "crashReport.menu.title": "Отчёт о вылете",
+  "crashReport.offer.later": "Не сейчас",
+  "crashReport.offer.send": "Отправить",
+  "crashReport.offer.text": "Отправьте отчёт тому, кто дал вам PureGram, — по нему ошибку найдут и исправят. В нём модель телефона, версия iOS и место в программе, где случилась ошибка. Сообщений и контактов в нём нет.",
+  "crashReport.offer.title": "PureGram закрылся с ошибкой"
+}

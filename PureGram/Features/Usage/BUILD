@@ -17,7 +17,7 @@ swift_library(
         "-warnings-as-errors",
     ],
     deps = [
-        ":PGUsageConfig",
+        ":PGServerAccess",
         "//PureGram/PGCore:PGCore",
         "//PureGram/PGSettingsUI:PGSettingsUI",
         "//submodules/SSignalKit/SwiftSignalKit:SwiftSignalKit",
@@ -31,6 +31,24 @@ swift_library(
     ],
     visibility = [
         "//visibility:public",
+    ],
+)
+
+# The address of PureGram's server: for the counter and for the badges (PGProfileExport).
+swift_library(
+    name = "PGServerAccess",
+    module_name = "PGServerAccess",
+    srcs = glob([
+        "Server/Sources/**/*.swift",
+    ]),
+    copts = [
+        "-warnings-as-errors",
+    ],
+    deps = [
+        ":PGUsageConfig",
+    ],
+    visibility = [
+        "//PureGram:__subpackages__",
     ],
 )
 
@@ -59,6 +77,7 @@ objc_library(
 swift_test(
     name = "PGUsageTests",
     srcs = [
+        "Server/Sources/PGUsageServer.swift",
         "Sources/PGUsageModel.swift",
     ] + glob([
         "Tests/**/*.swift",

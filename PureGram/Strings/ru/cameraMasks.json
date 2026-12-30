@@ -197,6 +197,7 @@
   "cameraMasks.masks.none": "Без маски",
   "cameraMasks.masks.ownSection": "Мои маски",
   "cameraMasks.masks.refreshCatalog": "Обновить каталог",
+  "cameraMasks.masks.takenOff": "Приложение закрылось с маской «{name}», поэтому она снята",
   "cameraMasks.masks.title": "Маски",
   "cameraMasks.palette.black": "Чёрный",
   "cameraMasks.palette.blue": "Синий",

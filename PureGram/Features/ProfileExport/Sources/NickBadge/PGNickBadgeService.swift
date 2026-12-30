@@ -5,6 +5,7 @@ import PGCore
 import PGHooks
 import PGSettingsUI
 import PGNickBadgeSlot
+import PGServerAccess
 
 // Who wears PureGram's badge. Owner of the network side and of the snapshot every slot reads.
 //
@@ -12,6 +13,7 @@ import PGNickBadgeSlot
 // - PureGram's channel (built in) and the people and channels of `badges.json` in PureGram's
 //   repository on GitHub: fetched through `PGNetwork` (ephemeral session, the user's SOCKS5, nothing
 //   about the user in the request), at most twice a day, kept in the app's caches with its ETag.
+// - Everyone else who uses PureGram: `PGNickBadgeRegistry`, PureGram's own server.
 // - Reading (`badge(for:accountPeerId:)`) is one short lock: no disk, no JSON, no `UserDefaults`,
 //   from any thread.
 // - Off: no requests, nothing drawn.
@@ -19,9 +21,12 @@ import PGNickBadgeSlot
 enum PGNickBadgeSettings {
     /// «Значок PureGram у никнейма». A key of its own: the badge the old one switched is gone.
     static let isEnabled = PGSetting<Bool>("nickBadge.puregram", default: true)
+    /// «Показывать мой значок другим».
+    static let isShared = PGSetting<Bool>("nickBadge.shared", default: true, flags: [.noExport])
 
     static func declare() {
         let _ = PGNickBadgeSettings.isEnabled
+        let _ = PGNickBadgeSettings.isShared
     }
 }
 
@@ -67,7 +72,7 @@ final class PGNickBadgeService {
             return nil
         }
         let id = peerId.id._internalGetInt64Value()
-        return self.lock.withLock { () -> PGNickBadge? in
+        let badge = self.lock.withLock { () -> PGNickBadge? in
             if !isUser {
                 return self.table.channels[id]
             }
@@ -76,6 +81,10 @@ final class PGNickBadgeService {
             }
             return self.table.users[id] ?? (self.ownPeerIds.contains(peerId) ? .user : nil)
         }
+        if badge == nil && isUser && PGNickBadgeRegistry.shared.contains(id) {
+            return .user
+        }
+        return badge
     }
 
     // MARK: - Lifecycle
@@ -85,6 +94,9 @@ final class PGNickBadgeService {
         assert(Thread.isMainThread)
         PGForegroundTaskScheduler.shared.register(id: "nickBadge.sync", minimumInterval: PGNickBadgeService.syncInterval, delay: 8.0, task: { done in
             return PGNickBadgeService.shared.sync(completion: done)
+        })
+        PGNickBadgeRegistry.shared.start(didChange: { [weak self] in
+            self?.badgesDidChange()
         })
         var previous: Bool?
         self.enabledDisposable = (PGNickBadgeSettings.isEnabled.signal
@@ -204,6 +216,18 @@ enum PGNickBadgeMenu {
             title: { PGStrings.NickBadge.Menu.show },
             subtitle: { PGStrings.NickBadge.Menu.showInfo },
             kind: .toggle(.global(PGNickBadgeSettings.isEnabled)),
+            searchKeywords: { [PGStrings.NickBadge.Menu.keywords] }
+        ))
+        guard PGUsageServer.current != nil else {
+            return
+        }
+        PGMenuRegistry.register(PGMenuRow(
+            id: "nickBadge.shared",
+            section: .main(of: .appearanceProfileSettings),
+            order: 60,
+            title: { PGStrings.NickBadge.Menu.share },
+            subtitle: { PGStrings.NickBadge.Menu.shareInfo },
+            kind: .toggle(.global(PGNickBadgeSettings.isShared)),
             searchKeywords: { [PGStrings.NickBadge.Menu.keywords] }
         ))
     }

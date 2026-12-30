@@ -92,7 +92,7 @@ iPhone version; Android has most of the same.
 - the chat list: avatar shape and size, row height, folders at the bottom, a compact view;
 - the tab bar and the input field: order, titles, size, places of the buttons;
 - seconds in the time, exact "last seen", the registration date, the data center;
-- a PureGram badge beside your name, visual gifts in your profile.
+- a PureGram badge beside the names of everyone who uses it, visual gifts in your profile.
 
 **🛡 Privacy and network**
 - VLESS, VMess, Trojan and Shadowsocks proxies with links, subscriptions and server pings;
@@ -110,8 +110,8 @@ iPhone version; Android has most of the same.
 
 The app icon is chosen in **Settings → Appearance**, at the bottom. A folder's icon: press and hold the folder.
 
-PureGram counts anonymously how many people use it: no account, chats or contacts. What exactly is sent and how to turn it
-off is in [PRIVACY.md](PRIVACY.md).
+PureGram counts anonymously how many people use it, and keeps a public list of accounts that use it for the badges beside
+names. What exactly is sent and how to turn either off is in [PRIVACY.md](PRIVACY.md).
 
 ## Installing
 
@@ -127,8 +127,8 @@ Apple ID. With a free Apple ID the app has to be signed again every 7 days and g
 3. Run **Actions → Build PureGram IPA**. The IPA appears in a draft release, which only people who can write to the
    repository see. The keys can be read out of an IPA, so do not publish it.
 
-The counter of users and the admin menu need a server of your own: [server/stats](server/stats/README.md). Without it the
-app counts nothing.
+The counter of users, the badges of other users and the admin menu need a server of your own: [server/stats](server/stats/README.md). Without it the
+app sends nothing.
 
 The draft also holds the names of the build's functions (`…-symbols.zip`). With them
 `PureGram/Features/Smoothness/Tools/read-report.py` explains a report of the smoothness test

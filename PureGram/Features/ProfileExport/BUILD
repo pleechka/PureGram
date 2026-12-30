@@ -18,6 +18,7 @@ swift_library(
         "//PureGram/PGSettingsUI:PGSettingsUI",
         "//PureGram/Features/Shared:PGFeaturesShared",
         ":PGNickBadgeSlot",
+        "//PureGram/Features/Usage:PGServerAccess",
         "//submodules/SSignalKit/SwiftSignalKit:SwiftSignalKit",
         "//submodules/Postbox:Postbox",
         "//submodules/TelegramCore:TelegramCore",
@@ -87,6 +88,18 @@ filegroup(
     ]),
     visibility = [
         "//submodules/TelegramUI/Components/Gifts/GiftViewScreen:__pkg__",
+    ],
+)
+
+swift_test(
+    name = "PGNickBadgeTests",
+    srcs = [
+        "Sources/NickBadge/PGNickBadgeUsers.swift",
+    ] + glob([
+        "NickBadgeTests/**/*.swift",
+    ]),
+    copts = [
+        "-warnings-as-errors",
     ],
 )
 

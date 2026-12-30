@@ -1,0 +1,8 @@
+{
+  "crashReport.menu.info": "The phone model and the place in the app where the error happened",
+  "crashReport.menu.title": "Crash report",
+  "crashReport.offer.later": "Not Now",
+  "crashReport.offer.send": "Send",
+  "crashReport.offer.text": "Send the report to whoever gave you PureGram, so the error can be found and fixed. It has the phone model, the iOS version and the place in the app where the error happened. There are no messages or contacts in it.",
+  "crashReport.offer.title": "PureGram Closed with an Error"
+}

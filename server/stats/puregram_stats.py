@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """How many devices use PureGram. What is kept and how it is set up: README.md beside this file."""
 import asyncio
+import base64
 import collections
 import hashlib
 import json
@@ -18,6 +19,10 @@ ZONE = 3 * 3600
 ONLINE = 200
 CODE_LIFE = 15 * 60
 MOST_DEVICES = 500000
+MOST_BADGES = 200000
+BADGE_LIFE = 90 * DAY
+BADGE_SESSIONS = 30
+BADGE_PAUSE = 20
 ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 FIELDS = {
     "platform": r"ios|android",
@@ -33,6 +38,8 @@ CREATE TABLE IF NOT EXISTS days(day INTEGER PRIMARY KEY, active INTEGER DEFAULT 
 CREATE TABLE IF NOT EXISTS hours(hour INTEGER PRIMARY KEY, peak INTEGER DEFAULT 0);
 CREATE TABLE IF NOT EXISTS admins(token BLOB PRIMARY KEY, name TEXT, created INTEGER, last INTEGER);
 CREATE TABLE IF NOT EXISTS codes(code BLOB PRIMARY KEY, name TEXT, expires INTEGER);
+CREATE TABLE IF NOT EXISTS badges(session BLOB PRIMARY KEY, user BLOB, last INTEGER) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS badges_user ON badges(user, last);
 """
 
 
@@ -84,6 +91,9 @@ class Stats:
         self.pings = Limiter(120, 2)
         self.new = Limiter(200, 200 / DAY)
         self.pairings = Limiter(5, 1 / 120)
+        self.badge_calls = Limiter(60, 0.5)
+        self.badge_joins = Limiter(100, 100 / DAY)
+        self.badge_list, self.badge_tag, self.badge_time, self.badge_old = b"", "", 0, True
 
     def begin(self):
         if not self.db.in_transaction:
@@ -130,6 +140,45 @@ class Stats:
             count, hour = self.count_online(), int(now) // 3600
             self.db.execute("UPDATE days SET peak = max(peak, ?) WHERE day = ?", (count, today))
             self.db.execute("INSERT INTO hours VALUES(?, ?) ON CONFLICT(hour) DO UPDATE SET peak = max(peak, excluded.peak)", (hour, count))
+
+    def badge(self, address, body):
+        """One session of PureGram: it is there, or it has ended. A user has the badge while there is at least one."""
+        now = self.clock()
+        if not self.badge_calls.allow(address, now):
+            raise Refused(429)
+        if not isinstance(body, dict) or not re.fullmatch(r"[0-9a-f]{16}", str(body.get("user", ""))) or not re.fullmatch(r"[0-9a-f]{32}", str(body.get("session", ""))) or body.get("state") not in ("here", "left"):
+            raise Refused(400)
+        user, key = bytes.fromhex(body["user"]), digest(body["session"])[:16]
+        known = self.db.execute("SELECT user FROM badges WHERE session = ?", (key,)).fetchone()
+        if known is not None and known[0] != user:
+            raise Refused(409)
+        if body["state"] == "left":
+            if known is not None:
+                self.begin()
+                self.db.execute("DELETE FROM badges WHERE session = ?", (key,))
+                self.badge_old = True
+            return
+        if known is None:
+            if self.db.execute("SELECT count(*) FROM badges").fetchone()[0] >= MOST_BADGES or not self.badge_joins.allow(address, now):
+                raise Refused(429)
+            self.badge_old = True
+        self.begin()
+        self.db.execute("INSERT INTO badges VALUES(?,?,?) ON CONFLICT(session) DO UPDATE SET last = excluded.last", (key, user, int(now)))
+        if known is None:
+            self.db.execute("DELETE FROM badges WHERE user = ? AND session NOT IN (SELECT session FROM badges WHERE user = ? ORDER BY last DESC LIMIT ?)", (user, user, BADGE_SESSIONS))
+
+    def badges(self, address, tag):
+        now = self.clock()
+        if not self.badge_calls.allow(address, now):
+            raise Refused(429)
+        if self.badge_old and now - self.badge_time >= BADGE_PAUSE:
+            users = b"".join(row[0] for row in self.db.execute("SELECT DISTINCT user FROM badges ORDER BY user"))
+            self.badge_list = json.dumps({"version": 1, "users": base64.b64encode(users).decode()}, separators=(",", ":")).encode()
+            self.badge_tag = '"%s"' % hashlib.sha256(users).hexdigest()[:20]
+            self.badge_time, self.badge_old = now, False
+        if tag == self.badge_tag:
+            raise Refused(304)
+        return self.badge_list
 
     def make_code(self, name):
         text = "".join(secrets.choice(ALPHABET) for _ in range(10))
@@ -191,6 +240,7 @@ class Stats:
             "systems": groups("os"),
             "devices": groups("device"),
             "languages": groups("lang"),
+            "badges": one("SELECT count(DISTINCT user) FROM badges"),
             "server": {"uptime": int(now - self.started), "bytes": os.path.getsize(self.path)},
         }
 
@@ -199,6 +249,8 @@ class Stats:
         self.begin()
         self.db.execute("DELETE FROM devices WHERE last < ?", (now - 400 * DAY,))
         self.db.execute("DELETE FROM hours WHERE hour < ?", (int(now) // 3600 - 24 * 8,))
+        if self.db.execute("DELETE FROM badges WHERE last < ?", (now - BADGE_LIFE,)).rowcount:
+            self.badge_old = True
         self.commit()
 
 
@@ -213,7 +265,7 @@ async def answer(stats, reader, writer):
         body = await reader.readexactly(int(length))
         return method, path, headers, body
 
-    status, result = 200, {}
+    status, result, tag = 200, {}, ""
     try:
         method, path, headers, body = await asyncio.wait_for(request(), 10)
         address = (writer.get_extra_info("peername") or ("",))[0]
@@ -224,6 +276,11 @@ async def answer(stats, reader, writer):
                 raise Refused(400)
         if (method, path) == ("POST", "/v1/ping"):
             stats.ping(address, body)
+        elif (method, path) == ("POST", "/v1/badge"):
+            stats.badge(address, body)
+        elif (method, path) == ("GET", "/v1/badges"):
+            result = stats.badges(address, headers.get("if-none-match", ""))
+            tag = "ETag: %s\r\n" % stats.badge_tag
         elif (method, path) == ("POST", "/v1/admin/pair"):
             result = stats.pair(address, body)
         elif (method, path) == ("GET", "/v1/admin/stats"):
@@ -240,10 +297,10 @@ async def answer(stats, reader, writer):
     except Exception as error:
         print("error: %s: %s" % (type(error).__name__, error), flush=True)
         status = 500
-    data = json.dumps(result, separators=(",", ":")).encode()
+    data = b"" if status == 304 else result if isinstance(result, bytes) else json.dumps(result, separators=(",", ":")).encode()
     try:
-        writer.write(b"HTTP/1.1 %d -\r\nContent-Type: application/json\r\nCache-Control: no-store\r\nContent-Length: %d\r\nConnection: close\r\n\r\n" % (status, len(data)) + data)
-        await asyncio.wait_for(writer.drain(), 10)
+        writer.write(b"HTTP/1.1 %d -\r\nContent-Type: application/json\r\nCache-Control: no-store\r\n%sContent-Length: %d\r\nConnection: close\r\n\r\n" % (status, tag.encode(), len(data)) + data)
+        await asyncio.wait_for(writer.drain(), 10 if len(data) < 65536 else 60)
         writer.close()
     except (asyncio.TimeoutError, ConnectionError, ssl.SSLError):
         writer.transport.abort()

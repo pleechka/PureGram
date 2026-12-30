@@ -5,6 +5,8 @@
   "nickBadge.bulletin.team": "{name} — команда PureGram",
   "nickBadge.bulletin.user": "{name} користується PureGram",
   "nickBadge.menu.keywords": "значок бейдж PureGram нік нікнейм ім'я галочка",
+  "nickBadge.menu.share": "Показувати мій значок іншим",
+  "nickBadge.menu.shareInfo": "Сервер PureGram отримує код, обчислений із вашого ID у Telegram: за ним видно, що ви користуєтеся PureGram. Значок видно всім, поки в акаунті є хоча б один сеанс PureGram. Вимикається на кожному пристрої окремо",
   "nickBadge.menu.show": "Значок PureGram біля нікнейма",
-  "nickBadge.menu.showInfo": "Стоїть поруч із вашим іменем на цьому пристрої, біля офіційного каналу та людей зі списку PureGram. Список завантажується з GitHub, про вас нічого не надсилається"
+  "nickBadge.menu.showInfo": "Стоїть біля імен усіх, хто користується PureGram, і біля офіційного каналу. Список завантажується цілком: чиї профілі й чати ви відкриваєте, ніхто не дізнається"
 }

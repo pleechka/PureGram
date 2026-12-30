@@ -1,10 +1,12 @@
+import base64
+import json
 import os
 import sys
 import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from puregram_stats import DAY, Refused, Stats
+from puregram_stats import BADGE_SESSIONS, DAY, Refused, Stats
 
 
 class StatsTests(unittest.TestCase):
@@ -98,6 +100,64 @@ class StatsTests(unittest.TestCase):
         for n in range(5):
             self.refused(403, self.stats.pair, "%d.1.1.1" % n, {"code": "AAAAAAAAAA"})
         self.refused(429, self.stats.pair, "9.1.1.1", {"code": "AAAAAAAAAA"})
+
+    def badge(self, user, session, state="here", address="1.1.1.1"):
+        self.stats.badge(address, {"user": "%016x" % user, "session": "%032x" % session, "state": state})
+
+    def badges(self, tag="", address="3.3.3.3"):
+        self.now += 20
+        data = base64.b64decode(json.loads(self.stats.badges(address, tag))["users"])
+        return [int.from_bytes(data[i:i + 8], "big") for i in range(0, len(data), 8)]
+
+    def test_badge_lives_while_there_is_a_session(self):
+        self.assertEqual(self.badges(), [])
+        self.badge(7, 1)
+        self.badge(7, 2)
+        self.badge(5, 3)
+        self.assertEqual(self.badges(), [5, 7])
+        self.badge(7, 1, "left")
+        self.assertEqual(self.badges(), [5, 7])
+        self.badge(7, 2, "left")
+        self.assertEqual(self.badges(), [5])
+        self.badge(7, 2, "left")
+
+    def test_badge_of_a_forgotten_session_ends(self):
+        self.badge(7, 1)
+        self.badge(8, 2)
+        self.now += 60 * DAY
+        self.badge(8, 2)
+        self.now += 31 * DAY
+        self.stats.clean()
+        self.assertEqual(self.badges(), [8])
+
+    def test_badges_are_sent_only_when_changed(self):
+        self.badge(7, 1)
+        self.badges()
+        tag = self.stats.badge_tag
+        self.badge(7, 1)
+        self.badge(7, 2)
+        self.refused(304, self.badges, tag)
+        self.badge(8, 3)
+        self.assertEqual(self.badges(tag), [7, 8])
+
+    def test_badge_requests_are_checked(self):
+        for change in ({"user": "7"}, {"session": "1"}, {"state": "x"}, {"user": "G" * 16}):
+            self.refused(400, self.stats.badge, "1.1.1.1", dict({"user": "0" * 16, "session": "0" * 32, "state": "here"}, **change))
+        self.refused(400, self.stats.badge, "1.1.1.1", [])
+        self.badge(7, 1)
+        self.refused(409, self.badge, 8, 1)
+        self.refused(409, self.badge, 8, 1, "left")
+
+    def test_badge_limits(self):
+        for n in range(BADGE_SESSIONS + 5):
+            self.now += 5
+            self.badge(7, n)
+        self.assertEqual(self.stats.db.execute("SELECT count(*) FROM badges").fetchone()[0], BADGE_SESSIONS)
+        for n in range(65):
+            self.now += 5
+            self.badge(100 + n, 1000 + n)
+        self.refused(429, self.badge, 1, 5000)
+        self.badge(1, 5000, address="2.2.2.2")
 
     def test_clean(self):
         self.ping(1)

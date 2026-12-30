@@ -3538,6 +3538,11 @@ public enum PGStrings {
                 return PGLocalization.shared.string("cameraMasks.masks.refreshCatalog")
             }
 
+            /// The app closed while the mask “{name}” was on, so it was taken off
+            public static func takenOff(name: Swift.String) -> Swift.String {
+                return PGLocalization.shared.format("cameraMasks.masks.takenOff", [("name", name)])
+            }
+
             /// Masks
             public static var title: Swift.String {
                 return PGLocalization.shared.string("cameraMasks.masks.title")
@@ -6465,6 +6470,42 @@ public enum PGStrings {
             /// Same as Telegram
             public static var followTelegram: Swift.String {
                 return PGLocalization.shared.string("core.language.followTelegram")
+            }
+        }
+    }
+
+    public enum CrashReport {
+        public enum Menu {
+            /// The phone model and the place in the app where the error happened
+            public static var info: Swift.String {
+                return PGLocalization.shared.string("crashReport.menu.info")
+            }
+
+            /// Crash report
+            public static var title: Swift.String {
+                return PGLocalization.shared.string("crashReport.menu.title")
+            }
+        }
+
+        public enum Offer {
+            /// Not Now
+            public static var later: Swift.String {
+                return PGLocalization.shared.string("crashReport.offer.later")
+            }
+
+            /// Send
+            public static var send: Swift.String {
+                return PGLocalization.shared.string("crashReport.offer.send")
+            }
+
+            /// Send the report to whoever gave you PureGram, so the error can be found and fixed. It has the phone model, the iOS version and the place in the app where the...
+            public static var text: Swift.String {
+                return PGLocalization.shared.string("crashReport.offer.text")
+            }
+
+            /// PureGram Closed with an Error
+            public static var title: Swift.String {
+                return PGLocalization.shared.string("crashReport.offer.title")
             }
         }
     }
@@ -11434,12 +11475,22 @@ public enum PGStrings {
                 return PGLocalization.shared.string("nickBadge.menu.keywords")
             }
 
+            /// Show My Badge to Others
+            public static var share: Swift.String {
+                return PGLocalization.shared.string("nickBadge.menu.share")
+            }
+
+            /// PureGram’s server gets a code made from your Telegram ID, which tells that you use PureGram. Everyone sees the badge while the account has at least one PureG...
+            public static var shareInfo: Swift.String {
+                return PGLocalization.shared.string("nickBadge.menu.shareInfo")
+            }
+
             /// PureGram Badge by the Name
             public static var show: Swift.String {
                 return PGLocalization.shared.string("nickBadge.menu.show")
             }
 
-            /// Shown by your name on this device, by the official channel and by the people on PureGram’s list. The list is loaded from GitHub; nothing about you is sent
+            /// Shown by the names of everyone who uses PureGram and by the official channel. The list is loaded whole, so nobody learns whose profiles and chats you open
             public static var showInfo: Swift.String {
                 return PGLocalization.shared.string("nickBadge.menu.showInfo")
             }
@@ -13409,6 +13460,11 @@ public enum PGStrings {
         }
 
         public enum People {
+            /// Accounts with a Badge
+            public static var badges: Swift.String {
+                return PGLocalization.shared.string("usage.people.badges")
+            }
+
             /// Installations with the counter on. Those who turned it off or use an MTProto proxy are not here.
             public static var footer: Swift.String {
                 return PGLocalization.shared.string("usage.people.footer")

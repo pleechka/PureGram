@@ -35,6 +35,8 @@ final class PGUsageModelTests: XCTestCase {
         XCTAssertEqual(report?.newToday, 8)
         XCTAssertEqual(report?.builds.first?.name, "3757")
         XCTAssertEqual(report?.server.bytes, 4096)
+        XCTAssertNil(report?.badges)
+        XCTAssertEqual(PGUsageReport.decode(Data(text.replacingOccurrences(of: "{\"time\":1", with: "{\"badges\":5,\"time\":1").utf8))?.badges, 5)
         XCTAssertNil(PGUsageReport.decode(Data("{}".utf8)))
     }
 

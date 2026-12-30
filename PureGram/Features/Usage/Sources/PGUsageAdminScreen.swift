@@ -272,15 +272,21 @@ private func makeSections(_ state: UsageState) -> [[UsageRow]] {
         UsageRow(id: "online.footer", kind: .footer(state.error.map(message) ?? report.map { PGStrings.Usage.Online.updated(time: format.time($0.time)) } ?? PGStrings.Usage.Online.loading))
     ])
     if let report {
-        sections.append([
+        var people = [
             UsageRow(id: "people.header", kind: .header(PGStrings.Usage.People.header)),
             UsageRow(id: "people.today", kind: .value(title: PGStrings.Usage.People.today, label: format.count(report.today, new: report.newToday))),
             UsageRow(id: "people.week", kind: .value(title: PGStrings.Usage.People.week, label: format.count(report.week, new: report.newWeek))),
             UsageRow(id: "people.month", kind: .value(title: PGStrings.Usage.People.month, label: UsageFormat.number(report.month))),
-            UsageRow(id: "people.total", kind: .value(title: PGStrings.Usage.People.total, label: UsageFormat.number(report.total))),
+            UsageRow(id: "people.total", kind: .value(title: PGStrings.Usage.People.total, label: UsageFormat.number(report.total)))
+        ]
+        if let badges = report.badges {
+            people.append(UsageRow(id: "people.badges", kind: .value(title: PGStrings.Usage.People.badges, label: UsageFormat.number(badges))))
+        }
+        people += [
             UsageRow(id: "people.peak", kind: .value(title: PGStrings.Usage.People.peak, label: "\(UsageFormat.number(report.peak.count)) · \(format.day(report.peak.date))")),
             UsageRow(id: "people.footer", kind: .footer(PGStrings.Usage.People.footer))
-        ])
+        ]
+        sections.append(people)
         sections.append([
             UsageRow(id: "days.header", kind: .header(PGStrings.Usage.Chart.days)),
             UsageRow(id: "days", kind: .chart(report.days.map { PGUsageBar(title: format.day($0.date), value: $0.active) }))

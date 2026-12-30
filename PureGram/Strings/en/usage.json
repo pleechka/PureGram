@@ -19,6 +19,7 @@
   "usage.pair.header": "Code from the server",
   "usage.pair.placeholder": "XXXXX-XXXXX",
   "usage.pair.waiting": "Connecting…",
+  "usage.people.badges": "Accounts with a Badge",
   "usage.people.footer": "Installations with the counter on. Those who turned it off or use an MTProto proxy are not here.",
   "usage.people.header": "Users",
   "usage.people.month": "In 30 days",

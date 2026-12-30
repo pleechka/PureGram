@@ -122,6 +122,7 @@ swift_library(
         "//submodules/TelegramUI/Components/MediaEditor",
         "//submodules/LegacyComponents:LegacyComponents",
         "//submodules/PromptUI:PromptUI",
+        "//submodules/UndoUI:UndoUI",
         ":PGCallCameraHooks",
         "//PureGram/Features/CallsMedia/Hooks:PGCallsMediaHooks",
         "//submodules/TelegramVoip:TelegramVoip",

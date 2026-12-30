@@ -19,6 +19,7 @@
   "usage.pair.header": "Код із сервера",
   "usage.pair.placeholder": "XXXXX-XXXXX",
   "usage.pair.waiting": "Під’єднання…",
+  "usage.people.badges": "Акаунтів зі значком",
   "usage.people.footer": "Установки з увімкненим лічильником. Тих, хто його вимкнув або користується MTProto-проксі, тут немає.",
   "usage.people.header": "Користувачі",
   "usage.people.month": "За 30 днів",

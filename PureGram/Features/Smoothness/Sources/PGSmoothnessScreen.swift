@@ -109,7 +109,7 @@ func pgMakeSmoothnessScreen(context: AccountContext) -> ViewController {
                     ActionSheetButtonItem(title: PGStrings.Smoothness.Report.toChat, color: .accent, action: { [weak actionSheet] in
                         actionSheet?.dismissAnimated()
                         makeReport(completion: { url in
-                            guard let url, let controller = chatShareController(context: context, report: url) else {
+                            guard let url, let controller = pgReportShareScreen(context: context, report: url, mimeType: "application/json") else {
                                 failed()
                                 return
                             }
@@ -192,14 +192,14 @@ private func makeReport(completion: @escaping (URL?) -> Void) {
 }
 
 /// Telegram's own choice of recipients with the report as a file.
-private func chatShareController(context: AccountContext, report: URL) -> ViewController? {
+func pgReportShareScreen(context: AccountContext, report: URL, mimeType: String) -> ViewController? {
     guard let size = ((try? FileManager.default.attributesOfItem(atPath: report.path))?[.size] as? NSNumber)?.int64Value else {
         return nil
     }
     let id = Int64.random(in: Int64.min ... Int64.max)
     // The file stays where it is until it is sent; the next report replaces it.
     let resource = LocalFileReferenceMediaResource(localFilePath: report.path, randomId: id, isUniquelyReferencedTemporaryFile: false, size: size)
-    let file = TelegramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.LocalFile, id: id), partialReference: nil, resource: resource, previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: "application/json", size: size, attributes: [.FileName(fileName: report.lastPathComponent)], alternativeRepresentations: [])
+    let file = TelegramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.LocalFile, id: id), partialReference: nil, resource: resource, previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: mimeType, size: size, attributes: [.FileName(fileName: report.lastPathComponent)], alternativeRepresentations: [])
     return context.sharedContext.makeShareScreen(context: context, params: ShareControllerParams(subject: .media(.standalone(media: file), nil), externalShare: false))
 }
 

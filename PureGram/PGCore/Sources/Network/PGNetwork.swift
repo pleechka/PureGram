@@ -73,8 +73,8 @@ public enum PGNetworkError: Error, Equatable {
 ///   leave outside the proxy the user chose.
 /// - Body signature: base64 DER ECDSA P-256 / SHA-256 over `signatureContext ‖ body`, in the
 ///   response header `signatureHeader` (by default the one that ends in `-Signature`, no context — the body alone).
-/// - Nothing about the user goes into a request: no ids, no device data. The one exception is the anonymous
-///   counter (PGUsage), described in PRIVACY.md. Callers must not put ids into URLs either.
+/// - Nothing about the user goes into a request: no ids, no device data. The exceptions, PureGram's own server: the
+///   anonymous counter (PGUsage) and the list of badges (PGNickBadgeRegistry), described in PRIVACY.md. Callers must not put ids into URLs either.
 public final class PGNetwork {
     public static let shared = PGNetwork()
 

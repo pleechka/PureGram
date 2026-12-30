@@ -197,6 +197,7 @@
   "cameraMasks.masks.none": "No mask",
   "cameraMasks.masks.ownSection": "My masks",
   "cameraMasks.masks.refreshCatalog": "Refresh the catalog",
+  "cameraMasks.masks.takenOff": "The app closed while the mask “{name}” was on, so it was taken off",
   "cameraMasks.masks.title": "Masks",
   "cameraMasks.palette.black": "Black",
   "cameraMasks.palette.blue": "Blue",

@@ -235,6 +235,7 @@ final class PGMaskFrameProcessor: PGCameraFrameProcessor {
             self.previewSink?(nil, info)
             return nil
         }
+        PGMaskGuard.willDraw(mask.selection)
         let start = CACurrentMediaTime()
         let time = info.timestamp.isValid ? info.timestamp.seconds : start
 
