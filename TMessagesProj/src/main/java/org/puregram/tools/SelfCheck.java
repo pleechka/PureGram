@@ -422,7 +422,11 @@ public final class SelfCheck {
         open("round chat", () -> ChatActivity.of(FRIEND), () -> {
             for (int i = 1; i < 4; i++) {
                 final String name = "round " + i;
-                step(name, 6000, () -> chat().getChatActivityEnterView().pureRecordRound(0));
+                final boolean face = i < 3;
+                step(name, 6000, () -> {
+                    MaskCheck.invent(face);
+                    chat().getChatActivityEnterView().pureRecordRound(0);
+                });
                 shot(name);
                 if (i == 1) {
                     touch("mask button", "TAP", () -> described(PureStrings.get("cameraMasks.masks.title")));

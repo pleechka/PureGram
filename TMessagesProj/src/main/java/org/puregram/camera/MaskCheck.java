@@ -27,6 +27,10 @@ public final class MaskCheck {
     private MaskCheck() {
     }
 
+    public static void invent(boolean on) {
+        FaceTracker.invented = on ? face() : null;
+    }
+
     public static void start(String tag, Runnable done) {
         final Thread thread = new Thread(() -> {
             try {
