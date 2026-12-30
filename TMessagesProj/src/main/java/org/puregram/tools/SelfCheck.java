@@ -30,8 +30,10 @@ import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.MessagesStorage;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.UserConfig;
+import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tgnet.tl.TL_update;
 import org.telegram.ui.ActionBar.ActionBarMenuItem;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.Cells.ChatMessageCell;
@@ -224,6 +226,9 @@ public final class SelfCheck {
             if (view instanceof ChatMessageCell) {
                 x = place[0] + (((ChatMessageCell) view).getBackgroundDrawableLeft() + ((ChatMessageCell) view).getBackgroundDrawableRight()) / 2;
             }
+            if (name.equals("sent")) {
+                x = Math.min(place[0] + view.getWidth(), AndroidUtilities.displaySize.x) - AndroidUtilities.dp(28);
+            }
             touched = true;
             ask(how + " " + x + " " + (place[1] + view.getHeight() / 2));
         });
@@ -284,7 +289,7 @@ public final class SelfCheck {
 
     private static View menuButton() {
         final BaseFragment fragment = LaunchActivity.getLastFragment();
-        final ArrayList<ActionBarMenuItem> items = all(fragment == null ? null : fragment.getActionBar(), ActionBarMenuItem.class, new ArrayList<>());
+        final ArrayList<ActionBarMenuItem> items = all(fragment == null ? null : fragment.getSimpleActionBar() != null ? fragment.getSimpleActionBar() : fragment.getActionBar(), ActionBarMenuItem.class, new ArrayList<>());
         return items.isEmpty() ? null : items.get(items.size() - 1);
     }
 
@@ -307,6 +312,7 @@ public final class SelfCheck {
         shot("chats");
         final int part = Settings.Global.getInt(activity.getContentResolver(), PART, 0);
         if (part == 0) {
+            step("changes", 2000, this::change);
             addChats();
         } else {
             addScreens(part);
@@ -373,7 +379,14 @@ public final class SelfCheck {
 
     private void addScreens(int part) {
         if (part == 1) {
-            open("puregram", RootScreen::new, null);
+            open("puregram", RootScreen::new, () -> {
+                step("search", 1500, () -> {
+                    final ActionBarMenuItem search = (ActionBarMenuItem) menuButton();
+                    search.openSearch(false);
+                    search.getSearchField().setText("e");
+                });
+                shot("search");
+            });
             open("about", AboutScreen::new, null);
             open("gifts", GiftScreens.Mine::new, null);
             open("gift catalog", GiftScreens.Catalog::new, null);
@@ -404,6 +417,26 @@ public final class SelfCheck {
         }
     }
 
+    private void change() {
+        final int last = lastId;
+        final TLRPC.Message message = text(new ArrayList<>(), FRIEND, false, "The first words are changed");
+        lastId = last;
+        message.id = last - 9;
+        message.date = now - 100000 + message.id * 60;
+        message.edit_date = now;
+        message.flags |= 32768;
+        final TL_update.TL_updateEditMessage edit = new TL_update.TL_updateEditMessage();
+        edit.message = message;
+        final TL_update.TL_updateDeleteMessages delete = new TL_update.TL_updateDeleteMessages();
+        delete.messages.add(last - 6);
+        for (TLRPC.Update update : new TLRPC.Update[]{edit, delete}) {
+            final TLRPC.TL_updateShort updates = new TLRPC.TL_updateShort();
+            updates.update = update;
+            updates.date = now;
+            Utilities.stageQueue.postRunnable(() -> MessagesController.getInstance(0).processUpdates(updates, false));
+        }
+    }
+
     private static BaseFragment profile(long peer, boolean own) {
         final Bundle args = new Bundle();
         args.putLong(peer > 0 ? "user_id" : "chat_id", Math.abs(peer));
@@ -424,6 +457,9 @@ public final class SelfCheck {
         friend.flags |= 8;
         users.add(friend);
         final TLRPC.User bot = user(BOT, "Helper");
+        bot.phone = friend.phone = null;
+        bot.flags &= ~16;
+        friend.flags &= ~16;
         bot.bot = true;
         users.add(bot);
         final ArrayList<TLRPC.Chat> chats = new ArrayList<>();
@@ -448,7 +484,15 @@ public final class SelfCheck {
         storage.putMessages(messages, true, true, false, 0, 0, 0);
         storage.getStorageQueue().postRunnable(() -> {
             try {
-                storage.getDatabase().executeFast("DELETE FROM messages_holes").stepThis().dispose();
+                for (String sql : new String[]{
+                    "DELETE FROM messages_holes",
+                    "INSERT INTO messages_holes SELECT did, 1, 1 FROM dialogs",
+                    "UPDATE dialogs SET inbox_max = last_mid, outbox_max = last_mid, unread_count = 0",
+                    "UPDATE dialogs SET inbox_max = last_mid - 6, unread_count = (SELECT COUNT(*) FROM messages_v2 WHERE uid = did AND out = 0 AND mid > last_mid - 6) WHERE did = " + FRIEND,
+                    "UPDATE messages_v2 SET read_state = 3 WHERE out = 1 OR mid <= (SELECT inbox_max FROM dialogs WHERE did = uid)"
+                }) {
+                    storage.getDatabase().executeFast(sql).stepThis().dispose();
+                }
             } catch (Exception e) {
                 Log.e(TAG, "FAIL holes", e);
             }

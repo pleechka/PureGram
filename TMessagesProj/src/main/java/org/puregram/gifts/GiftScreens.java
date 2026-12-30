@@ -25,9 +25,12 @@ import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.tl.TL_stars;
 import org.telegram.ui.ActionBar.ActionBarMenuItem;
 import org.telegram.ui.ActionBar.AlertDialog;
+import org.telegram.ui.ActionBar.Theme;
+import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.Components.BulletinFactory;
 import org.telegram.ui.Components.FlickerLoadingView;
 import org.telegram.ui.Components.ItemOptions;
+import org.telegram.ui.Components.RecyclerListView;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
 import org.telegram.ui.Components.UniversalFragment;
@@ -76,8 +79,25 @@ public final class GiftScreens {
     private abstract static class Tiles extends UniversalFragment implements NotificationCenter.NotificationCenterDelegate {
 
         @Override
+        protected boolean useSimpleActionBar() {
+            return true;
+        }
+
+        @Override
+        protected RecyclerListView getListViewForSimpleGlass() {
+            return listView;
+        }
+
+        @Override
+        public boolean isSupportEdgeToEdge() {
+            return true;
+        }
+
+        @Override
         public View createView(Context context) {
+            setHasOwnBackground(true);
             final View view = super.createView(context);
+            ThemeBind.backgroundColor(contentView, Theme.key_windowBackgroundGray);
             listView.setSpanCount(3);
             return view;
         }
@@ -212,7 +232,7 @@ public final class GiftScreens {
         @Override
         public View createView(Context context) {
             final View view = super.createView(context);
-            final ActionBarMenuItem search = actionBar.createMenu().addItem(0, R.drawable.outline_header_search).setIsSearchField(true).setActionBarMenuItemSearchListener(new ActionBarMenuItem.ActionBarMenuItemSearchListener() {
+            final ActionBarMenuItem search = simpleActionBar.createMenu().addItem(0, R.drawable.outline_header_search).setIsSearchField(true).setActionBarMenuItemSearchListener(new ActionBarMenuItem.ActionBarMenuItemSearchListener() {
                 @Override
                 public void onSearchCollapse() {
                     query = "";

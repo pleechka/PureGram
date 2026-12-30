@@ -36,10 +36,10 @@ import org.telegram.messenger.browser.Browser;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.ActionBar;
-import org.telegram.ui.ActionBar.ActionBarMenu;
 import org.telegram.ui.ActionBar.ActionBarMenuItem;
 import org.telegram.ui.ActionBar.BackDrawable;
 import org.telegram.ui.ActionBar.BaseFragment;
+import org.telegram.ui.ActionBar.SimpleActionBarMenu;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Cells.ChatActionCell;
 import org.telegram.ui.Cells.ChatMessageCell;
@@ -87,6 +87,21 @@ public class FeedScreen extends BaseFragment implements Setting.Observer {
     private boolean filtersChanged;
 
     @Override
+    protected boolean useSimpleActionBar() {
+        return true;
+    }
+
+    @Override
+    protected RecyclerListView getListViewForSimpleGlass() {
+        return listView;
+    }
+
+    @Override
+    public boolean isSupportEdgeToEdge() {
+        return true;
+    }
+
+    @Override
     public boolean onFragmentCreate() {
         Setting.observe(this);
         return super.onFragmentCreate();
@@ -105,10 +120,10 @@ public class FeedScreen extends BaseFragment implements Setting.Observer {
 
     @Override
     public View createView(Context context) {
-        actionBar.setBackButtonDrawable(new BackDrawable(false));
-        actionBar.setAllowOverlayTitle(true);
-        actionBar.setTitle(get("antiDelete.feed.title"));
-        final ActionBarMenu menu = actionBar.createMenu();
+        setHasOwnBackground(true);
+        simpleActionBar.setBackButtonDrawable(new BackDrawable(false));
+        simpleActionBar.setTitle(get("antiDelete.feed.title"));
+        final SimpleActionBarMenu menu = simpleActionBar.createMenu();
         final ActionBarMenuItem search = menu.addItem(0, R.drawable.outline_header_search).setIsSearchField(true).setActionBarMenuItemSearchListener(new ActionBarMenuItem.ActionBarMenuItemSearchListener() {
             @Override
             public void onSearchCollapse() {
@@ -122,7 +137,7 @@ public class FeedScreen extends BaseFragment implements Setting.Observer {
         });
         search.setSearchFieldHint(LocaleController.getString(R.string.Search));
         menu.addItem(FILTERS, R.drawable.msg_settings);
-        actionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
+        simpleActionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
             @Override
             public void onItemClick(int id) {
                 if (id == -1) {
@@ -133,15 +148,19 @@ public class FeedScreen extends BaseFragment implements Setting.Observer {
             }
         });
 
-        final SizeNotifierFrameLayout layout = new SizeNotifierFrameLayout(context);
+        final SizeNotifierFrameLayout layout = new SizeNotifierFrameLayout(context) {
+            @Override
+            protected boolean isActionBarVisible() {
+                return false;
+            }
+        };
+        layout.setOccupyStatusBar(false);
         layout.setBackgroundImage(Theme.getCachedWallpaper(), Theme.isWallpaperMotion());
         fragmentView = layout;
 
         listView = new RecyclerListView(context, resourceProvider);
         listView.setLayoutManager(layoutManager = new LinearLayoutManager(context, LinearLayoutManager.VERTICAL, true));
         listView.setAdapter(adapter);
-        listView.setClipToPadding(false);
-        listView.setPadding(0, dp(8), 0, dp(8));
         listView.setOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
             public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
