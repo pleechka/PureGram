@@ -27,6 +27,8 @@ final class FaceTracker {
 
     private static final double HOLD = 1.2;
 
+    static volatile Face invented;
+
     private final DispatchQueue queue = new DispatchQueue("puregramFaces");
     private final Object lock = new Object();
     private FaceDetector rectangles;
@@ -215,6 +217,10 @@ final class FaceTracker {
     }
 
     Face face(double time, float width, float height) {
+        final Face given = invented;
+        if (given != null) {
+            return given.scaled(width, height);
+        }
         synchronized (lock) {
             if (latest == null || time - foundAt > HOLD) {
                 return null;

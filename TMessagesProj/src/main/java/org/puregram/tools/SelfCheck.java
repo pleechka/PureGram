@@ -10,6 +10,10 @@ import android.view.View;
 import android.view.ViewGroup;
 
 import org.puregram.PureGram;
+import org.puregram.camera.CameraSettings;
+import org.puregram.camera.Mask;
+import org.puregram.camera.MaskCheck;
+import org.puregram.camera.Masks;
 import org.puregram.core.PureStrings;
 import org.puregram.core.Setting;
 import org.puregram.gifts.GiftScreens;
@@ -315,6 +319,8 @@ public final class SelfCheck {
         if (part == 0) {
             step("changes", 2000, this::change);
             addChats();
+        } else if (part > PARTS) {
+            addMasks();
         } else {
             addScreens(part);
         }
@@ -379,6 +385,36 @@ public final class SelfCheck {
         open("bookmarks", () -> new SpyScreens.AllBookmarks(FRIEND), null);
         open("deleted", () -> new SpyScreens.ChatHistory(FRIEND, false), null);
         open("folder symbols", () -> new ShellScreens.FolderSymbols(0), null);
+    }
+
+    private void addMasks() {
+        step("masks on", 500, () -> CameraSettings.masks.set(true));
+        open("round chat", () -> ChatActivity.of(FRIEND), () -> {
+            for (int i = 1; i < 4; i++) {
+                final String name = "round " + i;
+                step(name, 6000, () -> chat().getChatActivityEnterView().pureRecordRound(0));
+                shot(name);
+                for (String id : i == 3 ? Mask.BUILT_IN.subList(0, 4) : Mask.BUILT_IN) {
+                    step(name + " " + id, 1000, () -> {
+                        Log.i(TAG, "NAME " + name + " " + id);
+                        Masks.select(0, "builtin:" + id);
+                    });
+                    shot(name + " " + id);
+                }
+                step(name + " end", 2500, () -> chat().getChatActivityEnterView().pureRecordRound(2));
+                shot(name + " end");
+            }
+        });
+        final boolean[] ready = new boolean[1];
+        step("masks", 1000, () -> MaskCheck.start(TAG, () -> ready[0] = true));
+        for (int i = 0; i < 90; i++) {
+            step("masks", 1000, () -> Log.i(TAG, "WAIT"));
+        }
+        step("masks end", 50, () -> {
+            if (!ready[0]) {
+                Log.e(TAG, "FAIL masks are not ready");
+            }
+        });
     }
 
     private void addScreens(int part) {

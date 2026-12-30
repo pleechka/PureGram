@@ -275,6 +275,16 @@ public final class MaskChain {
         }
     }
 
+    Set<String> broken() {
+        return broken;
+    }
+
+    void read(ByteBuffer buffer) {
+        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, result.buffer);
+        GLES20.glReadPixels(0, 0, width, height, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, buffer);
+        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0);
+    }
+
     public void reset() {
         tracker.reset();
         governor.reset();

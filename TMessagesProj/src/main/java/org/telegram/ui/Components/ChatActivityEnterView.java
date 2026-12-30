@@ -14936,6 +14936,10 @@ public class ChatActivityEnterView extends FrameLayout implements
         return suggestButton;
     }
 
+    public void pureRecordRound(int state) { // PURE
+        delegate.needStartRecordVideo(state, true, 0, 0, 0, 0, 0);
+    }
+
     public View getSendButton() {
         return getSendButtonInternal().getVisibility() == VISIBLE ? getSendButtonInternal() : audioVideoButtonContainer;
     }

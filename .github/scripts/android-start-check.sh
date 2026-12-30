@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# android-start-check.sh <apk> <folder for the pictures> <start|usual-N|all-on-N>, N: 0 chats, 1-3 a third of the settings
+# android-start-check.sh <apk> <folder for the pictures> <start|usual-N|all-on-N>, N: 0 chats, 1-3 a third of the settings, usual-4 masks in a round video
 set -uo pipefail
 APK="$1"; OUT="$2"; PART="$3"; APP=org.puregram.android
 mkdir -p "$OUT"
@@ -37,7 +37,7 @@ walk() {
     line="${line%$'\r'}"
     case "$line" in
       DONE*) done=1; break ;;
-      SKIP*|NAME*|FAIL*) echo "$line" ;;
+      SKIP*|NAME*|MASK*|FAIL*) echo "$line" ;;
       ASK*)
         read -r _ number what x y <<< "$line"
         case "$what" in
@@ -55,6 +55,7 @@ walk() {
   adb logcat -d -v raw -s tmessages:E > "$OUT/$name-app.txt"
   adb logcat -d -v raw -s tmessages:D | grep -E "^(load messages in chat|processLoadedMessages|messages load time|process time)" | cut -c1-400 >> "$OUT/$name-app.txt"
   readable "$OUT/$name-app.txt" | grep -v "^$" | head -120
+  adb logcat -d -v threadtime -b main,system,crash | grep -vE " tmessages *:" | tail -4000 > "$OUT/$name-log.txt"
   if [ "$done" = 0 ]; then
     echo "::error::The walk '$name' stopped. pid=$(alive)"; FAILED=1; crashes
     adb logcat -d -v brief | grep -E "ANR in|Fatal signal|PureCheck" | tail -20
