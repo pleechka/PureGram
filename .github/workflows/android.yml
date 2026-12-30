@@ -35,7 +35,7 @@ on:
       start_gpu:
         description: How the virtual phones draw
         type: string
-        default: swiftshader_indirect
+        default: swangle_indirect
 
 permissions:
   contents: write
