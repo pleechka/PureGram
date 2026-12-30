@@ -485,6 +485,9 @@ public final class LookScreens {
             rows.toggle(LookSettings.profileDataCenter, get("appearance.profile.showDataCenter"), get("appearance.profile.showDataCenterInfo"));
             rows.toggle(LookSettings.profileDates, get("appearance.profile.showDates"), get("appearance.profile.showDatesInfo"));
             rows.toggle(org.puregram.badge.Badges.enabled, get("nickBadge.menu.show"), get("nickBadge.menu.showInfo")).keywords(get("nickBadge.menu.keywords"));
+            if (org.puregram.usage.Usage.isAvailable()) {
+                rows.toggle(org.puregram.badge.Registry.shared, get("nickBadge.menu.share"), get("nickBadge.menu.shareInfo")).keywords(get("nickBadge.menu.keywords"));
+            }
             rows.toggle(org.puregram.profile.RegDate.show, get("regDate.menu.title"), get("regDate.menu.subtitle")).keywords(get("regDate.menu.keywords"));
             rows.footer(get("appearance.profile.footer"));
             rows.toggle(LookSettings.profileHideAbout, get("appearance.profile.hideDescription"), null);

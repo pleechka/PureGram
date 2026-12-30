@@ -175,7 +175,7 @@ public final class Usage {
         return object.toString().getBytes(StandardCharsets.UTF_8);
     }
 
-    private static Http request(String path) {
+    public static Http request(String path) {
         return new Http(server.url + path).certificate(server.certificate);
     }
 

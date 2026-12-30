@@ -470,6 +470,7 @@ public class UserConfig extends BaseController {
     }
 
     public void clearConfig() {
+        org.puregram.badge.Registry.soon(); // PURE
         getPreferences().edit().clear().apply();
 
         sharingMyLocationUntil = 0;

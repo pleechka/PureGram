@@ -514,6 +514,7 @@ public final class SelfCheck {
         UserConfig.getInstance(0).setCurrentUser(me);
         storage.putUsersAndChats(users, chats, true, true);
         controller.putUsers(users, false);
+        org.puregram.badge.Registry.assume(FRIEND);
         controller.putChats(chats, false);
         controller.putDialogsEndReachedAfterRegistration();
 

@@ -73,6 +73,7 @@ public final class Badges {
                     return Badge.USER;
                 }
             }
+            return Registry.contains(dialogId) ? Badge.USER : 0;
         }
         return 0;
     }
@@ -185,6 +186,7 @@ public final class Badges {
     }
 
     public static void start() {
+        Registry.start();
         Setting.observe(setting -> {
             if (setting == null || setting == enabled) {
                 AndroidUtilities.runOnUIThread(() -> {
@@ -312,7 +314,7 @@ public final class Badges {
         }
     }
 
-    private static void changed() {
+    static void changed() {
         for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
             if (UserConfig.getInstance(a).isClientActivated()) {
                 NotificationCenter.getInstance(a).postNotificationName(NotificationCenter.updateInterfaces, MessagesController.UPDATE_MASK_NAME);

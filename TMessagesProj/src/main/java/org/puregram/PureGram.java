@@ -109,6 +109,7 @@ public final class PureGram {
         TikTok.enabled.get();
         ExportSettings.photos.get();
         Badges.enabled.get();
+        org.puregram.badge.Registry.shared.get();
         FakeGifts.enabled.get();
         Recorder.enabled.get();
         Usage.enabled.get();
