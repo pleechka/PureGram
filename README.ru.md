@@ -2,20 +2,29 @@
 
 <h1 align="center">PureGram</h1>
 
-<p align="center">Форк Telegram для iPhone и iPad: режим призрака, сохранение удалённых сообщений, встроенные прокси и сотни настроек.</p>
+<p align="center">Форк Telegram для iOS и Android: режим призрака, сохранение удалённых сообщений, встроенные прокси и сотни настроек.</p>
+
+<p align="center">
+  <a href="#установка"><img src="docs/images/ios.svg" height="40" alt="iOS"></a>&nbsp;
+  <a href="https://github.com/pleechka/PureGram/tree/android"><img src="docs/images/android.svg" height="40" alt="Android"></a>
+</p>
 
 <p align="center"><a href="README.md">English</a> · <b>Русский</b></p>
 
-PureGram — форк официального [Telegram для iOS](https://github.com/TelegramMessenger/Telegram-iOS), сейчас на версии
-13.5. Работает с вашим обычным аккаунтом и чатами. Это неофициальный клиент, с Telegram он не связан.
+PureGram — форк официального Telegram для двух платформ. Работает с вашим обычным аккаунтом и чатами. Это неофициальный
+клиент, с Telegram он не связан.
 
-Версия для Android готовится в ветке [android](https://github.com/pleechka/PureGram/tree/android).
+| Платформа | Основа | Код |
+| --- | --- | --- |
+| **iOS**: iPhone и iPad | [Telegram для iOS](https://github.com/TelegramMessenger/Telegram-iOS) 13.5 | эта ветка |
+| **Android**, пока тестовые сборки | [Telegram для Android](https://github.com/DrKLO/Telegram) 13.4.6 | ветка [android](https://github.com/pleechka/PureGram/tree/android) |
 
 Новости: канал [@PureGramChannel](https://t.me/PureGramChannel).
 
 ## PureGram умеет
 
-Всё находится в **Настройки → PureGram**. Большинство функций выключено, пока вы их не включите.
+Всё находится в **Настройки → PureGram**. Большинство функций выключено, пока вы их не включите. Список
+составлен по версии для iPhone, на Android есть почти всё то же самое.
 
 ### 🔥 Самое интересное
 
@@ -105,6 +114,8 @@ PureGram анонимно считает, сколько людей им пол�
 это выключить, написано в [PRIVACY.md](PRIVACY.md).
 
 ## Установка
+
+Здесь про iPhone, для Android есть [своя страница](https://github.com/pleechka/PureGram/tree/android#readme).
 
 Соберите приложение из этого репозитория (ниже) и установите IPA через Sideloadly или AltStore, они подпишут его вашим
 Apple ID. С бесплатным Apple ID приложение нужно подписывать заново каждые 7 дней, push-уведомлений не будет.

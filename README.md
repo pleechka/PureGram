@@ -2,20 +2,29 @@
 
 <h1 align="center">PureGram</h1>
 
-<p align="center">A fork of Telegram for iPhone and iPad with ghost mode, saved deleted messages, built-in proxies and hundreds of settings.</p>
+<p align="center">A fork of Telegram for iOS and Android with ghost mode, saved deleted messages, built-in proxies and hundreds of settings.</p>
+
+<p align="center">
+  <a href="#installing"><img src="docs/images/ios.svg" height="40" alt="iOS"></a>&nbsp;
+  <a href="https://github.com/pleechka/PureGram/tree/android"><img src="docs/images/android.svg" height="40" alt="Android"></a>
+</p>
 
 <p align="center"><b>English</b> · <a href="README.ru.md">Русский</a></p>
 
-PureGram is a fork of the official [Telegram for iOS](https://github.com/TelegramMessenger/Telegram-iOS), now on
-version 13.5. It works with your usual account and chats. It is an unofficial client and is not affiliated with Telegram.
+PureGram is a fork of the official Telegram for two platforms. It works with your usual account and chats. It is an
+unofficial client and is not affiliated with Telegram.
 
-The Android version is being prepared on the branch [android](https://github.com/pleechka/PureGram/tree/android).
+| Platform | Based on | Code |
+| --- | --- | --- |
+| **iOS**: iPhone and iPad | [Telegram for iOS](https://github.com/TelegramMessenger/Telegram-iOS) 13.5 | this branch |
+| **Android**, test builds for now | [Telegram for Android](https://github.com/DrKLO/Telegram) 13.4.6 | the branch [android](https://github.com/pleechka/PureGram/tree/android) |
 
 News: the channel [@PureGramChannel](https://t.me/PureGramChannel).
 
 ## What PureGram can do
 
-Everything is in **Settings → PureGram**. Most of it is off until you turn it on.
+Everything is in **Settings → PureGram**. Most of it is off until you turn it on. The list is of the
+iPhone version; Android has most of the same.
 
 ### 🔥 The best of it
 
@@ -105,6 +114,8 @@ PureGram counts anonymously how many people use it: no account, chats or contact
 off is in [PRIVACY.md](PRIVACY.md).
 
 ## Installing
+
+This is about the iPhone; for Android see [its own page](https://github.com/pleechka/PureGram/tree/android#readme).
 
 Build the app from this repository (below) and install the IPA with Sideloadly or AltStore, which sign it with your
 Apple ID. With a free Apple ID the app has to be signed again every 7 days and gets no push notifications.
