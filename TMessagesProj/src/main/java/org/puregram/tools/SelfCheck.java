@@ -26,6 +26,7 @@ import org.puregram.ui.Screens;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.BuildVars;
+import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.MessagesStorage;
 import org.telegram.messenger.SharedConfig;
@@ -272,7 +273,7 @@ public final class SelfCheck {
             final int[] place = new int[2];
             cell.getLocationOnScreen(place);
             final int center = place[1] + cell.getHeight() / 2;
-            if (cell.getMessageObject() != null && center > height / 7 && center < height * 6 / 7) {
+            if (cell.getMessageObject() != null && cell.getMessageObject().type == MessageObject.TYPE_TEXT && !String.valueOf(cell.getMessageObject().messageText).contains("http") && center > height / 7 && center < height * 6 / 7) {
                 shown.add(cell);
             }
         }
@@ -335,7 +336,7 @@ public final class SelfCheck {
         open("private chat", () -> ChatActivity.of(FRIEND), () -> {
             for (int i = 0; i < 5; i++) {
                 final int index = i;
-                touch("message menu " + index, "HOLD", () -> message(index));
+                touch("message menu " + index, "TAP", () -> message(index));
                 back();
             }
             touch("chat menu", "TAP", SelfCheck::menuButton);
@@ -345,15 +346,17 @@ public final class SelfCheck {
             step("typing", 1500, () -> chat().getChatActivityEnterView().setFieldText("Hello, **this** is a check"));
             shot("typing");
             touch("sent", "TAP", () -> chat().getChatActivityEnterView().getSendButton());
+            shot("sent later");
+            back();
         });
         open("group", () -> ChatActivity.of(-GROUP), () -> {
-            touch("group message menu", "HOLD", () -> message(0));
+            touch("group message menu", "TAP", () -> message(0));
             back();
             touch("group menu", "TAP", SelfCheck::menuButton);
             back();
         });
         open("channel", () -> ChatActivity.of(-CHANNEL), () -> {
-            touch("channel message menu", "HOLD", () -> message(0));
+            touch("channel selection", "HOLD", () -> message(0));
             back();
         });
         open("bot", () -> ChatActivity.of(BOT), null);
@@ -419,16 +422,16 @@ public final class SelfCheck {
 
     private void change() {
         final int last = lastId;
-        final TLRPC.Message message = text(new ArrayList<>(), FRIEND, false, "The first words are changed");
+        final TLRPC.Message message = text(new ArrayList<>(), FRIEND, false, "This one is changed");
         lastId = last;
-        message.id = last - 9;
+        message.id = last - 1;
         message.date = now - 100000 + message.id * 60;
         message.edit_date = now;
         message.flags |= 32768;
         final TL_update.TL_updateEditMessage edit = new TL_update.TL_updateEditMessage();
         edit.message = message;
         final TL_update.TL_updateDeleteMessages delete = new TL_update.TL_updateDeleteMessages();
-        delete.messages.add(last - 6);
+        delete.messages.add(last - 3);
         for (TLRPC.Update update : new TLRPC.Update[]{edit, delete}) {
             final TLRPC.TL_updateShort updates = new TLRPC.TL_updateShort();
             updates.update = update;
@@ -488,8 +491,8 @@ public final class SelfCheck {
                     "DELETE FROM messages_holes",
                     "INSERT INTO messages_holes SELECT did, 1, 1 FROM dialogs",
                     "UPDATE dialogs SET inbox_max = last_mid, outbox_max = last_mid, unread_count = 0",
-                    "UPDATE dialogs SET inbox_max = last_mid - 6, unread_count = (SELECT COUNT(*) FROM messages_v2 WHERE uid = did AND out = 0 AND mid > last_mid - 6) WHERE did = " + FRIEND,
-                    "UPDATE messages_v2 SET read_state = 3 WHERE out = 1 OR mid <= (SELECT inbox_max FROM dialogs WHERE did = uid)"
+                    "UPDATE dialogs SET inbox_max = last_mid - 6, unread_count = (SELECT COUNT(*) FROM messages_v2 WHERE uid = did AND out = 0 AND mid > last_mid - 6) WHERE did = " + BOT,
+                    "UPDATE messages_v2 SET read_state = 2 WHERE out = 0 AND mid > (SELECT inbox_max FROM dialogs WHERE did = uid)"
                 }) {
                     storage.getDatabase().executeFast(sql).stepThis().dispose();
                 }
@@ -585,6 +588,11 @@ public final class SelfCheck {
         final TLRPC.TL_documentAttributeFilename file = new TLRPC.TL_documentAttributeFilename();
         file.file_name = "report.pdf";
         document(text(messages, peer, false, "A file"), "application/pdf", 1500000, file);
+        if (peer == FRIEND) {
+            text(messages, peer, false, "This one is deleted later");
+            text(messages, peer, true, "This one is my own");
+            text(messages, peer, false, "This one is not changed yet");
+        }
         text(messages, peer, true, "The last message");
     }
 

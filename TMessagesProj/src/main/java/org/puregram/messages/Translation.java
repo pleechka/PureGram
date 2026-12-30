@@ -11,6 +11,7 @@ import org.puregram.core.Peers;
 import org.puregram.core.PureStrings;
 import org.puregram.spy.SpyUi;
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.LanguageDetector;
 import org.telegram.messenger.LocaleController;
@@ -99,7 +100,20 @@ public final class Translation {
         MessagesSettings.chatLanguages.put(account, map);
     }
 
-    public static void translate(int account, TLRPC.TL_textWithEntities source, String language, Utilities.Callback<TLRPC.TL_textWithEntities> done) {
+    private static <T> Utilities.Callback<T> limited(int seconds, Utilities.Callback<T> done) {
+        final boolean[] finished = {false};
+        final Utilities.Callback<T> result = value -> {
+            if (!finished[0]) {
+                finished[0] = true;
+                done.run(value);
+            }
+        };
+        AndroidUtilities.runOnUIThread(() -> result.run(null), ApplicationLoader.isNetworkOnline() ? seconds * 1000L : 1000);
+        return result;
+    }
+
+    public static void translate(int account, TLRPC.TL_textWithEntities source, String language, Utilities.Callback<TLRPC.TL_textWithEntities> whenDone) {
+        final Utilities.Callback<TLRPC.TL_textWithEntities> done = limited(15, whenDone);
         if (usesGoogle()) {
             TranslateAlert2.alternativeTranslate(source.text, null, language, (text, limited) -> {
                 if (text == null || text.isEmpty()) {
@@ -126,7 +140,8 @@ public final class Translation {
         }));
     }
 
-    public static void translateAll(int account, ArrayList<String> texts, String language, Utilities.Callback<ArrayList<String>> done) {
+    public static void translateAll(int account, ArrayList<String> texts, String language, Utilities.Callback<ArrayList<String>> whenDone) {
+        final Utilities.Callback<ArrayList<String>> done = limited(30, whenDone);
         final int size = usesGoogle() ? 1 : 20;
         final ArrayList<String> result = new ArrayList<>(Collections.nCopies(texts.size(), (String) null));
         final int[] left = {(texts.size() + size - 1) / size};
