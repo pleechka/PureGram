@@ -40,6 +40,7 @@ public final class Registry {
     private static final long LIST_INTERVAL = 15 * 60_000L;
     private static final long RENEWAL = 24 * 60 * 60_000L;
     private static final long PAUSE = 10 * 60_000L;
+    private static final long SHORT_PAUSE = 60_000;
     private static final int LIMIT = 4 << 20;
     private static final int MOST_SEEN = 4096;
 
@@ -60,7 +61,7 @@ public final class Registry {
     private Registry() {
     }
 
-    static boolean contains(long userId) {
+    public static boolean contains(long userId) {
         final Known current = known;
         if (current.users.isEmpty()) {
             return false;
@@ -124,6 +125,13 @@ public final class Registry {
         });
     }
 
+    public static void again() {
+        Utilities.externalNetworkQueue.postRunnable(() -> {
+            pausedUntil = checked = 0;
+            soon();
+        });
+    }
+
     public static void soon() {
         AndroidUtilities.runOnUIThread(() -> {
             if (started) {
@@ -145,15 +153,17 @@ public final class Registry {
         if (now < pausedUntil && pausedUntil - now <= PAUSE) {
             return;
         }
+        long pause = PAUSE;
         try {
             if (report(now) && (!Badges.enabled.get() || load(now))) {
                 return;
             }
-        } catch (IOException ignore) {
+        } catch (IOException e) {
+            pause = SHORT_PAUSE;
         } catch (Exception e) {
             FileLog.e(e);
         }
-        pausedUntil = now + PAUSE;
+        pausedUntil = now + pause;
     }
 
     private static boolean report(long now) throws IOException, JSONException {

@@ -10,6 +10,7 @@ import android.view.View;
 import android.view.ViewGroup;
 
 import org.puregram.PureGram;
+import org.puregram.badge.Registry;
 import org.puregram.camera.CameraSettings;
 import org.puregram.camera.Mask;
 import org.puregram.camera.MaskCheck;
@@ -27,6 +28,7 @@ import org.puregram.ui.ChatScreen;
 import org.puregram.ui.PureScreen;
 import org.puregram.ui.RootScreen;
 import org.puregram.ui.Screens;
+import org.puregram.usage.Usage;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.BuildVars;
@@ -164,6 +166,10 @@ public final class SelfCheck {
             add();
         }
         next();
+    }
+
+    private String server() {
+        return Settings.Global.getString(activity.getContentResolver(), "puregram_server");
     }
 
     private int seen() {
@@ -313,6 +319,17 @@ public final class SelfCheck {
 
     private void add() {
         step("account", 4000, this::invent);
+        if (server() != null) {
+            step("badges", 8000, () -> {
+                Usage.use(server());
+                Registry.again();
+            });
+            step("badges", 50, () -> {
+                if (!Registry.contains(FRIEND)) {
+                    Log.e(TAG, "FAIL badge list");
+                }
+            });
+        }
         step("chats", 3000, () -> activity.presentFragment(new MainTabsActivity(), true, true));
         shot("chats");
         final int part = Settings.Global.getInt(activity.getContentResolver(), PART, 0);
@@ -323,6 +340,9 @@ public final class SelfCheck {
             addMasks();
         } else {
             addScreens(part);
+        }
+        if (server() != null) {
+            step("own badge is off", 6000, () -> Registry.shared.set(false));
         }
         step("end", 1000, () -> Log.i(TAG, "DONE"));
     }
@@ -514,7 +534,9 @@ public final class SelfCheck {
         UserConfig.getInstance(0).setCurrentUser(me);
         storage.putUsersAndChats(users, chats, true, true);
         controller.putUsers(users, false);
-        org.puregram.badge.Registry.assume(FRIEND);
+        if (server() == null) {
+            Registry.assume(FRIEND);
+        }
         controller.putChats(chats, false);
         controller.putDialogsEndReachedAfterRegistration();
 

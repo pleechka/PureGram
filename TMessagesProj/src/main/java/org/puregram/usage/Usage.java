@@ -41,7 +41,7 @@ public final class Usage {
     private static final long FIRST = 5_000;
     private static final long INTERVAL = 120_000;
 
-    private static final Server server = Server.read(BuildConfig.PUREGRAM_USAGE_SERVER);
+    private static Server server = Server.read(BuildConfig.PUREGRAM_USAGE_SERVER);
     private static final Runnable tick = Usage::tick;
     private static boolean active;
     private static boolean scheduled;
@@ -74,6 +74,10 @@ public final class Usage {
             }
             return result;
         }
+    }
+
+    public static void use(String address) {
+        server = Server.read(address);
     }
 
     public static boolean isAvailable() {

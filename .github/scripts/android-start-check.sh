@@ -89,10 +89,25 @@ adb shell cmd connectivity airplane-mode enable
 adb shell svc wifi disable; adb shell svc data disable
 sleep 5
 adb logcat -G 16M
+if [ "$PART" = usual-0 ]; then
+  SERVER="$(dirname "$OUT")/badges"; mkdir -p "$SERVER"
+  openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 2 -subj /CN=check -keyout "$SERVER/key.pem" -out "$SERVER/cert.pem" 2> /dev/null
+  python3 "$(dirname "$0")/badge-server.py" "$SERVER" 2f1499fff813e3bf &
+  trap "kill $!" EXIT
+  adb reverse tcp:28553 tcp:28553
+  adb shell settings put global puregram_server "$(printf 'https://127.0.0.1:28553|%s|' "$(openssl x509 -in "$SERVER/cert.pem" -outform der | sha256sum | cut -d' ' -f1)" | xxd -p | tr -d '\n')"
+fi
 if [[ "$PART" = usual-* ]]; then
   walk 1 "$PART"
 else
   walk 2 switches
   walk 3 "$PART"
+fi
+if [ "$PART" = usual-0 ]; then
+  cat "$SERVER/badges.txt"
+  for line in "here 6d620b35a46ff235" "list 200" "left 6d620b35a46ff235"; do
+    grep -q "^$line" "$SERVER/badges.txt" || { echo "::error::The badge server did not get: $line"; FAILED=1; }
+  done
+  ! grep "^bad" "$SERVER/badges.txt" || FAILED=1
 fi
 exit "$FAILED"
