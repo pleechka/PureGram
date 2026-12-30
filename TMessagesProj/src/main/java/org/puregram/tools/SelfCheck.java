@@ -23,6 +23,7 @@ import org.puregram.ui.RootScreen;
 import org.puregram.ui.Screens;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
+import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.MessagesStorage;
 import org.telegram.messenger.SharedConfig;
@@ -126,6 +127,7 @@ public final class SelfCheck {
     }
 
     private void begin() {
+        BuildVars.LOGS_ENABLED = true;
         if (mode == 2) {
             for (Setting<?> setting : Setting.all()) {
                 boolean kept = !(setting instanceof Setting.Bool);

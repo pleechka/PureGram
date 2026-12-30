@@ -52,6 +52,9 @@ walk() {
   done < <(timeout 1200 "$ANDROID_HOME/platform-tools/adb" logcat -v raw -s PureCheck:V)
   lost "$name"
   adb logcat -d -v raw -s PureCheck:E > "$OUT/$name-fails.txt"
+  adb logcat -d -v raw -s tmessages:E > "$OUT/$name-app.txt"
+  adb logcat -d -v raw -s tmessages:D | grep -E "^(load messages in chat|processLoadedMessages|messages load time|process time)" | cut -c1-400 >> "$OUT/$name-app.txt"
+  readable "$OUT/$name-app.txt" | grep -v "^$" | head -120
   if [ "$done" = 0 ]; then
     echo "::error::The walk '$name' stopped. pid=$(alive)"; FAILED=1; crashes
     adb logcat -d -v brief | grep -E "ANR in|Fatal signal|PureCheck" | tail -20
