@@ -267,13 +267,13 @@ public final class SelfCheck {
     }
 
     private static View message(int index) {
-        final int height = AndroidUtilities.displaySize.y;
         final ArrayList<View> shown = new ArrayList<>();
         for (ChatMessageCell cell : all(ChatMessageCell.class)) {
             final int[] place = new int[2];
             cell.getLocationOnScreen(place);
             final int center = place[1] + cell.getHeight() / 2;
-            if (cell.getMessageObject() != null && cell.getMessageObject().type == MessageObject.TYPE_TEXT && !String.valueOf(cell.getMessageObject().messageText).contains("http") && center > height / 7 && center < height * 6 / 7) {
+            final int height = cell.getRootView().getHeight();
+            if (cell.getMessageObject() != null && cell.getMessageObject().type == MessageObject.TYPE_TEXT && !String.valueOf(cell.getMessageObject().messageText).contains("http") && center > height / 7 && center < height - AndroidUtilities.dp(70)) {
                 shown.add(cell);
             }
         }
@@ -342,6 +342,7 @@ public final class SelfCheck {
             touch("chat menu", "TAP", SelfCheck::menuButton);
             back();
             touch("attach", "TAP", () -> chat().getChatActivityEnterView().getAttachButton());
+            shot("attach later");
             back();
             step("typing", 1500, () -> chat().getChatActivityEnterView().setFieldText("Hello, **this** is a check"));
             shot("typing");

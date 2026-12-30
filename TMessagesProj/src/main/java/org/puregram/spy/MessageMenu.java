@@ -21,7 +21,7 @@ public final class MessageMenu {
     private static final int DELETE = 7206;
 
     private static final int[] SERVER_ONLY = {
-        ChatActivity.OPTION_REPLY, ChatActivity.OPTION_FORWARD, ChatActivity.OPTION_EDIT, ChatActivity.OPTION_PIN, ChatActivity.OPTION_UNPIN, ChatActivity.OPTION_COPY_LINK,
+        ChatActivity.OPTION_FORWARD, ChatActivity.OPTION_EDIT, ChatActivity.OPTION_PIN, ChatActivity.OPTION_UNPIN, ChatActivity.OPTION_COPY_LINK,
         ChatActivity.OPTION_REPORT_CHAT, ChatActivity.OPTION_VIEW_REPLIES_OR_THREAD, ChatActivity.OPTION_STATISTICS, ChatActivity.OPTION_DELETE
     };
 

@@ -29633,7 +29633,7 @@ public class ChatActivity extends BaseFragment implements
                     muteItemGap.setVisibility(View.VISIBLE);
                 }
             }
-            if (isInsideContainer || forceNoBottom || org.puregram.messages.ChatHooks.hidesChannelButton(currentChat, chatMode == MODE_DEFAULT && !isReport() && !isThreadChat())) { // PURE
+            if (isInsideContainer || forceNoBottom || pureHidesButton()) { // PURE
                 bottomChannelButtonsLayout.setVisibility(View.GONE);
                 chatActivityEnterView.setVisibility(View.GONE);
             } else if (isReport()) {
@@ -48108,6 +48108,10 @@ public class ChatActivity extends BaseFragment implements
 
     private org.puregram.shell.SideButtons.Layer pureButtons; // PURE
 
+    private boolean pureHidesButton() { // PURE
+        return org.puregram.messages.ChatHooks.hidesChannelButton(currentChat, chatMode == MODE_DEFAULT && !isReport() && !isThreadChat());
+    }
+
     private int pureBottom() { // PURE
         return chatInputViewsContainer == null ? dp(9) : chatInputViewsContainer.pureBottom();
     }
@@ -48182,6 +48186,9 @@ public class ChatActivity extends BaseFragment implements
             pollAddVisibility = animatorPollAddAnswerVisibility.getFloatValue();
         }
 
+        if (pureHidesButton()) { // PURE
+            return lerp(defaultIslandHeight, enterViewIslandHeight, enterViewFactor) * (target ? visibility : bottomViewsVisibilityController.pureShown());
+        }
         if (!isInsideContainer && !isInPreviewMode()) {
             return lerp(Math.max(lerp(defaultIslandHeight, enterViewIslandHeight, enterViewFactor) * visibility, dp(44)), -dp(7), pollAddVisibility);
         } else {

@@ -24,6 +24,14 @@ public class ChatActivityBottomViewsVisibilityController implements ReplaceAnima
         return visibilityValues[containerId];
     }
 
+    public float pureShown() { // PURE
+        float result = 0;
+        for (int i = 1; i < visibilityValues.length; i++) {
+            result = Math.max(result, visibilityValues[i]);
+        }
+        return result;
+    }
+
     private int visibilityFlags = 1;
 
     public void setViewVisible(int containerId, boolean isVisible, boolean animated) {
