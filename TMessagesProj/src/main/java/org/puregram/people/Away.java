@@ -3,11 +3,18 @@ package org.puregram.people;
 import static org.puregram.core.PureStrings.get;
 
 import android.database.Cursor;
+import android.os.SystemClock;
 import android.text.TextUtils;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
+
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import org.puregram.core.Peers;
 import org.puregram.core.PureDb;
 import org.puregram.security.ChatLock;
+import org.puregram.shell.Tabs;
 import org.puregram.spy.FeedScreen;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.FileLog;
@@ -71,12 +78,15 @@ public final class Away {
     }
 
     private static final int ATTEMPTS = 180;
+    private static final int DURATION = 10000;
 
     private static int from;
     private static int calm;
     private static int attempts;
     private static Summary ready;
     private static int readyAccount;
+    private static Bulletin notice;
+    private static long shownAt;
     private static final Runnable check = Away::check;
 
     private Away() {
@@ -111,6 +121,11 @@ public final class Away {
         AndroidUtilities.cancelRunOnUIThread(check);
         PeopleSettings.leftAt.set(from != 0 ? from : now());
         from = 0;
+        final Bulletin shown = notice;
+        notice = null;
+        if (shown != null) {
+            shown.hide(false, 0);
+        }
     }
 
     private static void returned() {
@@ -143,8 +158,6 @@ public final class Away {
         final int account = UserConfig.selectedAccount;
         if (ready != null && readyAccount == account) {
             if (!AndroidUtilities.needShowPasscode(false) && !SharedConfig.isWaitingForPasscodeEnter && show(account, ready)) {
-                from = 0;
-                ready = null;
                 return;
             }
         } else if (ConnectionsManager.getInstance(account).getConnectionState() != ConnectionsManager.ConnectionStateConnected) {
@@ -187,16 +200,69 @@ public final class Away {
 
     private static boolean show(int account, Summary summary) {
         final BaseFragment fragment = LaunchActivity.getSafeLastFragment();
-        if (fragment == null || fragment.getCurrentAccount() != account || fragment.getParentActivity() == null || !BulletinFactory.canShowBulletin(fragment)) {
+        if (fragment == null || fragment.getCurrentAccount() != account || !(fragment.getParentActivity() instanceof LaunchActivity) || fragment.getVisibleDialog() != null || Bulletin.getVisibleBulletin() != null) {
             return false;
         }
-        BulletinFactory.of(fragment).createSimpleBulletin(R.raw.chats_infotip, get("away.title"), summary.text(), get("away.toast.open"), () -> {
+        final FrameLayout root = ((LaunchActivity) fragment.getParentActivity()).frameLayout;
+        final FrameLayout place = new FrameLayout(root.getContext());
+        final int lowest = fragment.getBulletinDelegate() == null ? 0 : fragment.getBulletinDelegate().getBottomOffset(0);
+        Bulletin.addDelegate(place, new Bulletin.Delegate() {
+            @Override
+            public int getBottomOffset(int tag) {
+                final WindowInsetsCompat insets = ViewCompat.getRootWindowInsets(place);
+                final int keyboard = insets == null ? 0 : insets.getInsets(WindowInsetsCompat.Type.ime()).bottom;
+                return Math.max(lowest, Math.max(keyboard, AndroidUtilities.navigationBarHeight) + AndroidUtilities.dp(Math.max(56, Tabs.HEIGHT + Tabs.BOTTOM)));
+            }
+        });
+        ViewCompat.setOnApplyWindowInsetsListener(place, (view, insets) -> {
+            view.requestLayout();
+            return insets;
+        });
+        root.addView(place, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        final Bulletin bulletin = BulletinFactory.of(place, fragment.getResourceProvider()).createSimpleBulletin(R.raw.chats_infotip, get("away.title"), summary.text(), get("away.toast.open"), () -> {
             final BaseFragment last = LaunchActivity.getSafeLastFragment();
             if (last != null) {
                 last.presentFragment(new PeopleScreens.AwayLast());
             }
-        }).setDuration(Bulletin.DURATION_PROLONG).show();
+        });
+        bulletin.pureStays = true;
+        bulletin.setDuration(DURATION).setOnHideListener(() -> AndroidUtilities.runOnUIThread(() -> {
+            root.removeView(place);
+            if (notice != bulletin) {
+                return;
+            }
+            notice = null;
+            if (Bulletin.getVisibleBulletin() != null && SystemClock.elapsedRealtime() - shownAt < DURATION) {
+                AndroidUtilities.runOnUIThread(check, 1000);
+            } else {
+                from = 0;
+                ready = null;
+            }
+        }));
+        notice = bulletin;
+        shownAt = SystemClock.elapsedRealtime();
+        bulletin.show();
         return true;
+    }
+
+    public static boolean isShown() {
+        return notice != null;
+    }
+
+    public static void pretend() {
+        ready = new Summary();
+        ready.deleted.add(new Chat(1, 3, ""));
+        readyAccount = UserConfig.selectedAccount;
+        from = now() - 7200;
+        show(UserConfig.selectedAccount, ready);
+    }
+
+    public static boolean isKeptWhenLeft() {
+        final int start = from;
+        left();
+        final boolean kept = start != 0 && PeopleSettings.leftAt.get() == start && notice == null;
+        PeopleSettings.leftAt.set(0);
+        return kept;
     }
 
     static Summary collect(int account, long from, long to) {

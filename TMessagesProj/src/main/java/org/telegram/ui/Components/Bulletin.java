@@ -223,12 +223,14 @@ public class Bulletin {
         this.duration = duration;
     }
 
+    public boolean pureStays; // PURE
+
     public static Bulletin getVisibleBulletin() {
-        return visibleBulletin;
+        return visibleBulletin != null && visibleBulletin.pureStays ? null : visibleBulletin; // PURE
     }
 
     public static void hideVisible() {
-        if (visibleBulletin != null) {
+        if (getVisibleBulletin() != null) { // PURE
             visibleBulletin.hide();
         }
     }

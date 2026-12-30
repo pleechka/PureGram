@@ -20,6 +20,7 @@ import org.puregram.core.PureStrings;
 import org.puregram.core.Setting;
 import org.puregram.gifts.GiftScreens;
 import org.puregram.look.LookSettings;
+import org.puregram.people.Away;
 import org.puregram.people.PeopleScreens;
 import org.puregram.shell.ShellScreens;
 import org.puregram.spy.FeedScreen;
@@ -368,6 +369,17 @@ public final class SelfCheck {
             shot("tab end " + index);
         }
         step("first tab", 1500, () -> tab(0));
+        step("away", 1500, Away::pretend);
+        touch("away and a chat", "TAP", () -> all(DialogCell.class).get(0));
+        step("away", 50, () -> {
+            if (!touched || !Away.isShown() || LaunchActivity.getLastFragment() instanceof MainTabsActivity) {
+                Log.e(TAG, "FAIL away notice: tapped " + touched + ", shown " + Away.isShown());
+            }
+            if (!Away.isKeptWhenLeft()) {
+                Log.e(TAG, "FAIL away is lost");
+            }
+        });
+        back();
 
         open("private chat", () -> ChatActivity.of(FRIEND), () -> {
             for (int i = 0; i < 5; i++) {
