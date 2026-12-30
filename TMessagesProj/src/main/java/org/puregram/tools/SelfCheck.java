@@ -9,8 +9,10 @@ import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
 
+import org.puregram.PureGram;
 import org.puregram.core.PureStrings;
 import org.puregram.core.Setting;
+import org.puregram.gifts.GiftScreens;
 import org.puregram.look.LookSettings;
 import org.puregram.people.PeopleScreens;
 import org.puregram.shell.ShellScreens;
@@ -129,6 +131,7 @@ public final class SelfCheck {
     private void begin() {
         BuildVars.LOGS_ENABLED = true;
         if (mode == 2) {
+            PureGram.loadSettings();
             for (Setting<?> setting : Setting.all()) {
                 boolean kept = !(setting instanceof Setting.Bool);
                 for (String prefix : KEPT) {
@@ -137,7 +140,7 @@ public final class SelfCheck {
                 if (!kept) {
                     current = "setting " + setting.key;
                     try {
-                        ((Setting.Bool) setting).set(0, true);
+                        ((Setting.Bool) setting).setFor(ME, true);
                     } catch (Throwable e) {
                         Log.e(TAG, "FAIL " + current, e);
                     }
@@ -372,6 +375,8 @@ public final class SelfCheck {
         if (part == 1) {
             open("puregram", RootScreen::new, null);
             open("about", AboutScreen::new, null);
+            open("gifts", GiftScreens.Mine::new, null);
+            open("gift catalog", GiftScreens.Catalog::new, null);
         }
         final ArrayList<Screens.Entry> index = Screens.index();
         for (int i = index.size() * (part - 1) / PARTS; i < index.size() * part / PARTS; i++) {

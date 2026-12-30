@@ -51,8 +51,7 @@ public final class CameraScreens {
         if (value < 500) {
             return get("cameraMasks.round.asTelegram");
         }
-        final double limit = RoundConfig.limit();
-        return value > limit ? get("cameraMasks.round.bitrateLimited", "value", number(limit / 1000)) : get("cameraMasks.round.bitrateValue", "value", number(value / 1000));
+        return get("cameraMasks.round.bitrateValue", "value", number(Math.min(value, RoundConfig.limit()) / 1000));
     }
 
     private static void text(PureScreen screen, Rows rows, Setting.Str setting, int length) {

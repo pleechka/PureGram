@@ -291,7 +291,7 @@ public final class IconPackScreens {
                 if (!text.trim().isEmpty()) {
                     pack.name = text.trim();
                     pack.save();
-                    actionBar.setTitle(pack.name);
+                    simpleActionBar.setTitle(pack.name);
                 }
             }));
             rows.gap();

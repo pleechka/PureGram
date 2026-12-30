@@ -4,6 +4,7 @@ import org.puregram.extras.Extras;
 import org.puregram.calls.CallSettings;
 import org.puregram.calls.Calls;
 import org.puregram.badge.Badges;
+import org.puregram.camera.CameraSettings;
 import org.puregram.gifts.FakeGifts;
 import org.puregram.core.PureStrings;
 import org.puregram.media.DownloadStatus;
@@ -98,6 +99,7 @@ public final class PureGram {
         IconPacks.start();
         VoiceSettings.morph.get();
         CallSettings.record.get();
+        CameraSettings.masks.get();
         MediaSettings.weakNetwork.get();
         ProxyOptions.enabled.get();
         Spoof.phoneEnabled.get();
