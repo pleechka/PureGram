@@ -10660,7 +10660,7 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
         self.guestChatMessageTooltipController?.dismiss()
         
         self.window?.forEachController({ controller in
-            if let controller = controller as? UndoOverlayController {
+            if let controller = controller as? UndoOverlayController, !controller.keepOnParentDismissal { // PURE: «Пока вас не было» stays when a chat closes
                 controller.dismissWithCommitAction()
             }
             if let controller = controller as? QuickShareToastScreen {

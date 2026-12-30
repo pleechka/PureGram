@@ -1,4 +1,5 @@
 import Foundation
+import QuartzCore
 import Display
 import SwiftSignalKit
 import Postbox
@@ -19,10 +20,13 @@ final class PGAwayRunner {
     private static let settlingTime = 2.0
     /// The changes reach the index a little later than the messages.
     private static let indexTime = 1.0
+    private static let noticeTime = 10.0
 
     private weak var sharedContext: SharedAccountContext?
     /// The beginning of an absence that has no summary yet.
     private var from: Int32?
+    /// The notice on the screen.
+    private var notice: (from: Int32, hidesAt: Double)?
     private let disposable = MetaDisposable()
 
     private init() {
@@ -47,8 +51,10 @@ final class PGAwayRunner {
 
     private func didEnterBackground() {
         self.disposable.set(nil)
-        // Left again before the summary was ready: it is the same absence.
-        PGAwaySettings.leftAt.set(Int(self.from ?? PGAwayRunner.now))
+        // Left again before the summary was ready or read: it is the same absence.
+        let unread: Int32? = self.notice.flatMap { $0.hidesAt > CACurrentMediaTime() ? $0.from : nil }
+        self.notice = nil
+        PGAwaySettings.leftAt.set(Int(self.from ?? unread ?? PGAwayRunner.now))
         PGSettingsStore.shared.flush()
         self.from = nil
     }
@@ -104,7 +110,7 @@ final class PGAwayRunner {
             }
             self.from = nil
             if !summary.isEmpty {
-                self.show(summary, context: context)
+                self.show(summary, from: from, context: context)
             }
         }))
     }
@@ -137,18 +143,23 @@ final class PGAwayRunner {
         }
     }
 
-    private func show(_ summary: PGAwaySummary, context: AccountContext) {
-        guard let navigationController = context.sharedContext.mainWindow?.viewController as? NavigationController, let controller = navigationController.topViewController as? ViewController else {
+    /// Above every screen: people open a chat right after they return, and a notice of the chat list would go with it.
+    private func show(_ summary: PGAwaySummary, from: Int32, context: AccountContext) {
+        guard let window = context.sharedContext.mainWindow, let navigationController = window.viewController as? NavigationController else {
             return
         }
         let presentationData = context.sharedContext.currentPresentationData.with { $0 }
-        controller.present(UndoOverlayController(presentationData: presentationData, content: .info(title: PGStrings.Away.title, text: summary.shortText, timeout: 8.0, customUndoText: PGStrings.Away.Toast.open), elevatedLayout: false, action: { [weak navigationController] action in
+        let controller = UndoOverlayController(presentationData: presentationData, content: .info(title: PGStrings.Away.title, text: summary.shortText, timeout: PGAwayRunner.noticeTime, customUndoText: PGStrings.Away.Toast.open), elevatedLayout: true, action: { [weak self, weak navigationController] action in
             if case .undo = action {
+                self?.notice = nil
                 pgOpenMenuTab(.awayLast, context: context, push: { screen in
                     navigationController?.pushViewController(screen)
                 })
             }
             return false
-        }), in: .current)
+        })
+        controller.keepOnParentDismissal = true
+        self.notice = (from, CACurrentMediaTime() + PGAwayRunner.noticeTime)
+        window.present(controller, on: .root)
     }
 }
