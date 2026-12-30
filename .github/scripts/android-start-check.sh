@@ -3,6 +3,11 @@
 set -uo pipefail
 APK="$1"; OUT="$2"; PART="$3"; APP=org.puregram.android
 mkdir -p "$OUT"
+adb() { timeout 60 "$ANDROID_HOME/platform-tools/adb" "$@"; }
+lost() {
+  [ "$(adb get-state 2> /dev/null)" = device ] && return 1
+  echo "::error::The virtual phone stopped at: $1"; tail -40 "$(dirname "$OUT")/emulator.log"; exit 1
+}
 NAMES="$(ls "$(dirname "$APK")"/names-*.txt 2>/dev/null | head -1)"
 readable() { if [ -n "$NAMES" ]; then "$ANDROID_HOME/cmdline-tools/latest/bin/retrace" "$NAMES" "$1" 2>/dev/null || cat "$1"; else cat "$1"; fi; }
 shot() { adb exec-out screencap -p < /dev/null > "$OUT/$1.png" || true; }
@@ -22,7 +27,7 @@ check() {
 }
 
 walk() {
-  local mode="$1" name="$2" done=0 line number what x y
+  local mode="$1" name="$2" done=0 line number what="" x y
   adb shell am force-stop "$APP"
   adb shell settings put global puregram_check_seen 0
   adb shell settings put global puregram_check "$mode"
@@ -43,7 +48,9 @@ walk() {
         esac
         adb shell settings put global puregram_check_seen "$number" < /dev/null ;;
     esac
-  done < <(timeout 1500 adb logcat -v raw -s PureCheck:V)
+    [ "$what" != SHOT ] || [ -s "$(ls -t "$OUT"/*.png | head -1)" ] || lost "$x $y"
+  done < <(timeout 1200 "$ANDROID_HOME/platform-tools/adb" logcat -v raw -s PureCheck:V)
+  lost "$name"
   adb logcat -d -v raw -s PureCheck:E > "$OUT/$name-fails.txt"
   if [ "$done" = 0 ]; then
     echo "::error::The walk '$name' stopped. pid=$(alive)"; FAILED=1; crashes
@@ -55,7 +62,7 @@ walk() {
   fi
 }
 
-adb install -g "$APK" || exit 1
+timeout 180 "$ANDROID_HOME/platform-tools/adb" install -g "$APK" || exit 1
 adb logcat -c
 if [ "$PART" = start ]; then
   launch; check start 25

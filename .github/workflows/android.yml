@@ -28,6 +28,14 @@ on:
         description: Only try the APK of this draft release (android-build-N) on virtual phones
         type: string
         default: ""
+      start_parts:
+        description: Which parts of that check to run
+        type: string
+        default: '["start","usual-0","usual-1","usual-2","usual-3","all-on-0","all-on-1","all-on-2","all-on-3"]'
+      start_gpu:
+        description: How the virtual phones draw
+        type: string
+        default: swiftshader_indirect
 
 permissions:
   contents: write
@@ -49,7 +57,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [start, usual-0, usual-1, usual-2, usual-3, all-on-0, all-on-1, all-on-2, all-on-3]
+        part: ${{ fromJSON(inputs.start_parts || '["start"]') }}
     env:
       ANDROID_AVD_HOME: /home/runner/avd
 
@@ -82,9 +90,11 @@ jobs:
           echo no | avdmanager create avd --name phone --package "system-images;android-34;google_apis;x86_64" --device pixel_6
 
       - name: Start the app
+        env:
+          GPU: ${{ inputs.start_gpu }}
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
-          emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu "$GPU" -memory 4096 > "$RUNNER_TEMP/emulator.log" 2>&1 &
           timeout 240 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -40 "$RUNNER_TEMP/emulator.log"; df -h /; exit 1; }
           bash .github/scripts/android-start-check.sh "$RUNNER_TEMP"/apk/*.apk "$RUNNER_TEMP/screens" "${{ matrix.part }}"
 
