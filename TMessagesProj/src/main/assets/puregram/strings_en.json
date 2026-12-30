@@ -17,6 +17,7 @@
 "android.cameraMasks.qualityFooter": "A higher resolution and bitrate give a sharper picture and a heavier message. A bitrate above Telegram’s limit is lowered to it: a bigger file would arrive as an ordinary video.",
 "android.cameraMasks.qualityKeywords": "video message, round video, resolution, bitrate, 60 fps",
 "android.cameraMasks.saveToGalleryInfo": "Every sent video message also goes to the phone’s gallery",
+"android.cameraMasks.takenOff": "The app closed while the mask “{name}” was on, so it was taken off",
 "android.folderIcons.archive": "Archive",
 "android.folderIcons.bell": "Bell",
 "android.folderIcons.bot": "Bot",

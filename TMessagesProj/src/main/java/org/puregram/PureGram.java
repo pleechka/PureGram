@@ -130,6 +130,7 @@ public final class PureGram {
             Away.start();
             Exports.clean();
             Badges.start();
+            org.puregram.camera.MaskGuard.start();
             FakeGifts.start();
             Usage.start();
             org.puregram.ghost.BlockedAuthors.start();

@@ -17,6 +17,7 @@
 "android.cameraMasks.qualityFooter": "الدقة ومعدل البت الأعلى يعطيان صورة أوضح ورسالة أثقل. يُخفَّض معدل البت الذي يتجاوز حدّ Telegram إليه: فالملف الأكبر سيصل كفيديو عادي.",
 "android.cameraMasks.qualityKeywords": "رسالة فيديو، فيديو دائري، الدقة، معدل البت، 60 إطارًا/ث",
 "android.cameraMasks.saveToGalleryInfo": "كل رسالة فيديو مُرسلة تُحفظ أيضًا في معرض الهاتف",
+"android.cameraMasks.takenOff": "أُغلق التطبيق أثناء استخدام القناع «{name}»، لذلك أُزيل",
 "android.folderIcons.archive": "أرشيف",
 "android.folderIcons.bell": "جرس",
 "android.folderIcons.bot": "بوت",

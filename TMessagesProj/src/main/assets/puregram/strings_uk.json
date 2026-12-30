@@ -17,6 +17,7 @@
 "android.cameraMasks.qualityFooter": "Вищі роздільність і бітрейт — чіткіша картинка й важче повідомлення. Бітрейт понад межу Telegram знижується до неї: більший файл прийшов би звичайним відео.",
 "android.cameraMasks.qualityKeywords": "кружечок, відеоповідомлення, роздільність, бітрейт, 60 к/с",
 "android.cameraMasks.saveToGalleryInfo": "Кожен надісланий кружечок потрапляє і в галерею телефона",
+"android.cameraMasks.takenOff": "Застосунок закрився з маскою «{name}», тому її знято",
 "android.folderIcons.archive": "Архів",
 "android.folderIcons.bell": "Дзвіночок",
 "android.folderIcons.bot": "Бот",

@@ -87,6 +87,7 @@ public final class MaskChain {
     private Map<String, Double> scales;
     private Filter filter;
     private boolean strict;
+    private boolean failed;
     private volatile int measuredFps;
 
     public MaskChain() {
@@ -181,6 +182,8 @@ public final class MaskChain {
         if (this.mask != mask) {
             final int before = this.mask == null ? 0 : this.mask.needs();
             this.mask = mask;
+            failed = false;
+            MaskGuard.enter(mask);
             governor.reset();
             dropImages();
             if (mask == null || before == 0) {
@@ -200,7 +203,11 @@ public final class MaskChain {
         }
         Target image = input;
         try {
-            if (mask != null) {
+            if (mask != null && failed) {
+                if (strict) {
+                    image = draw("solid", image, "p_color", new float[]{0, 0, 0, 1});
+                }
+            } else if (mask != null) {
                 final int needs = mask.needs();
                 final int wanted = tracker.wanted(needs, time, governor.slowdown);
                 if (wanted != 0) {
@@ -226,8 +233,9 @@ public final class MaskChain {
             if (watermark != null) {
                 image = watermark(watermark, image);
             }
-        } catch (RuntimeException e) {
+        } catch (Throwable e) {
             FileLog.e(e);
+            failed = e instanceof Error;
             filter = null;
             if (strict) {
                 image = draw("solid", image, "p_color", new float[]{0, 0, 0, 1});
@@ -293,6 +301,7 @@ public final class MaskChain {
     }
 
     public void release() {
+        MaskGuard.enter(null);
         tracker.release();
         for (Program program : programs.values()) {
             GLES20.glDeleteProgram(program.id);

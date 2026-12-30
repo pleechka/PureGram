@@ -17,6 +17,7 @@
 "android.cameraMasks.qualityFooter": "Выше разрешение и битрейт — чётче картинка и тяжелее сообщение. Битрейт выше предела Telegram снижается до него: файл больше предела пришёл бы обычным видео.",
 "android.cameraMasks.qualityKeywords": "кружок, видеосообщение, разрешение, битрейт, 60 к/с",
 "android.cameraMasks.saveToGalleryInfo": "Каждый отправленный кружок попадает и в галерею телефона",
+"android.cameraMasks.takenOff": "Приложение закрылось с маской «{name}», поэтому она снята",
 "android.folderIcons.archive": "Архив",
 "android.folderIcons.bell": "Звонок",
 "android.folderIcons.bot": "Бот",
