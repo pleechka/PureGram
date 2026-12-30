@@ -2,6 +2,8 @@ package org.puregram.ui;
 
 import static org.puregram.core.PureStrings.get;
 
+import org.puregram.core.Files;
+import org.puregram.tools.CrashReport;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.R;
@@ -23,6 +25,9 @@ public class AboutScreen extends PureScreen {
             AndroidUtilities.addToClipboard(version);
             toast(get("menu.about.versionCopied"));
         }).value(version).icon(R.drawable.msg_info);
+        if (CrashReport.last() != null) {
+            rows.action(get("android.crash.row"), get("android.crash.rowInfo"), () -> Files.share(this, CrashReport.last(), "text/plain")).icon(R.drawable.msg_report);
+        }
         rows.gap();
         rows.header(get("menu.root.links"));
         rows.action(get("menu.root.channel"), null, () -> Browser.openUrl(getParentActivity(), "https://t.me/PureGramChannel")).value("@PureGramChannel").icon(R.drawable.msg_channel);

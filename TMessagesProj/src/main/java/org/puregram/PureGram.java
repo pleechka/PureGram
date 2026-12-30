@@ -132,6 +132,7 @@ public final class PureGram {
             Exports.clean();
             Badges.start();
             org.puregram.camera.MaskGuard.start();
+            org.puregram.tools.CrashReport.start();
             FakeGifts.start();
             Usage.start();
             org.puregram.ghost.BlockedAuthors.start();

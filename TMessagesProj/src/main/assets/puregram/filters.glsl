@@ -736,6 +736,17 @@ vec4 effect(vec2 p) {
     t = (t - 0.5) * (1.0 + 0.25 * p_gloss) + 0.5 + 0.12 * p_gloss * smoothstep(0.35, 0.7, y);
     return vec4(mix(c, clamp(t, 0.0, 1.0), k * p_opacity), 1.0);
 }
+//# stamp
+uniform sampler2D i;
+uniform vec3 placeX;
+uniform vec3 placeY;
+uniform float opacity;
+vec4 effect(vec2 p) {
+    vec2 q = vec2(dot(placeX, vec3(p, 1.0)), dot(placeY, vec3(p, 1.0)));
+    vec2 e = step(vec2(0.0), q) * step(q, vec2(1.0));
+    vec4 t = texture2D(i, clamp(q, 0.0, 1.0)) * (e.x * e.y * opacity);
+    return vec4(at(p).rgb * (1.0 - t.a) + t.rgb, 1.0);
+}
 //# layer
 uniform sampler2D i;
 uniform sampler2D b;

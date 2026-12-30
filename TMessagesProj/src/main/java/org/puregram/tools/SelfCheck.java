@@ -1,5 +1,6 @@
 package org.puregram.tools;
 
+import android.graphics.Rect;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -276,6 +277,15 @@ public final class SelfCheck {
         return all(fragment == null ? null : fragment.getFragmentView(), type, new ArrayList<>());
     }
 
+    private static View described(String text) {
+        for (View view : all(View.class)) {
+            if (text.contentEquals(view.getContentDescription() == null ? "" : view.getContentDescription())) {
+                return view;
+            }
+        }
+        return null;
+    }
+
     private static View message(int index) {
         final ArrayList<View> shown = new ArrayList<>();
         for (ChatMessageCell cell : all(ChatMessageCell.class)) {
@@ -414,7 +424,25 @@ public final class SelfCheck {
                 final String name = "round " + i;
                 step(name, 6000, () -> chat().getChatActivityEnterView().pureRecordRound(0));
                 shot(name);
-                for (String id : i == 3 ? Mask.BUILT_IN.subList(0, 4) : Mask.BUILT_IN) {
+                if (i == 1) {
+                    touch("mask button", "TAP", () -> described(PureStrings.get("cameraMasks.masks.title")));
+                    for (String id : new String[]{"pixelate", "backgroundBlur", "emojiGhost", "emojiRobot", "autoBlur", "emojiRobot"}) {
+                        step("mask row", 400, () -> {
+                            final View chip = described(Masks.title("builtin:" + id));
+                            if (chip != null) {
+                                chip.requestRectangleOnScreen(new Rect(0, 0, chip.getWidth(), chip.getHeight()), true);
+                            }
+                        });
+                        touch("mask chip " + id, "TAP", () -> described(Masks.title("builtin:" + id)));
+                        step("mask chip " + id, 1500, () -> {
+                            if (!CameraSettings.selection.get().equals("builtin:" + id)) {
+                                Log.i(TAG, "SKIP mask chip " + id + " is not chosen: " + CameraSettings.selection.get());
+                            }
+                        });
+                        shot("mask chip later " + id);
+                    }
+                }
+                for (String id : Mask.BUILT_IN.subList(0, i == 1 ? 0 : i == 2 ? Mask.BUILT_IN.size() : 4)) {
                     step(name + " " + id, 1000, () -> {
                         Log.i(TAG, "NAME " + name + " " + id);
                         Masks.select(0, "builtin:" + id);

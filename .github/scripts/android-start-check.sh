@@ -103,6 +103,16 @@ else
   walk 2 switches
   walk 3 "$PART"
 fi
+if [ "$PART" = usual-4 ]; then
+  adb root; sleep 4
+  adb shell settings put global puregram_check 0
+  adb shell am force-stop "$APP"; launch; sleep 12
+  adb shell kill -SEGV "$(alive)"; sleep 8
+  launch; sleep 16; shot crash-report
+  adb shell cat "/data/data/$APP/files/puregram/crash/PureGram-crash.txt" > "$OUT/crash-report.txt"
+  head -40 "$OUT/crash-report.txt"
+  grep -q "signal: SIGSEGV" "$OUT/crash-report.txt" && grep -q "  #00 " "$OUT/crash-report.txt" || { echo "::error::No report about a crash"; FAILED=1; }
+fi
 if [ "$PART" = usual-0 ]; then
   cat "$SERVER/badges.txt"
   for line in "here 6d620b35a46ff235" "list 200" "left 6d620b35a46ff235"; do
