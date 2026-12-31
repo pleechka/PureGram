@@ -65,6 +65,13 @@ public enum PGPresenceHooks {
     /// `true`. One signal per account, no timers.
     public static let onlinePresence = PGHookPoint<(Signal<Bool, NoError>, PGPresenceContext) -> Signal<Bool, NoError>>("presence.online")
 
+    /// Policy: asked right before every "online" leaves the device; `false` turns it into "offline".
+    public static let allowsOnline = PGHookPoint<(AccountRecordId) -> Bool?>("presence.allowsOnline")
+
+    /// Observer: the server may show the account online now (it says so itself, or has just carried out a request
+    /// it counts as activity). Any queue.
+    public static let mayBeOnline = PGHookPoint<(AccountRecordId) -> Void>("presence.mayBeOnline")
+
     /// Policy: `false` keeps a "typing…" / activity update from being sent.
     public static let sendTyping = PGHookPoint<(PGTypingRequest) -> Bool?>("presence.sendTyping")
 
@@ -89,6 +96,45 @@ func pgOnlinePresenceSignal(_ signal: Signal<Bool, NoError>, accountId: AccountR
         result = handler(result, context)
     }
     return result
+}
+
+func pgAllowsOnline(accountId: AccountRecordId) -> Bool {
+    for handler in PGPresenceHooks.allowsOnline.handlers {
+        if let value = handler(accountId) {
+            return value
+        }
+    }
+    return true
+}
+
+func pgNoteOwnStatus(_ status: Api.UserStatus?, accountPeerId: PeerId) {
+    guard case .userStatusOnline? = status, !PGPresenceHooks.mayBeOnline.isEmpty, let accountId = PGAccountHooks.accountId(forAccountPeerId: accountPeerId) else {
+        return
+    }
+    for handler in PGPresenceHooks.mayBeOnline.handlers {
+        handler(accountId)
+    }
+}
+
+private let pgActivityScopes: Set<Substring> = ["account", "bots", "channels", "chatlists", "contacts", "messages", "payments", "phone", "photos", "stories"]
+private let pgReadingPrefixes = ["get", "check", "search", "resolve", "export", "received"]
+
+/// Everything the account does except asking.
+func pgIsActivity(_ method: String) -> Bool {
+    let parts = method.split(separator: ".", maxSplits: 1)
+    guard parts.count == 2, pgActivityScopes.contains(parts[0]), method != "account.updateStatus" else {
+        return false
+    }
+    return !pgReadingPrefixes.contains(where: { parts[1].hasPrefix($0) })
+}
+
+func pgNoteAnswered(_ method: String, accountId: AccountRecordId?) {
+    guard let accountId, !PGPresenceHooks.mayBeOnline.isEmpty, pgIsActivity(method) else {
+        return
+    }
+    for handler in PGPresenceHooks.mayBeOnline.handlers {
+        handler(accountId)
+    }
 }
 
 func pgShouldSendTyping(peer: Peer, threadId: Int64?, activity: PeerInputActivity?, accountPeerId: PeerId) -> Bool {

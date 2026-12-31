@@ -48,6 +48,7 @@ extension ReplayContext {
         var presences: [PeerId: UpdatedApiPresence] = [:]
         for (peerId, status) in statuses {
             if peerId == accountPeerId {
+                pgNoteOwnStatus(status.status, accountPeerId: accountPeerId) // PURE
                 if explicit {
                     switch status.status {
                     case let .userStatusOnline(userStatusOnlineData):

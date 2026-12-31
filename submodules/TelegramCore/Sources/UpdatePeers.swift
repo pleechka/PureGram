@@ -454,6 +454,9 @@ public func updatePeersCustom(transaction: Transaction, peers: [Peer], update: (
 }
 
 func updatePeerPresences(transaction: Transaction, accountPeerId: PeerId, peerPresences: [PeerId: Api.User]) {
+    if case let .user(userData)? = peerPresences[accountPeerId] {
+        pgNoteOwnStatus(userData.status, accountPeerId: accountPeerId) // PURE
+    }
     var parsedPresences: [PeerId: PeerPresence] = [:]
     for (peerId, user) in peerPresences {
         guard let presence = TelegramUserPresence(apiUser: user) else {

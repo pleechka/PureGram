@@ -29,6 +29,8 @@ public final class PGGhostPresence {
     private let state = Atomic<[PGAccountID: AccountState]>(value: [:])
     private let revision = ValuePromise<Int>(0, ignoreRepeated: false)
     private let revisionCounter = Atomic<Int>(value: 0)
+    /// One queue for every recomputation: the last value sent is the latest one.
+    private let signalQueue = Queue(name: "PureGram-ghost-presence")
     /// «Войти с призраком» was tapped and ghost mode is not on yet: no account goes online meanwhile
     /// (a cold launch starts the presence before the quick action reaches an account).
     private let launchShortcutHold = Atomic<Bool>(value: false)
@@ -184,7 +186,7 @@ public final class PGGhostPresence {
     }
 
     public func hidesOnlineSignal(account: PGAccountID) -> Signal<Bool, NoError> {
-        return combineLatest(PGSettingsStore.shared.revision, self.revision.get())
+        return combineLatest(queue: self.signalQueue, PGSettingsStore.shared.revision, self.revision.get())
         |> map { [weak self] _, _ -> Bool in
             return self?.hidesOnline(account: account) ?? false
         }
@@ -192,7 +194,7 @@ public final class PGGhostPresence {
     }
 
     func transformOnline(_ upstream: Signal<Bool, NoError>, account: PGAccountID) -> Signal<Bool, NoError> {
-        return combineLatest(upstream, PGSettingsStore.shared.revision, self.revision.get())
+        return combineLatest(queue: self.signalQueue, upstream, PGSettingsStore.shared.revision, self.revision.get())
         |> map { [weak self] value, _, _ -> Bool in
             guard let self = self else {
                 return value

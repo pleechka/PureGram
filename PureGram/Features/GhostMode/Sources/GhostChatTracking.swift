@@ -34,6 +34,14 @@ enum PGGhostChatTracking {
         PGOutgoingHooks.didSendStandalone.register({ context in
             PGGhostChatTracking.didSendStandalone(context)
         }, order: 100)
+        PGPresenceHooks.mayBeOnline.register({ id in
+            if !PGGhostPresence.shared.hidesOnline(account: id.pg) {
+                return
+            }
+            Queue.mainQueue().async {
+                PGGhostAccounts.shared.checkOfflineSoon(account: id.pg)
+            }
+        }, order: 100)
         PGLifecycleHooks.rootControllersDidLoad.register({ context, _ in
             PGGhostAccounts.shared.note(context)
         }, order: 100)

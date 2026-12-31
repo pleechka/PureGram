@@ -23,6 +23,9 @@ enum PGGhostCoreHandlers {
         PGPresenceHooks.onlinePresence.register({ upstream, context in
             return PGGhostPresence.shared.transformOnline(upstream, account: context.accountId.pg)
         })
+        PGPresenceHooks.allowsOnline.register({ id in
+            return PGGhostPresence.shared.hidesOnline(account: id.pg) ? false : nil
+        })
         PGPresenceHooks.sendTyping.register({ request in
             return PGGhostCoreHandlers.shouldSendTyping(request)
         })

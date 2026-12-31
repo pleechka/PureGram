@@ -37,6 +37,7 @@ filegroup(
 swift_test(
     name = "PGFeaturesSharedTests",
     srcs = [
+        "Sources/GhostMode/PGGhostOfflinePlan.swift",
         "Sources/GhostMode/PGGhostScheduleWindow.swift",
         "Sources/GhostMode/PGSendDelaySeconds.swift",
     ] + glob([

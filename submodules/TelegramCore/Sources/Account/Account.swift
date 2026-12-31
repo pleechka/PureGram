@@ -1413,7 +1413,7 @@ public class Account {
         self.contactSyncManager = ContactSyncManager(postbox: postbox, network: network, accountPeerId: peerId, stateManager: self.stateManager)
         self.localInputActivityManager = PeerInputActivityManager()
         // PURE: features may override the online status (PGPresenceHooks.onlinePresence)
-        self.accountPresenceManager = AccountPresenceManager(shouldKeepOnlinePresence: pgOnlinePresenceSignal(self.shouldKeepOnlinePresence.get(), accountId: id, accountPeerId: peerId), network: network)
+        self.accountPresenceManager = AccountPresenceManager(shouldKeepOnlinePresence: pgOnlinePresenceSignal(self.shouldKeepOnlinePresence.get(), accountId: id, accountPeerId: peerId), pgAllowsOnline: { return pgAllowsOnline(accountId: id) }, network: network)
         #if os(iOS)
         // iOS only for now: the Rust engine is the macOS default, and its online keepalive cadence
         // (pings every 1-2 s while the account is in front) has not been measured there.

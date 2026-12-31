@@ -9,6 +9,7 @@ private typealias SignalKitTimer = SwiftSignalKit.Timer
 
 private final class AccountPresenceManagerImpl {
     private let queue: Queue
+    private let pgAllowsOnline: () -> Bool // PURE
     private let network: Network
     let isPerformingUpdate = ValuePromise<Bool>(false, ignoreRepeated: true)
     
@@ -18,8 +19,9 @@ private final class AccountPresenceManagerImpl {
     
     private var wasOnline: Bool = false
     
-    init(queue: Queue, shouldKeepOnlinePresence: Signal<Bool, NoError>, network: Network) {
+    init(queue: Queue, shouldKeepOnlinePresence: Signal<Bool, NoError>, pgAllowsOnline: @escaping () -> Bool, network: Network) {
         self.queue = queue
+        self.pgAllowsOnline = pgAllowsOnline
         self.network = network
         
         self.shouldKeepOnlinePresenceDisposable = (shouldKeepOnlinePresence
@@ -28,6 +30,7 @@ private final class AccountPresenceManagerImpl {
             guard let `self` = self else {
                 return
             }
+            let value = value && self.pgAllowsOnline() // PURE: PGPresenceHooks.allowsOnline
             if self.wasOnline != value {
                 self.wasOnline = value
                 self.updatePresence(value)
@@ -43,6 +46,9 @@ private final class AccountPresenceManagerImpl {
     }
     
     private func updatePresence(_ isOnline: Bool) {
+        // PURE: the repeated "online" asks again too (PGPresenceHooks.allowsOnline)
+        let isOnline = isOnline && self.pgAllowsOnline()
+        self.wasOnline = isOnline
         let request: Signal<Api.Bool, MTRpcError>
         if isOnline {
             let timer = SignalKitTimer(timeout: 30.0, repeat: false, completion: { [weak self] in
@@ -77,10 +83,10 @@ final class AccountPresenceManager {
     private let queue = Queue()
     private let impl: QueueLocalObject<AccountPresenceManagerImpl>
     
-    init(shouldKeepOnlinePresence: Signal<Bool, NoError>, network: Network) {
+    init(shouldKeepOnlinePresence: Signal<Bool, NoError>, pgAllowsOnline: @escaping () -> Bool = { true }, network: Network) {
         let queue = self.queue
         self.impl = QueueLocalObject(queue: self.queue, generate: {
-            return AccountPresenceManagerImpl(queue: queue, shouldKeepOnlinePresence: shouldKeepOnlinePresence, network: network)
+            return AccountPresenceManagerImpl(queue: queue, shouldKeepOnlinePresence: shouldKeepOnlinePresence, pgAllowsOnline: pgAllowsOnline, network: network)
         })
     }
     

@@ -15,6 +15,8 @@ internal import TelegramApi
 public struct PGOwnPresence {
     public let presence: EnginePeer.Presence
     public let isOnline: Bool
+    /// An "online" was found and answered with "offline"; `isOnline` is what the server said after that.
+    public var wasOnline: Bool = false
 }
 
 public enum PGOwnPresenceRequest {
@@ -48,7 +50,12 @@ public enum PGOwnPresenceRequest {
             return PGExplicitReadRequests.sendOffline(account: account)
             |> mapToSignal { _ -> Signal<PGOwnPresence?, NoError> in
             }
-            |> then(PGOwnPresenceRequest.lastSeen(account: account))
+            |> then(PGOwnPresenceRequest.lastSeen(account: account)
+            |> map { updated -> PGOwnPresence? in
+                var result = updated ?? presence
+                result.wasOnline = true
+                return result
+            })
         }
     }
 }

@@ -39,6 +39,7 @@ private let pgAccountIdsByPeerId = Atomic<[PeerId: AccountRecordId]>(value: [:])
 func pgAccountWillStart(id: AccountRecordId, basePath: String, peerId: PeerId, supplementary: Bool, postbox: Postbox, network: Network) {
     // PGCore bridge (W1-1): loads <basePath>/puregram/settings.json and runs account migrations.
     pgCoreAccountDidLoad(id: id, basePath: basePath)
+    let _ = network.pgAccountId.swap(id)
     let _ = pgAccountIdsByPeerId.modify { current in
         var current = current
         current[peerId] = id

@@ -1028,6 +1028,7 @@ public final class Network: NSObject {
     /// primary account (`Account.shouldKeepOnlinePresence`). Forwarded to every session through
     /// `NetworkEngineSession.setOnline`, which engines use to choose keepalive timing.
     public let isUserOnline = Promise<Bool>(false)
+    let pgAccountId = Atomic<AccountRecordId?>(value: nil) // PURE: whose activity this is (PGPresenceHooks.mayBeOnline)
     private let isUserOnlineDisposable = MetaDisposable()
     
     public var mockConnectionStatus: ConnectionStatus? {
@@ -1466,6 +1467,7 @@ public final class Network: NSObject {
     func requestWithAdditionalInfo<T>(_ data: (FunctionDescription, Buffer, DeserializeFunctionResponse<T>), info: NetworkRequestAdditionalInfo, tag: NetworkRequestDependencyTag? = nil, automaticFloodWait: Bool = true, onFloodWaitError: ((String) -> Void)? = nil) -> Signal<NetworkRequestResult<T>, MTRpcError> {
         let requestService = self.requestService
         let requestGate = self.requestGate
+        let pgAccountId = self.pgAccountId // PURE
         return Signal { [requestService, requestGate] subscriber in
             let request = NetworkEngineRequest(
                 payload: data.1.makeData(),
@@ -1494,6 +1496,7 @@ public final class Network: NSObject {
                     switch result {
                     case let .success(response):
                         if let result = (response.result as! BoxedMessage).body as? T {
+                            pgNoteAnswered(data.0.name, accountId: pgAccountId.with { $0 }) // PURE
                             subscriber.putNext(.result(result))
                             subscriber.putCompletion()
                         }
@@ -1516,6 +1519,7 @@ public final class Network: NSObject {
         let requestService = self.requestService
         let requestGate = self.requestGate
         let launchLeadAvailable = self.launchLeadAvailable
+        let pgAccountId = self.pgAccountId // PURE
         return Signal { [requestService, requestGate] subscriber in
             let isLaunchLead = asLaunchLead && launchLeadAvailable.swap(false)
             let request = NetworkEngineRequest(
@@ -1537,6 +1541,7 @@ public final class Network: NSObject {
                     switch result {
                     case let .success(response):
                         if let result = (response.result as! BoxedMessage).body as? T {
+                            pgNoteAnswered(data.0.name, accountId: pgAccountId.with { $0 }) // PURE
                             subscriber.putNext(result)
                             subscriber.putCompletion()
                         }
