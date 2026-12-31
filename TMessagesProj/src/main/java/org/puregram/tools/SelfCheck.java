@@ -558,7 +558,7 @@ public final class SelfCheck {
                 shot("search");
             });
             open("about", AboutScreen::new, () -> {
-                step("no updates offline", 2500, () -> Updates.ask(LaunchActivity.getLastFragment()));
+                step("no updates offline", 300, () -> Updates.ask(LaunchActivity.getLastFragment()));
                 shot("no updates offline");
             });
             open("voice", VoiceScreens.Main::new, () -> {

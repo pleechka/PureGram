@@ -6560,6 +6560,9 @@ public class MediaDataController extends BaseController {
                         long did = replyMessageOwners.keyAt(b);
                         SparseArray<ArrayList<MessageObject>> owners = replyMessageOwners.valueAt(b);
                         ArrayList<Integer> ids = dialogReplyMessagesIds.get(-did);
+                        if (ids == null) { // PURE: private chats and basic groups are kept under 0
+                            ids = dialogReplyMessagesIds.get(0);
+                        }
                         if (ids == null) {
                             continue;
                         }
