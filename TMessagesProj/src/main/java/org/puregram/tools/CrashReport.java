@@ -10,9 +10,7 @@ import android.os.Build;
 import org.puregram.core.Files;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
-import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.FileLog;
-import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
@@ -60,7 +58,7 @@ public final class CrashReport {
             if (crashes.isEmpty()) {
                 return;
             }
-            final String head = "PureGram " + BuildVars.BUILD_VERSION_STRING + " (" + SharedConfig.buildVersion() / 10 + "), " + Build.MANUFACTURER + " " + Build.MODEL + " (" + Build.DEVICE + ", " + Build.BOARD + "), Android " + Build.VERSION.RELEASE + " (" + Build.VERSION.SDK_INT + ")\n";
+            final String head = "PureGram " + Updates.version() + ", " + Build.MANUFACTURER + " " + Build.MODEL + " (" + Build.DEVICE + ", " + Build.BOARD + "), Android " + Build.VERSION.RELEASE + " (" + Build.VERSION.SDK_INT + ")\n";
             if (Files.write(file("PureGram-crash.txt"), head + crashes)) {
                 AndroidUtilities.runOnUIThread(CrashReport::offer, 4000);
             }

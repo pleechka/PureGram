@@ -113,6 +113,7 @@ public final class PureGram {
         FakeGifts.enabled.get();
         Recorder.enabled.get();
         Usage.enabled.get();
+        org.puregram.tools.Updates.notify.get();
         PureStrings.language.get();
     }
 
@@ -133,6 +134,7 @@ public final class PureGram {
             Badges.start();
             org.puregram.camera.MaskGuard.start();
             org.puregram.tools.CrashReport.start();
+            org.puregram.tools.Updates.start();
             FakeGifts.start();
             Usage.start();
             org.puregram.ghost.BlockedAuthors.start();

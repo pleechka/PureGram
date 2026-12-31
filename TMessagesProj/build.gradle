@@ -162,6 +162,7 @@ android {
         minSdk 23
 
         ndk.abiFilters.addAll(PUREGRAM_ABIS.split(","))
+        buildConfigField "int", "PUREGRAM_BUILD", pureGramSetting("PUREGRAM_BUILD", "0")
         buildConfigField "int", "PUREGRAM_API_ID", pureGramSetting("PUREGRAM_API_ID", "0")
         buildConfigField "String", "PUREGRAM_API_HASH", "\"" + pureGramSetting("PUREGRAM_API_HASH", "") + "\""
         buildConfigField "String", "PUREGRAM_USAGE_SERVER", "\"" + pureGramSetting("PUREGRAM_USAGE_SERVER", "") + "\""

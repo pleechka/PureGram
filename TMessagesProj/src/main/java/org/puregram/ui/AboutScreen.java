@@ -4,8 +4,8 @@ import static org.puregram.core.PureStrings.get;
 
 import org.puregram.core.Files;
 import org.puregram.tools.CrashReport;
+import org.puregram.tools.Updates;
 import org.telegram.messenger.AndroidUtilities;
-import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.R;
 import org.telegram.messenger.browser.Browser;
 
@@ -20,11 +20,13 @@ public class AboutScreen extends PureScreen {
 
     @Override
     public void build(Rows rows) {
-        final String version = BuildVars.BUILD_VERSION_STRING + " (" + org.telegram.messenger.SharedConfig.buildVersion() / 10 + ")";
+        final String version = Updates.version();
         rows.action(get("menu.about.version"), null, () -> {
             AndroidUtilities.addToClipboard(version);
             toast(get("menu.about.versionCopied"));
         }).value(version).icon(R.drawable.msg_info);
+        rows.action(get("android.update.check"), null, () -> Updates.ask(this)).icon(R.drawable.msg_retry);
+        rows.toggle(Updates.notify, get("android.update.notify"), get("android.update.notifyInfo"));
         if (CrashReport.last() != null) {
             rows.action(get("android.crash.row"), get("android.crash.rowInfo"), () -> Files.share(this, CrashReport.last(), "text/plain")).icon(R.drawable.msg_report);
         }

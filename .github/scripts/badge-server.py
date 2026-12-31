@@ -33,6 +33,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.answer(200 if good else 400)
 
     def do_GET(self):
+        if self.path == "/updates.json":
+            self.note("updates")
+            return self.answer(200, json.dumps({"version": 1, "android": {"build": 99999, "version": "99.1", "url": "https://t.me/PureGramChannel", "changes": {"en": ["First change", "Second change"]}}}).encode())
         if self.path != "/v1/badges":
             return self.answer(404)
         same = self.headers.get("If-None-Match") == '"check"'

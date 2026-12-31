@@ -28,7 +28,9 @@ import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MediaController;
 import org.telegram.messenger.MessageObject;
+import org.telegram.messenger.MediaDataController;
 import org.telegram.messenger.MessagesController;
+import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
@@ -53,12 +55,14 @@ import org.telegram.ui.PhotoViewer;
 
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-public class FeedScreen extends BaseFragment implements Setting.Observer {
+public class FeedScreen extends BaseFragment implements Setting.Observer, NotificationCenter.NotificationCenterDelegate {
 
     private static final int PAGE = 80;
     private static final int FILTERS = 1;
@@ -104,13 +108,25 @@ public class FeedScreen extends BaseFragment implements Setting.Observer {
     @Override
     public boolean onFragmentCreate() {
         Setting.observe(this);
+        getNotificationCenter().addObserver(this, NotificationCenter.replyMessagesDidLoad);
         return super.onFragmentCreate();
     }
 
     @Override
     public void onFragmentDestroy() {
         Setting.unobserve(this);
+        getNotificationCenter().removeObserver(this, NotificationCenter.replyMessagesDidLoad);
         super.onFragmentDestroy();
+    }
+
+    @Override
+    public void didReceivedNotification(int id, int account, Object... args) {
+        for (int i = 0; i < items.size(); i++) {
+            final MessageObject message = items.get(i).message;
+            if (message != null && message.replyMessageObject != null && items.get(i).dialogId == (Long) args[0]) {
+                adapter.notifyItemChanged(i);
+            }
+        }
     }
 
     @Override
@@ -377,6 +393,7 @@ public class FeedScreen extends BaseFragment implements Setting.Observer {
 
     private void append(int account, List<Kept.Entry> entries) {
         final int before = items.size();
+        final LinkedHashMap<Long, ArrayList<MessageObject>> replies = new LinkedHashMap<>();
         for (Kept.Entry entry : entries) {
             if (!shows(account, entry.dialogId)) {
                 continue;
@@ -390,6 +407,13 @@ public class FeedScreen extends BaseFragment implements Setting.Observer {
             item.date = entry.deletedDate;
             items.add(item);
             lastEntry = entry;
+            if (item.message.isReply()) {
+                ArrayList<MessageObject> list = replies.get(entry.dialogId);
+                if (list == null) {
+                    replies.put(entry.dialogId, list = new ArrayList<>());
+                }
+                list.add(item.message);
+            }
         }
         if (finished && lastEntry != null) {
             addHeader(lastEntry);
@@ -397,6 +421,9 @@ public class FeedScreen extends BaseFragment implements Setting.Observer {
         }
         if (items.size() != before) {
             adapter.notifyItemRangeInserted(before, items.size() - before);
+        }
+        for (Map.Entry<Long, ArrayList<MessageObject>> list : replies.entrySet()) {
+            MediaDataController.getInstance(account).loadReplyMessagesForMessages(list.getValue(), list.getKey(), 0, 0, null, classGuid, null);
         }
         if (!finished && items.size() - before < PAGE / 2) {
             load();
@@ -469,6 +496,13 @@ public class FeedScreen extends BaseFragment implements Setting.Observer {
             .show();
     }
 
+    private void openReply(MessageObject message) {
+        final TLRPC.MessageReplyHeader reply = message.messageOwner.reply_to;
+        final long dialogId = message.getDialogId();
+        final boolean here = message.getReplyMsgId() > 0 && reply != null && !message.isReplyToStory() && reply.reply_from == null && (reply.reply_to_peer_id == null || DialogObject.getPeerDialogId(reply.reply_to_peer_id) == dialogId);
+        SpyUi.openChat(this, dialogId, here ? message.getReplyMsgId() : message.getId());
+    }
+
     private final class CellDelegate implements ChatMessageCell.ChatMessageCellDelegate {
         @Override
         public boolean canPerformActions() {
@@ -483,6 +517,11 @@ public class FeedScreen extends BaseFragment implements Setting.Observer {
         @Override
         public void didPressOther(ChatMessageCell cell, float x, float y) {
             showMenu(cell, cell.getMessageObject());
+        }
+
+        @Override
+        public void didPressReplyMessage(ChatMessageCell cell, int id, float x, float y, boolean longpress) {
+            openReply(cell.getMessageObject());
         }
 
         @Override
@@ -602,6 +641,11 @@ public class FeedScreen extends BaseFragment implements Setting.Observer {
                     public boolean didLongPress(ChatActionCell actionCell, float x, float y) {
                         showMenu(actionCell, actionCell.getMessageObject());
                         return true;
+                    }
+
+                    @Override
+                    public void didPressReplyMessage(ChatActionCell actionCell, int id) {
+                        openReply(actionCell.getMessageObject());
                     }
                 });
                 view = cell;

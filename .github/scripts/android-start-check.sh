@@ -115,7 +115,7 @@ if [ "$PART" = usual-4 ]; then
 fi
 if [ "$PART" = usual-0 ]; then
   cat "$SERVER/badges.txt"
-  for line in "here 6d620b35a46ff235" "list 200" "left 6d620b35a46ff235"; do
+  for line in "here 6d620b35a46ff235" "list 200" "updates" "left 6d620b35a46ff235"; do
     grep -q "^$line" "$SERVER/badges.txt" || { echo "::error::The badge server did not get: $line"; FAILED=1; }
   done
   ! grep "^bad" "$SERVER/badges.txt" || FAILED=1

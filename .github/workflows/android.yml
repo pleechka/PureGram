@@ -228,6 +228,7 @@ jobs:
         env:
           CMAKE_C_COMPILER_LAUNCHER: ccache
           CMAKE_CXX_COMPILER_LAUNCHER: ccache
+          PUREGRAM_BUILD: ${{ github.run_number }}
           PUREGRAM_API_ID: ${{ inputs.make_release && secrets.TELEGRAM_API_ID || '' }}
           PUREGRAM_API_HASH: ${{ inputs.make_release && secrets.TELEGRAM_API_HASH || '' }}
           PUREGRAM_USAGE_SERVER: ${{ inputs.make_release && secrets.PUREGRAM_USAGE_SERVER || '' }}

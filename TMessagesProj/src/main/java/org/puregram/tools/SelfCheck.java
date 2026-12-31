@@ -1,5 +1,6 @@
 package org.puregram.tools;
 
+import android.app.Dialog;
 import android.graphics.Rect;
 import android.os.Bundle;
 import android.os.Handler;
@@ -49,6 +50,7 @@ import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.tl.TL_update;
 import org.telegram.ui.ActionBar.ActionBarMenuItem;
+import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.Cells.ChatMessageCell;
 import org.telegram.ui.Cells.DialogCell;
@@ -248,7 +250,7 @@ public final class SelfCheck {
                 x = Math.min(place[0] + view.getWidth(), AndroidUtilities.displaySize.x) - AndroidUtilities.dp(28);
             }
             touched = true;
-            ask(how + " " + x + " " + (place[1] + view.getHeight() / 2));
+            ask(how + " " + x + " " + (place[1] + (name.equals("feed reply") ? AndroidUtilities.dp(24) : view.getHeight() / 2)));
         });
         shot(name);
     }
@@ -348,6 +350,9 @@ public final class SelfCheck {
         }
         step("chats", 3000, () -> activity.presentFragment(new MainTabsActivity(), true, true));
         shot("chats");
+        if (server() != null) {
+            addUpdate();
+        }
         final int part = Settings.Global.getInt(activity.getContentResolver(), PART, 0);
         if (part == 0) {
             step("changes", 2000, this::change);
@@ -438,7 +443,16 @@ public final class SelfCheck {
         open("channel profile", () -> profile(-CHANNEL, false), null);
         open("own profile", () -> profile(ME, true), null);
 
-        open("feed", FeedScreen::new, null);
+        open("feed", FeedScreen::new, () -> {
+            touch("feed reply", "TAP", () -> message(0));
+            step("feed reply", 500, () -> {
+                final BaseFragment fragment = LaunchActivity.getLastFragment();
+                expect("a reply in the feed opens its chat", fragment instanceof ChatActivity);
+                if (fragment instanceof ChatActivity) {
+                    fragment.finishFragment(false);
+                }
+            });
+        });
         open("in chat", () -> new ChatScreen(FRIEND), null);
         open("chat tools", () -> new ChatTools.Screen(-GROUP), null);
         open("statistics", () -> new StatisticsScreen(FRIEND), null);
@@ -523,7 +537,10 @@ public final class SelfCheck {
                 });
                 shot("search");
             });
-            open("about", AboutScreen::new, null);
+            open("about", AboutScreen::new, () -> {
+                step("no updates offline", 2500, () -> Updates.ask(LaunchActivity.getLastFragment()));
+                shot("no updates offline");
+            });
             open("voice", VoiceScreens.Main::new, () -> {
                 step("voice", 1500, () -> all(VoicePreview.class).get(0).press(true));
                 step("voice", 16000, () -> all(VoicePreview.class).get(0).press(true));
@@ -567,6 +584,41 @@ public final class SelfCheck {
                 });
             });
         }
+    }
+
+    private static void expect(String what, boolean right) {
+        Log.println(right ? Log.INFO : Log.ERROR, TAG, (right ? "NAME " : "FAIL ") + what);
+    }
+
+    private static AlertDialog update() {
+        final Dialog dialog = LaunchActivity.getLastFragment().getVisibleDialog();
+        return dialog instanceof AlertDialog && dialog.isShowing() ? (AlertDialog) dialog : null;
+    }
+
+    private void addUpdate() {
+        step("update", 6000, () -> {
+            for (String url : new String[]{"http://t.me/a", "https://t.me.example.org/a", "https://t.me@example.org/a", "https://t.me:444/a", "https://example.org/t.me", "tg://resolve?domain=a", "https://github.com\\@example.org/a", ""}) {
+                expect("no update from " + url, Updates.host(url) == null);
+            }
+            expect("updates from both places", "t.me".equals(Updates.host("https://t.me/a")) && "github.com".equals(Updates.host("https://github.com/a/b")));
+            Updates.pretend(server());
+        });
+        shot("update");
+        touch("update later", "TAP", () -> update() == null ? null : update().getButton(Dialog.BUTTON_NEGATIVE));
+        step("update", 6000, () -> {
+            expect("the update was offered", touched && update() == null);
+            Updates.again();
+        });
+        step("update", 3000, () -> {
+            expect("the update waits for a day", update() == null);
+            Updates.ask(LaunchActivity.getLastFragment());
+        });
+        step("update", 500, () -> {
+            expect("the update is shown when asked for", update() != null);
+            if (update() != null) {
+                update().dismiss();
+            }
+        });
     }
 
     private void hearts(int expected) {
@@ -692,11 +744,7 @@ public final class SelfCheck {
         final TLRPC.Message styled = text(messages, peer, false, "Bold, hidden and a link https://example.org");
         styled.entities.addAll(entities());
         styled.flags |= 128;
-        final TLRPC.Message reply = text(messages, peer, true, "An answer");
-        reply.reply_to = new TLRPC.TL_messageReplyHeader();
-        reply.reply_to.flags = 16;
-        reply.reply_to.reply_to_msg_id = styled.id;
-        reply.flags |= 8;
+        answer(text(messages, peer, true, "An answer"), styled.id);
         final TLRPC.Message forward = text(messages, peer, false, "A forwarded message");
         forward.fwd_from = new TLRPC.TL_messageFwdHeader();
         forward.fwd_from.flags = 32;
@@ -748,7 +796,7 @@ public final class SelfCheck {
         file.file_name = "report.pdf";
         document(text(messages, peer, false, "A file"), "application/pdf", 1500000, file);
         if (peer == FRIEND) {
-            text(messages, peer, false, "This one is deleted later");
+            answer(text(messages, peer, false, "This one is deleted later"), styled.id);
             text(messages, peer, true, "This one is my own");
             text(messages, peer, false, "This one is not changed yet");
         }
@@ -766,6 +814,13 @@ public final class SelfCheck {
             last.reactions.flags |= 2;
             last.flags |= 1048576;
         }
+    }
+
+    private static void answer(TLRPC.Message reply, int id) {
+        reply.reply_to = new TLRPC.TL_messageReplyHeader();
+        reply.reply_to.flags = 16;
+        reply.reply_to.reply_to_msg_id = id;
+        reply.flags |= 8;
     }
 
     private static ArrayList<TLRPC.MessageEntity> entities() {
