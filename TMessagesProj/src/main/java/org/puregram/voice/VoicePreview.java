@@ -33,9 +33,21 @@ import java.util.Locale;
 
 public final class VoicePreview extends LinearLayout {
 
-    private static float[] sample;
-    private static int sampleRate;
-    private static String sampleLanguage;
+    private static final class Sample {
+        final float[] values;
+        final int rate;
+        final String language;
+
+        Sample(float[] values, int rate, String language) {
+            this.values = values;
+            this.rate = rate;
+            this.language = language;
+        }
+    }
+
+    private static Sample spoken;
+    private static int files;
+    private static int played;
 
     private final TextView title;
     private final TextView info;
@@ -43,6 +55,8 @@ public final class VoicePreview extends LinearLayout {
     private AudioTrack track;
     private TextToSpeech speech;
     private int request;
+    private boolean loading;
+    private boolean effects;
     private final Runnable ended = this::stop;
 
     public VoicePreview(Context context, Theme.ResourcesProvider resources) {
@@ -85,6 +99,23 @@ public final class VoicePreview extends LinearLayout {
         }
         info.setText(text);
         playButton.setText(get(track != null ? "voice.preview.stop" : "voice.preview.play"), false);
+        playButton.setLoading(loading);
+    }
+
+    public void press(boolean processed) {
+        if (processed) {
+            playButton.performClick();
+        } else {
+            play(false);
+        }
+    }
+
+    public static int played() {
+        return played;
+    }
+
+    public static boolean isSpoken() {
+        return spoken != null;
     }
 
     @Override
@@ -95,6 +126,7 @@ public final class VoicePreview extends LinearLayout {
 
     private void stop() {
         request++;
+        loading = false;
         AndroidUtilities.cancelRunOnUIThread(ended);
         if (speech != null) {
             speech.shutdown();
@@ -112,27 +144,28 @@ public final class VoicePreview extends LinearLayout {
     }
 
     private void play(boolean processed) {
+        effects = processed;
+        if (loading) {
+            return;
+        }
         stop();
         final MediaController controller = MediaController.getInstance();
         if (controller.getPlayingMessageObject() != null && !controller.isMessagePaused()) {
             controller.pauseMessage(controller.getPlayingMessageObject());
         }
-        final int current = ++request;
-        load(() -> {
-            if (current != request) {
-                return;
-            }
-            final float[] source = sample;
-            final int rate = sampleRate;
+        final int current = request;
+        load(sample -> {
+            final boolean changed = effects;
             Utilities.globalQueue.postRunnable(() -> {
-                final short[] pcm = render(source, rate, processed);
+                final short[] pcm = render(sample.values, sample.rate, changed);
                 AndroidUtilities.runOnUIThread(() -> {
                     if (current == request) {
-                        start(pcm, rate);
+                        start(pcm, sample.rate);
                     }
                 });
             });
         });
+        update();
     }
 
     private void start(short[] pcm, int rate) {
@@ -143,6 +176,7 @@ public final class VoicePreview extends LinearLayout {
                 pcm.length * 2, AudioTrack.MODE_STATIC, 0);
             track.write(pcm, 0, pcm.length);
             track.play();
+            played++;
             AndroidUtilities.runOnUIThread(ended, pcm.length * 1000L / rate + 150);
         } catch (Exception e) {
             FileLog.e(e);
@@ -151,29 +185,34 @@ public final class VoicePreview extends LinearLayout {
         update();
     }
 
-    private void load(Runnable done) {
+    private void load(Utilities.Callback<Sample> done) {
         final String language = PureStrings.currentLanguage();
-        if (sample != null && language.equals(sampleLanguage)) {
-            done.run();
+        if (spoken != null && language.equals(spoken.language)) {
+            done.run(spoken);
             return;
         }
-        final File file = new File(ApplicationLoader.applicationContext.getCacheDir(), "puregram_voice.wav");
-        final boolean[] finished = {false};
+        final int current = request;
+        final File file = new File(ApplicationLoader.applicationContext.getCacheDir(), "puregram_voice_" + ++files + ".wav");
+        loading = true;
         final Runnable parse = () -> {
-            if (finished[0]) {
+            if (current != request || !loading) {
+                file.delete();
                 return;
             }
-            finished[0] = true;
-            if (!read(file)) {
-                synthesize();
-            }
-            sampleLanguage = language;
+            loading = false;
+            Sample result = read(file, language);
             file.delete();
-            done.run();
+            if (result != null) {
+                spoken = result;
+            } else {
+                result = synthesize();
+            }
+            update();
+            done.run(result);
         };
         try {
             speech = new TextToSpeech(ApplicationLoader.applicationContext, status -> AndroidUtilities.runOnUIThread(() -> {
-                if (speech == null) {
+                if (current != request || speech == null) {
                     return;
                 }
                 if (status != TextToSpeech.SUCCESS || speech.setLanguage(new Locale(language)) < TextToSpeech.LANG_AVAILABLE) {
@@ -199,17 +238,17 @@ public final class VoicePreview extends LinearLayout {
                     parse.run();
                 }
             }));
-            AndroidUtilities.runOnUIThread(parse, 6000);
+            AndroidUtilities.runOnUIThread(parse, 15000);
         } catch (Exception e) {
             FileLog.e(e);
             parse.run();
         }
     }
 
-    private static boolean read(File file) {
+    private static Sample read(File file, String language) {
         try (RandomAccessFile input = new RandomAccessFile(file, "r")) {
             if (input.length() < 1000) {
-                return false;
+                return null;
             }
             final byte[] bytes = new byte[(int) Math.min(input.length(), 8 << 20)];
             input.readFully(bytes);
@@ -223,39 +262,37 @@ public final class VoicePreview extends LinearLayout {
                 position += 8;
                 if (chunk == 0x20746d66) {
                     if (buffer.getShort(position) != 1 || buffer.getShort(position + 14) != 16) {
-                        return false;
+                        return null;
                     }
                     channels = buffer.getShort(position + 2);
                     rate = buffer.getInt(position + 4);
                 } else if (chunk == 0x61746164) {
                     if (channels <= 0 || rate < 8000) {
-                        return false;
+                        return null;
                     }
                     final int end = size <= 0 ? bytes.length : Math.min(bytes.length, position + size);
                     final int frames = (end - position) / 2 / channels;
                     if (frames < rate / 5) {
-                        return false;
+                        return null;
                     }
                     final float[] result = new float[frames];
                     for (int i = 0; i < frames; i++) {
                         result[i] = buffer.getShort(position + i * 2 * channels) / 32768f;
                     }
-                    sample = result;
-                    sampleRate = rate;
-                    return true;
+                    return new Sample(result, rate, language);
                 }
                 if (size < 0) {
-                    return false;
+                    return null;
                 }
                 position += size + (size & 1);
             }
         } catch (Exception e) {
             FileLog.e(e);
         }
-        return false;
+        return null;
     }
 
-    private static void synthesize() {
+    private static Sample synthesize() {
         final int rate = 24000;
         final float[] result = new float[(int) (rate * 2.4)];
         double phase = 0;
@@ -271,8 +308,7 @@ public final class VoicePreview extends LinearLayout {
             }
             result[i] = (float) (value * 0.25 * syllable);
         }
-        sample = result;
-        sampleRate = rate;
+        return new Sample(result, rate, null);
     }
 
     private static float[] music(float[] voice, int rate) {

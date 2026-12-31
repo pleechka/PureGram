@@ -31,6 +31,8 @@ import org.puregram.ui.PureScreen;
 import org.puregram.ui.RootScreen;
 import org.puregram.ui.Screens;
 import org.puregram.usage.Usage;
+import org.puregram.voice.VoicePreview;
+import org.puregram.voice.VoiceScreens;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.BuildVars;
@@ -492,6 +494,22 @@ public final class SelfCheck {
                 shot("search");
             });
             open("about", AboutScreen::new, null);
+            open("voice", VoiceScreens.Main::new, () -> {
+                step("voice", 1500, () -> all(VoicePreview.class).get(0).press(true));
+                step("voice", 16000, () -> all(VoicePreview.class).get(0).press(true));
+                step("voice again", 2500, () -> {
+                    if (VoicePreview.played() != 1) {
+                        Log.e(TAG, "FAIL voice preview: played " + VoicePreview.played());
+                    }
+                    Log.i(TAG, VoicePreview.isSpoken() ? "NAME the voice speaks" : "SKIP no speech on this phone");
+                    all(VoicePreview.class).get(0).press(false);
+                });
+                step("voice again", 50, () -> {
+                    if (VoicePreview.played() != 2) {
+                        Log.e(TAG, "FAIL voice preview again: played " + VoicePreview.played());
+                    }
+                });
+            });
             open("gifts", GiftScreens.Mine::new, null);
             open("gift catalog", GiftScreens.Catalog::new, null);
         }
