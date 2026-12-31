@@ -371,6 +371,11 @@ public final class SelfCheck {
             shot("tab end " + index);
         }
         step("first tab", 1500, () -> tab(0));
+        step("first tab", 1500, () -> {
+            if (all(DialogCell.class).isEmpty()) {
+                tab(1);
+            }
+        });
         step("away", 1500, Away::pretend);
         touch("away and a chat", "TAP", () -> all(DialogCell.class).get(0));
         step("away", 50, () -> {
@@ -459,6 +464,11 @@ public final class SelfCheck {
                         });
                         shot("mask chip later " + id);
                     }
+                    step("people", 50, () -> {
+                        if (MaskCheck.people() == 0) {
+                            Log.e(TAG, "FAIL the background is not told from the person");
+                        }
+                    });
                 }
                 for (String id : Mask.BUILT_IN.subList(0, i == 1 ? 0 : i == 2 ? Mask.BUILT_IN.size() : 4)) {
                     step(name + " " + id, 1000, () -> {

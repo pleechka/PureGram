@@ -7,7 +7,6 @@ import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.PorterDuff;
-import android.opengl.EGL14;
 import android.opengl.GLES11Ext;
 import android.opengl.GLES20;
 import android.opengl.GLUtils;
@@ -90,12 +89,6 @@ public final class MaskChain {
     private boolean strict;
     private boolean failed;
     private volatile int measuredFps;
-
-    static {
-        // The graphics driver of Samsung's Xclipse crashes when the last user of the display ends it.
-        final int[] version = new int[2];
-        EGL14.eglInitialize(EGL14.eglGetDisplay(EGL14.EGL_DEFAULT_DISPLAY), version, 0, version, 1);
-    }
 
     public MaskChain() {
         quad.put(new float[]{-1, -1, 1, -1, -1, 1, 1, 1}).position(0);

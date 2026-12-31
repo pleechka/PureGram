@@ -28,6 +28,7 @@ final class FaceTracker {
     private static final double HOLD = 1.2;
 
     static volatile Face invented;
+    static volatile int people;
 
     private final DispatchQueue queue = new DispatchQueue("puregramFaces");
     private final Object lock = new Object();
@@ -200,6 +201,7 @@ final class FaceTracker {
             personHeight = mask.getHeight();
             personVersion++;
         }
+        people++;
     }
 
     int personVersion() {

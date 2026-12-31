@@ -98,6 +98,9 @@
 #-dontoptimize
 #-dontobfuscate
 
+# PureGram: libxeno_native.so (the selfie segmentation) registers native methods of these classes and aborts if one is missing
+-keep class com.google.android.gms.internal.mlkit_vision_mediapipe.** { *; }
+
 # PureGram: readable class names in the smoothness report
 -keep,allowshrinking,allowoptimization,allowaccessmodification class org.puregram.** {}
 -keep,allowshrinking,allowoptimization,allowaccessmodification class org.telegram.messenger.** {}

@@ -27,6 +27,10 @@ public final class MaskCheck {
     private MaskCheck() {
     }
 
+    public static int people() {
+        return FaceTracker.people;
+    }
+
     public static void invent(boolean on) {
         FaceTracker.invented = on ? face() : null;
     }
