@@ -1,0 +1,11 @@
+{
+  "updates.menu.check": "التحقق من التحديثات",
+  "updates.menu.failed": "تعذّر التحقق من التحديثات",
+  "updates.menu.keywords": "تحديث إصدار جديد",
+  "updates.menu.latest": "لديك أحدث إصدار",
+  "updates.menu.notify": "الإبلاغ عن الإصدارات الجديدة",
+  "updates.menu.notifyInfo": "يبحث PureGram عنها على GitHub مرة واحدة في الساعة على الأكثر، ولا يُرسَل شيء عنك",
+  "updates.offer.later": "لاحقًا",
+  "updates.offer.title": "يتوفر إصدار جديد",
+  "updates.offer.update": "تحديث"
+}

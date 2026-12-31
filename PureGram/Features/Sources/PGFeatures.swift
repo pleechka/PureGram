@@ -18,6 +18,7 @@ import PGRegDate
 import PGTikTok
 import PGSmoothness
 import PGUsage
+import PGUpdates
 
 /// Aggregator of the feature modules, called from `AppDelegate` (see FOUNDATION_SPEC §2):
 /// `PGCore.bootstrap` → `PGFeatures.registerAll()` → `PGCore.runGlobalMigrations()` →
@@ -49,5 +50,6 @@ public enum PGFeatures {
         // OWN1108-C: «Скачивание из TikTok».
         PGTikTokModule.register()
         PGUsageModule.register()
+        PGUpdatesModule.register()
     }
 }

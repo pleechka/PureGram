@@ -1,0 +1,11 @@
+{
+  "updates.menu.check": "Перевірити оновлення",
+  "updates.menu.failed": "Не вдалося перевірити оновлення",
+  "updates.menu.keywords": "оновлення нова версія апдейт",
+  "updates.menu.latest": "У вас остання версія",
+  "updates.menu.notify": "Повідомляти про нові версії",
+  "updates.menu.notifyInfo": "PureGram дізнається про них на GitHub не частіше разу на годину, про вас нічого не надсилається",
+  "updates.offer.later": "Пізніше",
+  "updates.offer.title": "Доступна нова версія",
+  "updates.offer.update": "Оновити"
+}

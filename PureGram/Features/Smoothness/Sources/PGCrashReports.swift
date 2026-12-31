@@ -18,6 +18,9 @@ enum PGCrashReports {
     private static var isOffered = false
     private static var offerDisposable: Disposable?
 
+    /// iOS hands over the crashes of earlier builds too: they stay in «О PureGram» without an offer.
+    private static let currentBuild = Bundle.main.infoDictionary?["CFBundleVersion"] as? String
+
     static func register() {
         PGLifecycleHooks.rootControllersDidLoad.register({ context, _ in
             PGCrashReports.start(context: context)
@@ -54,7 +57,7 @@ enum PGCrashReports {
         PGCrashReports.offerDisposable?.dispose()
         PGCrashReports.offerDisposable = (combineLatest(queue: .mainQueue(), PGCrashReports.latest.get(), context.sharedContext.applicationBindings.applicationIsActive, context.sharedContext.appLockContext.isPasscodeLocked)
         |> mapToSignal { report, isActive, isLocked -> Signal<CrashReport, NoError> in
-            guard let report, !report.wasPresented, isActive, !isLocked else {
+            guard let report, !report.wasPresented, report.metadata.buildVersion == PGCrashReports.currentBuild, isActive, !isLocked else {
                 return .never()
             }
             return Signal<CrashReport, NoError>.single(report) |> delay(2.0, queue: .mainQueue())

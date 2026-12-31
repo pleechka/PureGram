@@ -46,6 +46,7 @@ Other services are contacted only for these features:
 | The anonymous counter, on by default | PureGram's server | a random number, the build, the iOS or Android version, the model, the language |
 | PureGram badges beside names, on by default | PureGram's server | a code made from your Telegram ID, a random number, a request for the list |
 | Badges of PureGram's team and friends, on by default | raw.githubusercontent.com (this repository) | a request for the list, at most twice a day |
+| News of a new version, on by default | raw.githubusercontent.com (this repository) | a request for the list of versions, at most once an hour |
 | TikTok downloads, off by default | tiktok.com | the link |
 | Built-in proxies (VLESS, VMess, Trojan, Shadowsocks), off by default | the server and subscription address you enter | the subscription request, then Telegram's traffic |
 
@@ -97,6 +98,7 @@ IP-адреса не записывает, а установки, которых
 | Анонимный счётчик, по умолчанию включён | сервер PureGram | случайный номер, сборка, версия iOS или Android, модель, язык |
 | Значки PureGram у имён, по умолчанию включены | сервер PureGram | код, вычисленный из вашего ID в Telegram, случайный номер, запрос списка |
 | Значки команды и друзей PureGram, по умолчанию включены | raw.githubusercontent.com (этот репозиторий) | запрос списка, не чаще двух раз в день |
+| Сообщения о новой версии, по умолчанию включены | raw.githubusercontent.com (этот репозиторий) | запрос списка версий, не чаще раза в час |
 | Загрузка из TikTok, по умолчанию выключена | tiktok.com | ссылка |
 | Встроенные прокси (VLESS, VMess, Trojan, Shadowsocks), по умолчанию выключены | сервер и адрес подписки, которые вы укажете | запрос подписки, затем трафик Telegram |
 

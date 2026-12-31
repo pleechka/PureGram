@@ -398,6 +398,24 @@ extension ChatControllerImpl {
                     }
                 } else if case let .index(index) = messageLocation, index.id.id == 0, index.timestamp > 0, case .scheduledMessages = self.presentationInterfaceState.subject {
                     self.chatDisplayNode.historyNode.scrollToMessage(from: scrollFromIndex, to: index, animated: animated, scrollPosition: scrollPosition)
+                } else if case .customChatContents = self.chatLocation {
+                    // PURE: a merged list has no history to look in (chatLocationInput stops the app): the message's own chat opens
+                    self.loadingMessage.set(.single(nil))
+                    guard case let .id(messageId, params) = messageLocation else {
+                        completion?()
+                        return
+                    }
+                    let quote = params.quote.flatMap { quote in ChatControllerSubject.MessageHighlight.Quote(string: quote.string, offset: quote.offset) }
+                    let _ = (self.context.engine.data.get(
+                        TelegramEngine.EngineData.Item.Peer.Peer(id: messageId.peerId),
+                        TelegramEngine.EngineData.Item.Messages.Message(id: messageId)
+                    )
+                    |> deliverOnMainQueue).startStandalone(next: { [weak self] peer, message in
+                        if let self, let peer, let navigationController = self.effectiveNavigationController {
+                            self.context.sharedContext.navigateToChatController(NavigateToChatControllerParams(navigationController: navigationController, context: self.context, chatLocation: forumAwareNavigateLocation(peer: peer, threadId: message?.threadId), subject: .message(id: .id(messageId), highlight: ChatControllerSubject.MessageHighlight(quote: quote), timecode: params.timestamp, setupReply: false), keepStack: .always))
+                        }
+                        completion?()
+                    })
                 } else {
                     var setupReply = false
                     var quote: (string: String, offset: Int?)?

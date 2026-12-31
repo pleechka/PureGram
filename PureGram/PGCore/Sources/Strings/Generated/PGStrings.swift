@@ -13348,6 +13348,57 @@ public enum PGStrings {
         }
     }
 
+    public enum Updates {
+        public enum Menu {
+            /// Check for Updates
+            public static var check: Swift.String {
+                return PGLocalization.shared.string("updates.menu.check")
+            }
+
+            /// Could not check for updates
+            public static var failed: Swift.String {
+                return PGLocalization.shared.string("updates.menu.failed")
+            }
+
+            /// update new version upgrade
+            public static var keywords: Swift.String {
+                return PGLocalization.shared.string("updates.menu.keywords")
+            }
+
+            /// You have the latest version
+            public static var latest: Swift.String {
+                return PGLocalization.shared.string("updates.menu.latest")
+            }
+
+            /// Tell Me About New Versions
+            public static var notify: Swift.String {
+                return PGLocalization.shared.string("updates.menu.notify")
+            }
+
+            /// PureGram looks for them on GitHub at most once an hour and sends nothing about you
+            public static var notifyInfo: Swift.String {
+                return PGLocalization.shared.string("updates.menu.notifyInfo")
+            }
+        }
+
+        public enum Offer {
+            /// Later
+            public static var later: Swift.String {
+                return PGLocalization.shared.string("updates.offer.later")
+            }
+
+            /// New Version Available
+            public static var title: Swift.String {
+                return PGLocalization.shared.string("updates.offer.title")
+            }
+
+            /// Update
+            public static var update: Swift.String {
+                return PGLocalization.shared.string("updates.offer.update")
+            }
+        }
+    }
+
     public enum Usage {
         public enum Chart {
             /// Users by day

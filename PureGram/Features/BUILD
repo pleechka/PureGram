@@ -36,6 +36,8 @@ swift_library(
         "//PureGram/Features/Smoothness:PGSmoothness",
         # The anonymous counter and the creators' screen
         "//PureGram/Features/Usage:PGUsage",
+        # «Доступна новая версия»
+        "//PureGram/Features/Updates:PGUpdates",
     ],
     visibility = [
         "//visibility:public",

@@ -67,7 +67,11 @@ enum PGNickBadgeArt {
         if let image = PGNickBadgeArt.lock.withLock({ PGNickBadgeArt.tinted[key] }) {
             return image
         }
-        let image = PGNickBadgeArt.template(for: badge, height: height).withTintColor(color, renderingMode: .alwaysOriginal)
+        // Drawn, not only marked with the colour: `ASImageNode` shows the picture's own pixels.
+        let template = PGNickBadgeArt.template(for: badge, height: height)
+        let image = UIGraphicsImageRenderer(size: template.size).image { _ in
+            template.withTintColor(color, renderingMode: .alwaysOriginal).draw(at: .zero)
+        }.withRenderingMode(.alwaysOriginal)
         PGNickBadgeArt.lock.withLock {
             if PGNickBadgeArt.tinted.count > 32 {
                 PGNickBadgeArt.tinted.removeAll()

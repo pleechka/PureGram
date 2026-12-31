@@ -217,7 +217,7 @@ func pgPresentNickBadgeBulletin(context: AccountContext, peerId: EnginePeer.Id) 
         let presentationData = context.sharedContext.currentPresentationData.with { $0 }
         let name = peer?.displayTitle(strings: presentationData.strings, displayOrder: presentationData.nameDisplayOrder) ?? ""
         let text = pgNickBadgePlainMarkdown(pgNickBadgeCaption(badge: badge, name: name, isChannel: peerId.namespace == Namespaces.Peer.CloudChannel))
-        let image = PGNickBadgeArt.image(for: badge, height: PGNickBadgeSlots.bulletinHeight, color: presentationData.theme.list.itemCheckColors.fillColor)
+        let image = PGNickBadgeArt.image(for: badge, height: PGNickBadgeSlots.bulletinHeight, color: .white)
         topController.present(UndoOverlayController(
             presentationData: presentationData,
             content: .image(image: image, title: nil, text: text, round: false, undoText: nil),

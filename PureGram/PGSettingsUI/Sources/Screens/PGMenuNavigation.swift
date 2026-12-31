@@ -9,7 +9,7 @@ import UndoUI
 
 /// t.me links go through the in-app resolver and are pushed on the current navigation stack.
 /// `openExternalUrl` is never used for them: it resets the stack to the chat list.
-func pgOpenTelegramLink(context: AccountContext, url: String, navigationController: NavigationController, present: @escaping (ViewController) -> Void) {
+public func pgOpenTelegramLink(context: AccountContext, url: String, navigationController: NavigationController, present: @escaping (ViewController) -> Void) {
     let _ = (context.sharedContext.resolveUrl(context: context, peerId: nil, url: url, skipUrlAuth: true)
     |> take(1)
     |> deliverOnMainQueue).start(next: { [weak navigationController] resolvedUrl in
