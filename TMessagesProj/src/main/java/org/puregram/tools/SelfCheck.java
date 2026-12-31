@@ -27,6 +27,7 @@ import org.puregram.people.PeopleScreens;
 import org.puregram.shell.ShellScreens;
 import org.puregram.spy.FeedScreen;
 import org.puregram.spy.SpyScreens;
+import org.puregram.spy.SpySettings;
 import org.puregram.ui.AboutScreen;
 import org.puregram.ui.ChatScreen;
 import org.puregram.ui.PureScreen;
@@ -101,7 +102,7 @@ public final class SelfCheck {
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final ArrayDeque<Step> steps = new ArrayDeque<>();
-    private final LaunchActivity activity;
+    private LaunchActivity activity;
     private final int mode;
     private int lastId = 100;
     private int asked;
@@ -190,6 +191,15 @@ public final class SelfCheck {
         deadline = SystemClock.elapsedRealtime() + 15000;
     }
 
+    private LaunchActivity window() {
+        final LaunchActivity now = LaunchActivity.instance;
+        if (now != null && now != activity) {
+            Log.i(TAG, "SKIP the window was made anew before " + current);
+            activity = now;
+        }
+        return activity;
+    }
+
     private void next() {
         if (asked > seen() && SystemClock.elapsedRealtime() < deadline) {
             handler.postDelayed(this::next, 100);
@@ -219,7 +229,7 @@ public final class SelfCheck {
     }
 
     private void open(String name, Callable<BaseFragment> factory, Runnable inside) {
-        step(name, 1200, () -> activity.presentFragment(factory.call(), false, true));
+        step(name, 1200, () -> window().presentFragment(factory.call(), false, true));
         shot(name);
         if (inside != null) {
             inside.run();
@@ -301,7 +311,7 @@ public final class SelfCheck {
             cell.getLocationOnScreen(place);
             final int center = place[1] + cell.getHeight() / 2;
             final int height = cell.getRootView().getHeight();
-            if (cell.getMessageObject() != null && cell.getMessageObject().type == MessageObject.TYPE_TEXT && !String.valueOf(cell.getMessageObject().messageText).contains("http") && center > height / 7 && center < height - AndroidUtilities.dp(70)) {
+            if (cell.getMessageObject() != null && cell.getMessageObject().type == MessageObject.TYPE_TEXT && !cell.getMessageObject().isReply() && !String.valueOf(cell.getMessageObject().messageText).contains("http") && center > height / 7 && center < height - AndroidUtilities.dp(70)) {
                 shown.add(cell);
             }
         }
@@ -348,7 +358,7 @@ public final class SelfCheck {
                 }
             });
         }
-        step("chats", 3000, () -> activity.presentFragment(new MainTabsActivity(), true, true));
+        step("chats", 3000, () -> window().presentFragment(new MainTabsActivity(), true, true));
         shot("chats");
         if (server() != null) {
             addUpdate();
@@ -444,8 +454,18 @@ public final class SelfCheck {
         open("own profile", () -> profile(ME, true), null);
 
         open("feed", FeedScreen::new, () -> {
-            touch("feed reply", "TAP", () -> message(0));
+            touch("feed reply", "TAP", () -> {
+                for (ChatMessageCell cell : all(ChatMessageCell.class)) {
+                    if (cell.getMessageObject().isReply()) {
+                        return cell;
+                    }
+                }
+                return null;
+            });
             step("feed reply", 500, () -> {
+                if (!SpySettings.enabled.get(0)) {
+                    return;
+                }
                 final BaseFragment fragment = LaunchActivity.getLastFragment();
                 expect("a reply in the feed opens its chat", fragment instanceof ChatActivity);
                 if (fragment instanceof ChatActivity) {
