@@ -27,10 +27,6 @@ public final class MaskCheck {
     private MaskCheck() {
     }
 
-    public static int people() {
-        return FaceTracker.people;
-    }
-
     public static void invent(boolean on) {
         FaceTracker.invented = on ? face() : null;
     }
@@ -67,6 +63,24 @@ public final class MaskCheck {
             }
         }
         double time = 0;
+        final int before = FaceTracker.people;
+        final long started = System.currentTimeMillis();
+        int sharp = 0;
+        for (int frame = 0; frame < 1200 && FaceTracker.people < before + 2; frame++) {
+            chain.begin(SIDE, SIDE);
+            chain.load(texture, false, IDENTITY);
+            chain.render(Mask.builtIn("backgroundBlur"), null, false, time += 0.04);
+            sharp = frame == 0 ? colours(chain) : sharp;
+            Thread.sleep(30);
+        }
+        chain.begin(SIDE, SIDE);
+        chain.load(texture, false, IDENTITY);
+        chain.render(Mask.builtIn("backgroundBlur"), null, false, time += 0.04);
+        final int blurred = colours(chain);
+        Log.i(tag, "MASK person: " + (FaceTracker.people - before) + " outlines in " + (System.currentTimeMillis() - started) + " ms, " + FaceTracker.outline + ", colours " + sharp + " and " + blurred);
+        if (FaceTracker.people == before || blurred == sharp) {
+            Log.e(tag, "FAIL the background is not told from the person");
+        }
         for (int pass = 0; pass < 2; pass++) {
             FaceTracker.invented = pass == 0 ? null : face();
             for (Mask mask : masks) {

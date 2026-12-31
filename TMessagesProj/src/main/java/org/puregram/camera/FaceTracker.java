@@ -29,6 +29,7 @@ final class FaceTracker {
 
     static volatile Face invented;
     static volatile int people;
+    static volatile String outline;
 
     private final DispatchQueue queue = new DispatchQueue("puregramFaces");
     private final Object lock = new Object();
@@ -185,7 +186,7 @@ final class FaceTracker {
         if (segmenter == null) {
             segmenter = Segmentation.getClient(new SelfieSegmenterOptions.Builder().setDetectorMode(SelfieSegmenterOptions.STREAM_MODE).enableRawSizeMask().build());
         }
-        final SegmentationMask mask = Tasks.await(segmenter.process(input), 3, TimeUnit.SECONDS);
+        final SegmentationMask mask = Tasks.await(segmenter.process(input), 10, TimeUnit.SECONDS);
         final ByteBuffer raw = mask.getBuffer();
         raw.rewind();
         final FloatBuffer values = raw.asFloatBuffer();
@@ -201,6 +202,7 @@ final class FaceTracker {
             personHeight = mask.getHeight();
             personVersion++;
         }
+        outline = (bytes.get(count / 2 + mask.getWidth() / 2) & 255) + " in the middle, " + (bytes.get(0) & 255) + " in the corner";
         people++;
     }
 

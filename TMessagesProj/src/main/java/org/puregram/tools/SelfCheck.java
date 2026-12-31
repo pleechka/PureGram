@@ -385,8 +385,12 @@ public final class SelfCheck {
             if (!Away.isKeptWhenLeft()) {
                 Log.e(TAG, "FAIL away is lost");
             }
+            if (!(LaunchActivity.getLastFragment() instanceof MainTabsActivity)) {
+                LaunchActivity.getLastFragment().finishFragment(false);
+            }
         });
-        back();
+        step("away", 1200, () -> {
+        });
 
         open("private chat", () -> ChatActivity.of(FRIEND), () -> {
             for (int i = 0; i < 5; i++) {
@@ -464,11 +468,6 @@ public final class SelfCheck {
                         });
                         shot("mask chip later " + id);
                     }
-                    step("people", 50, () -> {
-                        if (MaskCheck.people() == 0) {
-                            Log.e(TAG, "FAIL the background is not told from the person");
-                        }
-                    });
                 }
                 for (String id : Mask.BUILT_IN.subList(0, i == 1 ? 0 : i == 2 ? Mask.BUILT_IN.size() : 4)) {
                     step(name + " " + id, 1000, () -> {
@@ -483,8 +482,13 @@ public final class SelfCheck {
         });
         final boolean[] ready = new boolean[1];
         step("masks", 1000, () -> MaskCheck.start(TAG, () -> ready[0] = true));
-        for (int i = 0; i < 90; i++) {
-            step("masks", 1000, () -> Log.i(TAG, "WAIT"));
+        for (int i = 0; i < 200; i++) {
+            step("masks", 1000, () -> {
+                Log.i(TAG, "WAIT");
+                while (ready[0] && !steps.isEmpty() && steps.peek().name.equals("masks")) {
+                    steps.poll();
+                }
+            });
         }
         step("masks end", 50, () -> {
             if (!ready[0]) {
