@@ -36,6 +36,7 @@ public final class GhostReads {
         long threadId;
         int maxId;
         boolean local;
+        boolean stale;
     }
 
     private static final HashMap<Long, HashMap<String, Entry>> ledgers = new HashMap<>();
@@ -77,16 +78,21 @@ public final class GhostReads {
         if (db == null) {
             return ledger;
         }
+        int reactionsFrom = GhostSettings.reactionsFrom.getFor(userId);
+        if (reactionsFrom == 0) {
+            GhostSettings.reactionsFrom.setFor(userId, reactionsFrom = (int) (System.currentTimeMillis() / 1000));
+        }
         try {
             final SQLiteDatabase database = db.getWritableDatabase();
             database.delete("reads", "date < ?", new String[]{String.valueOf(System.currentTimeMillis() / 1000 - KEEP_SECONDS)});
-            try (Cursor cursor = database.rawQuery("SELECT dialog_id, thread_id, max_id, local FROM reads", null)) {
+            try (Cursor cursor = database.rawQuery("SELECT dialog_id, thread_id, max_id, local, date FROM reads", null)) {
                 while (cursor.moveToNext()) {
                     final Entry entry = new Entry();
                     entry.dialogId = cursor.getLong(0);
                     entry.threadId = cursor.getLong(1);
                     entry.maxId = cursor.getInt(2);
                     entry.local = cursor.getInt(3) != 0;
+                    entry.stale = cursor.getInt(4) < reactionsFrom;
                     ledger.put(key(entry.dialogId, entry.threadId), entry);
                 }
             }
@@ -439,6 +445,11 @@ public final class GhostReads {
         }
     }
 
+    static synchronized void pretendStale(int account, long dialogId, int maxId) {
+        put(account, dialogId, 0, maxId, false);
+        ledger(account).get(key(dialogId, 0)).stale = true;
+    }
+
     static synchronized void patchDialogs(int account, ArrayList<TLRPC.Dialog> dialogs) {
         final HashMap<String, Entry> ledger = ledger(account);
         if (dialogs == null) {
@@ -451,6 +462,15 @@ public final class GhostReads {
             final long dialogId = dialog.peer != null ? DialogObject.getPeerDialogId(dialog.peer) : dialog.id;
             know(account, dialogId, 0, dialog.read_inbox_max_id);
             final Entry entry = ledger.get(key(dialogId, 0));
+            if (entry != null && entry.stale) {
+                entry.stale = false;
+                save(account, entry);
+                if (dialog.unread_reactions_count > 0 || dialog.unread_poll_votes_count > 0) {
+                    GhostReactions.clear(account, dialogId, dialog.unread_reactions_count > 0, dialog.unread_poll_votes_count > 0);
+                    dialog.unread_reactions_count = 0;
+                    dialog.unread_poll_votes_count = 0;
+                }
+            }
             if (entry == null || entry.maxId <= dialog.read_inbox_max_id) {
                 if (entry != null) {
                     remove(account, dialogId, 0, dialog.read_inbox_max_id);
@@ -461,7 +481,6 @@ public final class GhostReads {
             if (entry.maxId >= dialog.top_message) {
                 dialog.unread_count = 0;
                 dialog.unread_mentions_count = 0;
-                dialog.unread_reactions_count = 0;
             } else {
                 dialog.unread_count = Math.min(dialog.unread_count, dialog.top_message - entry.maxId);
             }

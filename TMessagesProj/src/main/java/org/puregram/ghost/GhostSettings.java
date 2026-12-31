@@ -43,7 +43,10 @@ public final class GhostSettings {
     public static final Setting.Bool hidePhone = new Setting.Bool("ghostMode.hidePhoneInSettings", true);
     public static final Setting.Bool showInSettings = new Setting.Bool("ghostMode.showsInSettings", true);
 
+    static final Setting.Int reactionsFrom = new Setting.Int("ghostMode.reactionsFrom", 0, true);
+
     static {
+        reactionsFrom.exported = false;
         scheduleRunning.exported = false;
         scheduleTurnedOn.exported = false;
         for (int i = 0; i < ACTIVITIES.length; i++) {

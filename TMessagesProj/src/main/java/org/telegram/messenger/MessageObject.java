@@ -754,6 +754,7 @@ public class MessageObject {
         }
         if (changed) {
             MessagesStorage.getInstance(currentAccount).markMessageReactionsAsRead(messageOwner.dialog_id, getTopicId(currentAccount, messageOwner), messageOwner.id);
+            org.puregram.ghost.GhostReactions.onSeen(currentAccount, messageOwner.dialog_id, getTopicId(currentAccount, messageOwner), messageOwner.id); // PURE
         }
     }
 

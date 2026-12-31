@@ -83,12 +83,6 @@ public final class GhostGate {
         if (request instanceof TLRPC.TL_messages_readMentions) {
             return Ghost.hides(account, Ghost.READS, peer(account, ((TLRPC.TL_messages_readMentions) request).peer));
         }
-        if (request instanceof TLRPC.TL_messages_readReactions) {
-            return Ghost.hides(account, Ghost.READS, peer(account, ((TLRPC.TL_messages_readReactions) request).peer));
-        }
-        if (request instanceof TLRPC.TL_messages_readPollVotes) {
-            return Ghost.hides(account, Ghost.READS, peer(account, ((TLRPC.TL_messages_readPollVotes) request).peer));
-        }
         if (request instanceof TL_stories.TL_stories_readStories) {
             final TL_stories.TL_stories_readStories read = (TL_stories.TL_stories_readStories) request;
             return GhostReads.blocksStories(account, peer(account, read.peer), read.max_id);

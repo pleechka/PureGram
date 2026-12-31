@@ -37,9 +37,11 @@ import org.puregram.voice.VoiceScreens;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.BuildVars;
+import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.MessagesStorage;
+import org.telegram.messenger.R;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
@@ -411,6 +413,12 @@ public final class SelfCheck {
             back();
         });
         open("group", () -> ChatActivity.of(-GROUP), () -> {
+            step("reactions", 50, () -> hearts(1));
+            touch("reaction button", "TAP", () -> described(LocaleController.getString(R.string.AccDescrReactionMentionDown)));
+            shot("reaction button later");
+            step("reactions", 1500, () -> {
+            });
+            step("reactions", 50, () -> hearts(0));
             touch("group message menu", "TAP", () -> message(0));
             back();
             touch("group menu", "TAP", SelfCheck::menuButton);
@@ -561,6 +569,11 @@ public final class SelfCheck {
         }
     }
 
+    private void hearts(int expected) {
+        final int found = MessagesController.getInstance(0).dialogs_dict.get(-GROUP).unread_reactions_count;
+        Log.println(found == expected ? Log.INFO : Log.ERROR, TAG, (found == expected ? "NAME" : "FAIL") + " new reactions " + found + " of " + expected);
+    }
+
     private void change() {
         final int last = lastId;
         final TLRPC.Message message = text(new ArrayList<>(), FRIEND, false, "This one is changed");
@@ -634,6 +647,8 @@ public final class SelfCheck {
                 for (String sql : new String[]{
                     "DELETE FROM messages_holes",
                     "INSERT INTO messages_holes SELECT did, 1, 1 FROM dialogs",
+                    "UPDATE dialogs SET unread_reactions = 2 WHERE did = " + -GROUP,
+                    "REPLACE INTO reaction_mentions SELECT MIN(mid), 1, uid FROM messages_v2 WHERE uid = " + -GROUP,
                     "UPDATE dialogs SET inbox_max = last_mid, outbox_max = last_mid, unread_count = 0",
                     "UPDATE dialogs SET inbox_max = last_mid - 6, unread_count = (SELECT COUNT(*) FROM messages_v2 WHERE uid = did AND out = 0 AND mid > last_mid - 6) WHERE did = " + BOT,
                     "UPDATE messages_v2 SET read_state = 2 WHERE out = 0 AND mid > (SELECT inbox_max FROM dialogs WHERE did = uid)"
@@ -737,7 +752,20 @@ public final class SelfCheck {
             text(messages, peer, true, "This one is my own");
             text(messages, peer, false, "This one is not changed yet");
         }
-        text(messages, peer, true, "The last message");
+        final TLRPC.Message last = text(messages, peer, true, "The last message");
+        if (peer == -GROUP) {
+            final TLRPC.TL_messagePeerReaction reaction = new TLRPC.TL_messagePeerReaction();
+            reaction.unread = true;
+            reaction.peer_id = new TLRPC.TL_peerUser();
+            reaction.peer_id.user_id = FRIEND;
+            reaction.reaction = thumb;
+            reaction.date = now;
+            last.reactions = new TLRPC.TL_messageReactions();
+            last.reactions.results.add(count);
+            last.reactions.recent_reactions.add(reaction);
+            last.reactions.flags |= 2;
+            last.flags |= 1048576;
+        }
     }
 
     private static ArrayList<TLRPC.MessageEntity> entities() {

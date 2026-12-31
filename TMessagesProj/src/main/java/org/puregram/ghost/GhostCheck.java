@@ -9,6 +9,8 @@ import org.telegram.tgnet.tl.TL_account;
 import org.telegram.tgnet.tl.TL_phone;
 import org.telegram.tgnet.tl.TL_stories;
 
+import java.util.ArrayList;
+
 /** Tries the online guard on an invented server, for the self check. */
 public final class GhostCheck {
 
@@ -79,6 +81,7 @@ public final class GhostCheck {
         activity(true, new TLRPC.TL_messages_sendMessage(), new TLRPC.TL_messages_sendReaction(), new TLRPC.TL_channels_joinChannel(), new TLRPC.TL_contacts_addContact(), new TL_phone.requestCall(), new TL_stories.TL_stories_sendStory());
         activity(false, new TLRPC.TL_messages_getHistory(), new TLRPC.TL_messages_search(), new TL_account.updateStatus(), new TLRPC.TL_users_getUsers(), new TLRPC.TL_updates_getDifference(), new TL_phone.getCallConfig(), new TL_stories.TL_stories_getAllStories());
         plan();
+        reactions();
         at(0, () -> {
             server.online = true;
             guard.update();
@@ -129,6 +132,25 @@ public final class GhostCheck {
         for (TLObject request : requests) {
             expect((right ? "counts " : "does not count ") + request.getClass().getSimpleName(), GhostOnline.isActivity(request) == right);
         }
+    }
+
+    private void reactions() {
+        final long friend = 5000000002L;
+        GhostReads.pretendStale(0, friend, 5);
+        expect("takes off the reactions seen before", patched(friend) == 0);
+        expect("keeps the new reactions", patched(friend) == 3);
+    }
+
+    private static int patched(long dialogId) {
+        final TLRPC.TL_dialog dialog = new TLRPC.TL_dialog();
+        dialog.peer = new TLRPC.TL_peerUser();
+        dialog.peer.user_id = dialogId;
+        dialog.top_message = 5;
+        dialog.unread_reactions_count = 3;
+        final ArrayList<TLRPC.Dialog> dialogs = new ArrayList<>();
+        dialogs.add(dialog);
+        GhostReads.patchDialogs(0, dialogs);
+        return dialog.unread_reactions_count;
     }
 
     private void plan() {

@@ -48620,6 +48620,21 @@ public class ChatActivity extends BaseFragment implements
         }
     }
 
+    private void pureCheckReactionShown(int messageId, int count) { // PURE: a reaction seen before still counted as new
+        AndroidUtilities.runOnUIThread(() -> {
+            final MessageObject message = messagesDict[0].get(messageId);
+            if (fragmentView == null || message == null || count <= 0 || reactionsMentionCount != count || MessageObject.hasUnreadReactions(message.messageOwner)) {
+                return;
+            }
+            reactionsMentionCount--;
+            org.puregram.ghost.GhostReactions.onSeen(currentAccount, dialog_id, getTopicId(), messageId);
+            if (reactionsMentionCount <= 0) {
+                getMessagesController().markReactionsAsRead(dialog_id, getTopicId());
+            }
+            updateReactionsMentionButton(true);
+        }, 1200);
+    }
+
     private void onSideControlButtonOnClick(int buttonId, View v) {
         if (buttonId == ChatActivitySideControlsButtonsLayout.BUTTON_PAGE_DOWN) {
             onPageDownClicked();
@@ -48635,6 +48650,7 @@ public class ChatActivity extends BaseFragment implements
                 } else {
                     updateReactionsMentionButton(true);
                     scrollToMessageId(messageId, 0, false, 0, true, 0);
+                    pureCheckReactionShown(messageId, reactionsMentionCount); // PURE
                 }
             });
         } else if (buttonId == ChatActivitySideControlsButtonsLayout.BUTTON_POLL_VOTES) {
