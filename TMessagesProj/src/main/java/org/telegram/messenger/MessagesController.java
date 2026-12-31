@@ -4802,6 +4802,9 @@ public class MessagesController extends BaseController implements NotificationCe
         if (oldUser == user && !force) {
             return false;
         }
+        if (!fromCache) {
+            org.puregram.ghost.GhostOnline.onStatus(currentAccount, user.id, user.status); // PURE
+        }
         if (oldUser != null && !TextUtils.isEmpty(oldUser.username)) {
             objectsByUsernames.remove(oldUser.username.toLowerCase());
         }
@@ -8666,6 +8669,7 @@ public class MessagesController extends BaseController implements NotificationCe
         checkReadTasks();
         SimBindController.getInstance(currentAccount).onTimerTick();
 
+        org.puregram.ghost.GhostOnline.refresh(currentAccount); // PURE
         if (getUserConfig().isClientActivated()) {
             if (org.puregram.ghost.Ghost.resolveOnline(currentAccount, !ignoreSetOnline && getConnectionsManager().getPauseTime() == 0 && ApplicationLoader.isScreenOn && !ApplicationLoader.mainInterfacePausedStageQueue)) { // PURE
                 if (org.puregram.ghost.Ghost.forcesOnline(currentAccount) || ApplicationLoader.mainInterfacePausedStageQueueTime != 0 && Math.abs(ApplicationLoader.mainInterfacePausedStageQueueTime - System.currentTimeMillis()) > 1000) {
@@ -8692,7 +8696,7 @@ public class MessagesController extends BaseController implements NotificationCe
                         });
                     }
                 }
-            } else if (statusSettingState != 2 && !offlineSent && Math.abs(System.currentTimeMillis() - getConnectionsManager().getPauseTime()) >= 2000) {
+            } else if (statusSettingState != 2 && (!offlineSent || statusSettingState == 1) && Math.abs(System.currentTimeMillis() - getConnectionsManager().getPauseTime()) >= 2000) {
                 statusSettingState = 2;
                 if (statusRequest != 0) {
                     getConnectionsManager().cancelRequest(statusRequest, true);
@@ -17267,6 +17271,7 @@ public class MessagesController extends BaseController implements NotificationCe
             } else if (baseUpdate instanceof TL_stories.TL_updateStory) {
                 getStoriesController().processUpdate((TL_stories.TL_updateStory) baseUpdate);
             } else if (baseUpdate instanceof TL_update.TL_updateUserStatus) {
+                org.puregram.ghost.GhostOnline.onStatus(currentAccount, ((TL_update.TL_updateUserStatus) baseUpdate).user_id, ((TL_update.TL_updateUserStatus) baseUpdate).status); // PURE
                 interfaceUpdateMask |= UPDATE_MASK_STATUS;
                 if (updatesOnMainThread == null) {
                     updatesOnMainThread = new ArrayList<>();

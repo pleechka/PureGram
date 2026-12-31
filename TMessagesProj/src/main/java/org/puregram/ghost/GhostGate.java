@@ -152,6 +152,7 @@ public final class GhostGate {
         if (error != null) {
             return;
         }
+        GhostOnline.onAnswered(account, request);
         if (response instanceof TLRPC.messages_Dialogs) {
             GhostReads.patchDialogs(account, ((TLRPC.messages_Dialogs) response).dialogs);
             return;

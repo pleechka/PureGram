@@ -18,6 +18,7 @@ import org.puregram.camera.MaskCheck;
 import org.puregram.camera.Masks;
 import org.puregram.core.PureStrings;
 import org.puregram.core.Setting;
+import org.puregram.ghost.GhostCheck;
 import org.puregram.gifts.GiftScreens;
 import org.puregram.look.LookSettings;
 import org.puregram.people.Away;
@@ -499,6 +500,13 @@ public final class SelfCheck {
 
     private void addScreens(int part) {
         if (part == 1) {
+            final boolean[] ready = new boolean[1];
+            step("ghost", 15000, () -> GhostCheck.start(TAG, () -> ready[0] = true));
+            step("ghost", 50, () -> {
+                if (!ready[0]) {
+                    Log.e(TAG, "FAIL ghost is not ready");
+                }
+            });
             open("puregram", RootScreen::new, () -> {
                 step("search", 1500, () -> {
                     final ActionBarMenuItem search = (ActionBarMenuItem) menuButton();
